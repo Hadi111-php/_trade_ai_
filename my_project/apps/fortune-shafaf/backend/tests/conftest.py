@@ -4,7 +4,8 @@ import tempfile
 import pytest
 
 os.environ.setdefault("DATABASE_URL", f"sqlite:///{tempfile.gettempdir()}/shafaf_test.db")
-os.environ.setdefault("ADMIN_TOKEN", "test-admin")
+# در تست‌ها همیشه توکن معلوم باشد؛ مقدار CI یا شل نباید نتیجه را تغییر دهد
+os.environ["ADMIN_TOKEN"] = "test-admin"
 
 
 @pytest.fixture(scope="session")

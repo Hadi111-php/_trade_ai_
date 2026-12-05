@@ -4,29 +4,74 @@
 
 ---
 
-## ⚡ نصب یک‌خطی (سریع‌ترین راه)
+## ⚡ نصب (سه راه — هر کدام کار کرد، همان)
 
-Termux را باز کن و این یک خط را بزن:
+### راه ۱ — یک خط (خودش کلون می‌کند)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Hadi111-php/_trade_ai_/arena/4eb95eea-trade-ai/my_project/apps/fortune-shafaf/scripts/termux/get.sh | bash
 ```
 
-بعد:
+### راه ۲ — اگر مخزن را از قبل داری (توصیه‌شده)
 
 ```bash
-shafaf start
+cd ~/_trade_ai_/my_project/apps/fortune-shafaf
+bash termux-setup.sh
 ```
 
-تمام. سایت روی `http://127.0.0.1:8000` بالا می‌آید و با `termux-open-url` خودش در مرورگر گوشی باز می‌شود.
+این نسخه **خودش `PATH` را درست می‌کند**، `shafaf` را قابل استفاده می‌کند و
+در پایان سرویس را روشن می‌کند. اگر قبلاً خطای `shafaf: command not found` گرفتی،
+همین دستور مشکل را حل می‌کند.
 
-> اگر مخزن را از قبل کلون کرده‌ای، مستقیم برو به پوشهٔ اپ:
-> ```bash
-> cd _trade_ai_/my_project/apps/fortune-shafaf
-> bash scripts/termux/install.sh
-> ```
+### راه ۳ — بدون هیچ نصبی
+
+```bash
+cd ~/_trade_ai_/my_project/apps/fortune-shafaf
+bash scripts/termux/run.sh start
+```
 
 ---
+
+## 🩹 «shafaf: command not found» — چرا و چه کنم؟
+
+این خطا یعنی **دستور نصب نشده** یا **مسیرش در PATH نیست**. سه احتمال:
+
+| علت | نشانه | راه‌حل |
+|---|---|---|
+| نصب وسط کار قطع شد (اینترنت/pip/pkg) | `install.sh` هیچ پیام «نصب تمام شد» نداد | همان دستور نصب را **دوباره** بزن (ادامه می‌دهد) |
+| `~/.local/bin` در PATH نیست | فایل هست ولی پیدا نمی‌شود | `export PATH="$HOME/.local/bin:$PATH"` |
+| نسخهٔ قدیمی نصب‌کننده | قبل از ۰.۲.۱ نصب کرده‌ای | `git pull` و بعد `bash termux-setup.sh` |
+
+**همیشه این کار می‌کند (بدون PATH):**
+
+```bash
+cd ~/_trade_ai_/my_project/apps/fortune-shafaf
+./shafaf start          # یا: bash scripts/termux/run.sh start
+```
+
+**تشخیص خودکار:**
+
+```bash
+cd ~/_trade_ai_/my_project/apps/fortune-shafaf
+bash scripts/termux/doctor.sh --fix
+```
+
+خروجی نمونه:
+
+```
+🩺 خودآزمایی فال شفاف
+  ✓ Termux 0.118.0 · aarch64
+  ✓ پایتون: Python 3.11.x
+  ✗ دستور shafaf در PATH نیست (همان «command not found»)
+  ! اما اینجا هست: /data/data/com.termux/files/usr/bin/shafaf
+  ! ~/.local/bin در PATH نیست
+   1) export PATH="$HOME/.local/bin:$PATH"
+   2) bash .../install.sh   # دوباره نصب
+```
+
+> در نسخهٔ ۰.۲.۱ نصب‌کننده طوری بازنویسی شد که **اول دستورها را نصب می‌کند** و
+> اگر `pkg` یا `pip` شکست بخورد، **بقیهٔ مراحل ادامه می‌دهد**. پس اگر یک بار
+> نصب نیمه‌کاره شد، اجرای دوباره همان اسکریپت کافی است.
 
 ## 📦 پیش‌نیاز: نصب Termux
 
@@ -79,6 +124,9 @@ bash scripts/termux/install.sh --help
 | `shafaf url` | آدرس‌های قابل باز کردن (لوکال + وای‌فای) |
 | `shafaf token` | نمایش توکن ادمین |
 | `shafaf ensure` | «اگر خاموش بود، روشن کن» (برای cron) |
+| `shafaf doctor` | 🩺 خودآزمایی: PATH، وابستگی‌ها، فایل‌ها، پورت، سلامت |
+| `shafaf doctor --fix` | همان + تلاش خودکار برای رفع |
+| `shafaf version` | نسخه |
 | `shafaf-menu` | منوی تعاملی کامل با ۱۱ گزینه |
 
 ### منوی تعاملی
@@ -229,7 +277,8 @@ cd .. && cd backend && python -m pytest -q
 | `pip install` روی cryptography گیر می‌کند | کامپایل Rust | از `requirements-termux.txt` استفاده کن (خودکار) |
 | سرویس بعد از بستن ترمینال می‌خوابد | اندروید kill می‌کند | `termux-wake-lock` + Battery: Unrestricted |
 | `Address already in use` | پورت اشغال | `PORT=8090 shafaf start` |
-| `shafaf: command not found` | PATH | ترمینال را ببند و باز کن، یا `~/.local/bin/./shafaf start` |
+| `shafaf: command not found` | PATH یا نصب نیمه‌کاره | `bash termux-setup.sh` یا `./shafaf start` (بخش بالا) |
+| نصب در `pkg install` گیر می‌کند | آینه/شبکه | `--no-deps` بزن و بقیه را دستی: `pkg install python git curl` |
 | صفحه سفید در مرورگر | `bundle.js` نیست | `bash backend/static/build.sh` (نیازمند Node) یا `git pull` |
 | `ModuleNotFoundError: astronomy` | نصب ناقص | `source .venv/bin/activate && pip install astronomy-engine` |
 | لاگ را کجا ببینم | — | `shafaf logs -f` یا `~/.shafaf/logs/shafaf.log` |
@@ -253,3 +302,17 @@ cd .. && cd backend && python -m pytest -q
 3. برای دسترسی از اینترنت: حتماً `COOKIE_SECURE=1` + HTTPS (Caddy/Cloudflare).
 4. `chmod 600 .env` (خودکار انجام شده است).
 5. هرگز `.env` یا `shafaf.db` را در گیت/چت نفرست.
+
+---
+
+## 🔁 CI اسکریپت‌های ترموکس
+
+هر push که به پوشهٔ این اپ بخورد، job «اسکریپت‌های ترموکس» در
+`.github/workflows/fortune-shafaf-ci.yml` اجرا می‌شود و این‌ها را واقعاً تست می‌کند:
+
+1. `bash -n` روی همهٔ اسکریپت‌ها (شامل `termux-setup.sh` و `run.sh`)
+2. `shellcheck -S error` (خطاهای واقعی، نه هشدارهای سلیقه‌ای)
+3. **نصب کامل در یک محیط تمیز** با `HOME` و `PREFIX` قلابی و `TERMUX_VERSION=0.118.0`،
+   بعد بررسی اینکه wrapper ساخته شده و `doctor.sh` بدون خطا تمام می‌شود
+
+یعنی اگر روزی نصب‌کننده دوباره نصفه‌کاره شود، CI قبل از رسیدن به گوشی تو قرمز می‌شود.

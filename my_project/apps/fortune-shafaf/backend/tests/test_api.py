@@ -129,8 +129,11 @@ def test_report_validation(client):
 
 
 def test_admin_requires_token(client):
+    from app.core.config import settings
+
     assert client.get("/api/admin/reports").status_code == 401
-    ok = client.get("/api/admin/reports", headers={"X-Admin-Token": "test-admin"})
+    # توکن را از تنظیمات می‌خوانیم تا تست به مقدار ثابت وابسته نباشد (CI توکن دیگری می‌دهد)
+    ok = client.get("/api/admin/reports", headers={"X-Admin-Token": settings.ADMIN_TOKEN})
     assert ok.status_code == 200
 
 

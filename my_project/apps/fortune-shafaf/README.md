@@ -1,4 +1,9 @@
-# 🎲 فال شفاف — Fortune Shafaf  ·  v0.2
+# 🎲 فال شفاف — Fortune Shafaf  ·  v0.2.1
+
+[![CI](https://github.com/Hadi111-php/_trade_ai_/actions/workflows/fortune-shafaf-ci.yml/badge.svg?branch=main)](https://github.com/Hadi111-php/_trade_ai_/actions/workflows/fortune-shafaf-ci.yml)
+[![codecov](https://codecov.io/gh/Hadi111-php/_trade_ai_/branch/main/graph/badge.svg?flag=fortune-shafaf)](https://codecov.io/gh/Hadi111-php/_trade_ai_)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](#)
+
 
 > **جدید در ۰.۲:** حساب کاربری (نام، فامیل، نام مادر، تاریخ تولد شمسی)، داشبورد کامل
 > گزارش‌ها در پنل خود کاربر، **سیستم ماژولار پارامتریک** (ادمین بدون کدنویسی ماژول می‌سازد)
@@ -64,6 +69,13 @@ uvicorn app.main:app --reload --port 8000
 curl -fsSL https://raw.githubusercontent.com/Hadi111-php/_trade_ai_/arena/4eb95eea-trade-ai/my_project/apps/fortune-shafaf/scripts/termux/get.sh | bash
 shafaf start          # سایت روی http://127.0.0.1:8000 بالا می‌آید
 shafaf-menu           # منوی تعاملی: اجرا/توقف/لاگ/بکاپ/به‌روزرسانی
+shafaf doctor         # 🩺 اگر «command not found» گرفتی، این را بزن
+```
+
+اگر مخزن را از قبل داری، مطمئن‌ترین راه (خودش PATH را درست می‌کند و سرویس را روشن می‌کند):
+
+```bash
+cd my_project/apps/fortune-shafaf && bash termux-setup.sh
 ```
 
 نصب‌کننده خودش `pkg install python git`، virtualenv سبک (بدون کامپایل native)،
@@ -87,6 +99,7 @@ docker compose --profile bot up -d   # ربات تلگرام (نیازمند TEL
 ```bash
 cd backend
 pytest -q                       # ۱۶۰ تست: موتورها، تقویم شمسی، احراز هویت، ماژول‌ها، API
+pytest --cov=app --cov-report=term-missing   # همان تست‌ها + کاورج
 ruff check app tests            # lint
 
 # E2E (نیازمند مرورگر):
@@ -109,6 +122,21 @@ tests/test_jalali.py          تبدیل شمسی↔میلادی، کبیسه‌
 tests/test_auth.py            ثبت‌نام با تاریخ شمسی، ورود، قفل، تغییر رمز، حذف حساب
 tests/test_modules.py         اعتبارسنجی فیلد پارامتریک، اجرای ماژول، تنوع متن، CRUD ادمین
 ```
+
+### 📈 کاورج و Codecov
+
+| چه چیزی | کجا |
+|---|---|
+| وضعیت لینت/تست/کاورج | [![CI](https://github.com/Hadi111-php/_trade_ai_/actions/workflows/fortune-shafaf-ci.yml/badge.svg)](https://github.com/Hadi111-php/_trade_ai_/actions/workflows/fortune-shafaf-ci.yml) |
+| درصد پوشش | [![codecov](https://codecov.io/gh/Hadi111-php/_trade_ai_/branch/main/graph/badge.svg?flag=fortune-shafaf)](https://codecov.io/gh/Hadi111-php/_trade_ai_) |
+| فایل تنظیمات Codecov | `codecov.yml` (ریشهٔ ریپو) |
+| گردش‌کار | `.github/workflows/fortune-shafaf-ci.yml` |
+
+- کاورج فعلی: **~۸۱٪** روی `app/` (۲۲۴۹ خط، ۴۳۶ خط پوشش‌نداده).
+- CI در هر push/PR فایل `coverage.xml` را می‌سازد، به Codecov می‌فرستد و به‌عنوان artifact نگه می‌دارد.
+- آستانه‌ها عمداً `informational` هستند تا کاورج مانع merge نشود، ولی افت پوشش در PR دیده شود.
+- ریپوی خصوصی؟ فقط `CODECOV_TOKEN` را در Settings → Secrets → Actions بگذار؛ برای ریپوی عمومی نیازی نیست.
+- خطا در آپلود هرگز کل CI را قرمز نمی‌کند (`fail_ci_if_error: false`).
 
 ---
 

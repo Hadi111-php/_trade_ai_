@@ -36,3 +36,10 @@ my_project/apps/fortune-shafaf/**/.ruff_cache/
 my_project/apps/fortune-shafaf/.venv/
 my_project/apps/fortune-shafaf/.env
 my_project/apps/fortune-shafaf/backend/*.db
+
+# کاورج (Codecov)
+my_project/apps/fortune-shafaf/backend/coverage.xml
+coverage.xml
+.coverage
+.coverage.*
+htmlcov/

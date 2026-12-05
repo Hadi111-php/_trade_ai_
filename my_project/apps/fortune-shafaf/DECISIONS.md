@@ -224,3 +224,55 @@
 | تأیید ایمیل/شماره | عمداً نیست (حریم خصوصی) | اختیاری برای prod |
 | آپلود تصویر برای ماژول | نیست | فیلد `image` با ذخیره‌سازی S3 |
 | نقش‌های چندسطحی | فقط ادمین/کاربر | جدول `roles` |
+
+---
+
+## ۲۰) گردش‌کار CI به ریشهٔ ریپو منتقل شد + Codecov
+
+**مشکل:** فایل `ci.yml` داخل `my_project/apps/fortune-shafaf/.github/workflows/` بود.
+GitHub Actions فقط `.github/workflows/` **ریشهٔ ریپو** را می‌خواند، پس هیچ‌کدام از jobها
+(لینت، تست، اسکریپت‌های ترموکس، E2E) هرگز اجرا نشده بودند.
+
+**تصمیم:**
+- فایل به `.github/workflows/fortune-shafaf-ci.yml` منتقل شد و مسیرها/`working-directory`
+  با ریشه هم‌تراز شدند. تریگر `paths` فقط پوشهٔ همین اپ + خود فایل workflow است.
+- کاورج با `pytest-cov` گرفته می‌شود: `--cov=app --cov-report=xml:coverage.xml`،
+  سپس `codecov/codecov-action@v5` با `flags: fortune-shafaf`.
+- تنظیمات آستانه/مسیرها در `codecov.yml` ریشه: تست‌ها، `scripts/` و E2E از پوشش حذف می‌شوند.
+- آستانه‌ها `informational: true` هستند تا افت پوشش merge را نشکند (پروژه در حال رشد است).
+- `fail_ci_if_error: false` — آپلود ناموفق کاورج، CI سبز را قرمز نمی‌کند.
+- برای ریپوی خصوصی `CODECOV_TOKEN` از Secrets خوانده می‌شود؛ برای عمومی لازم نیست.
+
+**تست‌ها:** یک باگ واقعی هم پیدا و رفع شد — `test_admin_requires_token` توکن را هاردکد
+`test-admin` کرده بود، در حالی که CI `ADMIN_TOKEN=ci-admin` می‌دهد؛ تست از کار می‌افتاد.
+اکنون تست توکن را از `settings.ADMIN_TOKEN` می‌خواند و `conftest.py` مقدار را قطعی می‌کند
+(نه `setdefault`)، تا محیط شل/CI نتیجه را عوض نکند.
+
+**عدد واقعی:** ۱۶۰ تست، کاورج **~۸۱٪** (۲۲۴۹ خط، ۴۳۶ خط پوشش‌نداده).
+ضعیف‌ترین‌ها: `routers/dashboard.py` ۳۰٪، `core/ai.py` ۲۴٪ (مسیر کلید API و شبکه).
+
+---
+
+## ۲۱) ترموکس: نصب «هیچ‌وقت نصفه نمان» (v0.2.1)
+
+**حادثهٔ واقعی کاربر:** `curl … | bash` اجرا شد، ولی بعدش `shafaf: command not found`.
+
+**سه علت ریشه‌ای:**
+1. اسکریپت `set -uo pipefail` داشت و اولین خطای `pkg`/`pip` کل نصب را متوقف می‌کرد —
+   پیش از ساخت wrapperها.
+2. `~/.local/bin` در PATH ترموکس نیست (و `$PREFIX/bin` هم اگر `$PREFIX` خالی باشد نه).
+3. `is_running()` به «پورت مشغول است» تکیه می‌کرد و با PID خالی «already running» می‌گفت.
+
+**تصمیم‌های اصلاحی:**
+- **بدون `set -e`**: هر مرحله در `FAILURES[]` ثبت می‌شود و نصب ادامه پیدا می‌کند؛
+  آخر کار یک self-check واقعی اجرا می‌شود.
+- **اول CLI، بعد وابستگی‌ها**: wrapperها پیش از venv/pip ساخته می‌شوند، پس
+  `shafaf` حتی با نصب نیمه‌کاره هم وجود دارد و `shafaf doctor` راهنمایی می‌دهد.
+- آرگومان‌های ناشناس (`start|stop|status|…`) غیرکشنده‌اند: `curl … | bash start` هم کار می‌کند.
+- pip با fallback: اول `--no-build-isolation`، بعد نصب تک‌تک بسته‌ها؛ venv با
+  `pkg install python-venv`.
+- `is_running()` فقط وقتی درست است که `/api/health` پاسخ دهد (پورت تنها کافی نیست).
+- `.env` خودترمیم است: اگر `DATABASE_URL` به مسیر/خانهٔ دیگری اشاره کند، فقط همان خط
+  به `~/.shafaf/shafaf.db` اصلاح می‌شود؛ `ADMIN_TOKEN` دست نمی‌خورد و بکاپ می‌گیرد.
+- دستورهای جدید: `shafaf doctor [--fix]`، `bash scripts/termux/run.sh start` (بدون نیاز به PATH)،
+  و `bash termux-setup.sh` که PATH را در `~/.bashrc` ثابت می‌کند و سرویس را روشن می‌کند.

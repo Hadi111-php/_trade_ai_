@@ -52,8 +52,9 @@ read_pid() {
 is_running() {
   local pid; pid="$(read_pid)"
   if pid_alive "$pid"; then return 0; fi
-  # اگر PID از دست رفت ولی پورت گوش می‌دهد، همان را قبول کن
-  if port_busy; then return 0; fi
+  # پورت مشغول بودن کافی نیست (ممکن است سرویس دیگری باشد).
+  # فقط اگر /api/health پاسخ «همان اپ» را بدهد، قبول می‌کنیم.
+  if port_busy && health_ok; then return 0; fi
   return 1
 }
 
@@ -102,7 +103,8 @@ do_start() {
   [ "${1:-}" = "--no-open" ] && no_open=1
 
   if is_running; then
-    ok "سرویس از قبل بالاست (PID $(read_pid || echo '?')) — آدرس: http://127.0.0.1:$PORT"
+    _p="$(read_pid || true)"
+    ok "سرویس از قبل بالاست${_p:+ (PID $_p)} — آدرس: http://127.0.0.1:$PORT"
     return 0
   fi
 
@@ -275,10 +277,14 @@ case "$cmd" in
   url)            do_url ;;
   ensure|watch)   do_ensure ;;
   token)          do_token ;;
+  doctor|diag|healthcheck)
+                  exec bash "$ROOT/scripts/termux/doctor.sh" "$@" ;;
+  version|-V|--version)
+                  printf 'shafaf %s\n' "0.2.1" ;;
   help|-h|--help)
     sed -n '3,16p' "$0" | sed 's/^# \?//' ;;
   *)
     err "دستور ناشناخته: $cmd"
-    echo "دستورهای مجاز: start | stop | restart | status | logs [-f] | url | ensure | token"
+    echo "دستورهای مجاز: start | stop | restart | status | logs [-f] | url | ensure | token | doctor | version"
     exit 1 ;;
 esac

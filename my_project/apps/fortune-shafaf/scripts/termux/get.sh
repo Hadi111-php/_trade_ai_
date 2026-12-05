@@ -12,7 +12,7 @@
 set -Eeuo pipefail
 
 REPO="${SHAFAF_REPO:-https://github.com/Hadi111-php/_trade_ai_.git}"
-BRANCH="${SHAFAF_BRANCH:-main}"
+BRANCH="${SHAFAF_BRANCH:-arena/4eb95eea-trade-ai}"
 DEST="${SHAFAF_DIR:-$HOME/_trade_ai_}"
 
 G=$'\033[32m'; R=$'\033[31m'; Y=$'\033[33m'; B=$'\033[36m'; D=$'\033[2m'; NC=$'\033[0m'
@@ -21,6 +21,7 @@ ok()  { printf '%s✓%s %s\n' "$G" "$NC" "$*"; }
 die() { printf '%s✗%s %s\n' "$R" "$NC" "$*" >&2; exit 1; }
 
 printf '\n%s🎲 نصب فال شفاف روی Termux%s\n\n' "$B" "$NC"
+printf '%s  اگر وسط کار قطع شد، همین دستور را دوباره بزن — ادامه می‌دهد.%s\n\n' "$D" "$NC"
 
 command -v git >/dev/null 2>&1 || {
   say "نصب گیت…"
@@ -46,4 +47,6 @@ APP="$DEST/my_project/apps/fortune-shafaf"
 [ -d "$APP" ] || die "پوشهٔ اپ پیدا نشد: $APP"
 
 say "اجرای نصب‌کننده…"
-exec bash "$APP/scripts/termux/install.sh" "$@"
+# termux-setup.sh خودش PATH را درست می‌کند، سرویس را روشن می‌کند و
+# آخرش دستور shafaf را قابل استفاده می‌کند.
+exec bash "$APP/termux-setup.sh" "$@"

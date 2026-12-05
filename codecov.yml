@@ -1,0 +1,44 @@
+# تنظیمات Codecov برای مونوریپو _trade_ai_
+# فقط اپ fortune-shafaf سنجیده می‌شود؛ بقیهٔ پوشه‌ها نادیده گرفته می‌شوند.
+coverage:
+  precision: 1
+  round: down
+  range: "60...95"
+  status:
+    project:
+      default:
+        target: auto
+        threshold: 1%
+        informational: true
+    patch:
+      default:
+        target: 70%
+        threshold: 5%
+        informational: true
+
+  ignore:
+    - "my_project/apps/fortune-shafaf/backend/tests/**"
+    - "my_project/apps/fortune-shafaf/backend/scripts/**"
+    - "my_project/apps/fortune-shafaf/e2e/**"
+
+flag_management:
+  default_rules:
+    carryforward: true
+  individual_flags:
+    - name: fortune-shafaf
+      paths:
+        - my_project/apps/fortune-shafaf/backend/
+      statuses:
+        - type: project
+          target: auto
+          threshold: 1%
+        - type: patch
+          target: 70%
+
+comment:
+  layout: "reach, diff, flags, files"
+  behavior: default
+  require_changes: false
+
+github_checks:
+  annotations: true
