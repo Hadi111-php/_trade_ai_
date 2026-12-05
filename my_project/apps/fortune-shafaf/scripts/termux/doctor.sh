@@ -21,8 +21,8 @@ PROBLEMS=0
 declare -a FIXES=()
 
 say_ok()   { [ "$QUIET" -eq 1 ] || printf '  %s✓%s %s\n' "$G" "$NC" "$*"; }
-say_bad()  { PROBLEMS=$((PROBLEMS + 1)); printf '  %s✗%s %s\n' "$R" "$NC" "$*"; }
-say_warn() { printf '  %s!%s %s\n' "$Y" "$NC" "$*"; }
+say_bad()  { PROBLEMS=$((PROBLEMS + 1)); [ "$QUIET" -eq 1 ] || printf '  %s✗%s %s\n' "$R" "$NC" "$*"; }
+say_warn() { [ "$QUIET" -eq 1 ] || printf '  %s!%s %s\n' "$Y" "$NC" "$*"; }
 add_fix()  { FIXES+=("$1"); }
 
 [ "$QUIET" -eq 1 ] || printf '\n%s🩺 خودآزمایی فال شفاف%s\n\n' "$BD" "$NC"
@@ -152,9 +152,14 @@ if [ "$PROBLEMS" -eq 0 ]; then
   exit 0
 fi
 
-printf '\n%s  %s مشکل پیدا شد. راه‌حل‌ها:%s\n' "$Y" "$PROBLEMS" "$NC"
-for i in "${!FIXES[@]}"; do printf '   %s) %s\n' "$((i + 1))" "${FIXES[$i]}"; done
-printf '\n'
+if [ "$QUIET" -eq 1 ]; then
+  # حالت ساکت (برای CI): فقط کد خروج مهم است
+  [ "$FIX" -eq 1 ] || exit 1
+else
+  printf '\n%s  %s مشکل پیدا شد. راه‌حل‌ها:%s\n' "$Y" "$PROBLEMS" "$NC"
+  for i in "${!FIXES[@]}"; do printf '   %s) %s\n' "$((i + 1))" "${FIXES[$i]}"; done
+  printf '\n'
+fi
 
 if [ "$FIX" -eq 1 ]; then
   printf '%s▸ تلاش برای رفع خودکار…%s\n' "$B" "$NC"

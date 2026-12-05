@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+ROOT=/home/user/_trade_ai_/my_project/apps/fortune-shafaf
+exec bash "$ROOT/scripts/termux/service.sh" "$@"

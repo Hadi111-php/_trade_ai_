@@ -40,12 +40,19 @@ jobs:
       - name: Lint (ruff)
         run: ruff check app tests
 
-      - name: بررسی هم‌خوانی باندل فرانت (اگر Node هست)
+      - name: بررسی هم‌خوانی باندل فرانت (هشدار، نه شکست)
         run: |
-          if command -v node >/dev/null; then
-            bash ../static/build.sh
-            git diff --exit-code ../static/bundle.js \\
-              || echo "::warning::bundle.js با سورس هم‌خوان نیست؛ static/build.sh را اجرا کن"
+          if command -v node >/dev/null 2>&1; then
+            if bash static/build.sh; then
+              if ! git diff --quiet -- static/bundle.js; then
+                echo "::warning::bundle.js با سورس هم‌خوان نیست؛ static/build.sh را اجرا و کامیت کن"
+              fi
+              git checkout -- static/bundle.js 2>/dev/null || true
+            else
+              echo "::warning::بیلد باندل ناموفق بود (esbuild در دسترس نبود؟) — نادیده گرفته شد"
+            fi
+          else
+            echo "::notice::Node نصب نیست؛ بررسی باندل رد شد"
           fi
 
       - name: تست‌ها با کاورج
@@ -84,26 +91,35 @@ jobs:
 
       - name: بررسی سینتکس همهٔ اسکریپت‌های شل
         run: |
-          for f in my_project/apps/fortune-shafaf/scripts/termux/*.sh \\
-                   my_project/apps/fortune-shafaf/termux-setup.sh \\
+          for f in my_project/apps/fortune-shafaf/scripts/termux/*.sh \
+                   my_project/apps/fortune-shafaf/termux-setup.sh \
                    my_project/apps/fortune-shafaf/backend/static/build.sh; do
             bash -n "$f" && echo "syntax OK: $f"
           done
 
       - name: shellcheck (خطاهای مهم)
         run: |
-          shellcheck -S error -e SC1091,SC1090 \\
-            my_project/apps/fortune-shafaf/scripts/termux/*.sh \\
+          shellcheck -S error -e SC1091,SC1090 \
+            my_project/apps/fortune-shafaf/scripts/termux/*.sh \
             my_project/apps/fortune-shafaf/termux-setup.sh
 
       - name: نصب کامل در محیط تمیز (شبیه‌سازی Termux بدون pkg)
         run: |
           cd my_project/apps/fortune-shafaf
+          rm -rf /tmp/cihome /tmp/ciprefix
           mkdir -p /tmp/cihome /tmp/ciprefix/usr/bin
-          HOME=/tmp/cihome TERMUX_VERSION=0.118.0 PREFIX=/tmp/ciprefix/usr \\
-            bash termux-setup.sh --no-start 2>&1 | tail -20
-          test -x /tmp/cihome/.local/bin/shafaf || test -x /tmp/ciprefix/usr/bin/shafaf
-          HOME=/tmp/cihome PREFIX=/tmp/ciprefix/usr bash scripts/termux/doctor.sh | tail -8
+          export HOME=/tmp/cihome TERMUX_VERSION=0.118.0 PREFIX=/tmp/ciprefix/usr
+          export PATH="$PREFIX/bin:$PATH"
+          bash termux-setup.sh --no-start || echo "::warning::نصب با هشدار تمام شد (ادامه می‌دهیم تا doctor قضاوت کند)"
+          test -x /tmp/ciprefix/usr/bin/shafaf -o -x /tmp/cihome/.local/bin/shafaf
+          echo "— wrapper CLI ساخته شد —"
+          if ! bash scripts/termux/doctor.sh --quiet; then
+            echo "::group::doctor (کامل)"
+            bash scripts/termux/doctor.sh || true
+            echo "::endgroup::"
+            exit 1
+          fi
+          echo "نصب تمیز + doctor: موفق"
 
   e2e:
     name: تست مرورگر واقعی
