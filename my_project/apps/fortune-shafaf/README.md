@@ -35,6 +35,7 @@
 | 18 | سیستم **ماژولار پارامتریک**: ادمین ماژول می‌سازد (فیلد + موتور + تنظیمات) | ✅ |
 | 19 | پنل ادمین: آمار، CRUD ماژول، پیش‌نمایش، کاربران، گزارش‌ها، ارتقا با توکن | ✅ |
 | 20 | **تنوع متن**: ۶ سبک × ۵ بانک جمله × ۸ مضمون + seed اختصاصی هر نفر | ✅ |
+| 21 | **نصب خودکار Termux**: `get.sh` / `install.sh` + سرویس + منو + watchdog + bکاپ + بوت | ✅ |
 
 ---
 
@@ -56,6 +57,19 @@ uvicorn app.main:app --reload --port 8000
 | http://127.0.0.1:8000/docs | مستندات OpenAPI (Swagger) |
 | http://127.0.0.1:8000/openapi.json | قرارداد API |
 | http://127.0.0.1:8000/api/health | سلامت + موتور فعال |
+
+### 📱 اجرا روی اندروید (Termux) — یک خط
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Hadi111-php/_trade_ai_/arena/4eb95eea-trade-ai/my_project/apps/fortune-shafaf/scripts/termux/get.sh | bash
+shafaf start          # سایت روی http://127.0.0.1:8000 بالا می‌آید
+shafaf-menu           # منوی تعاملی: اجرا/توقف/لاگ/بکاپ/به‌روزرسانی
+```
+
+نصب‌کننده خودش `pkg install python git`، virtualenv سبک (بدون کامپایل native)،
+`.env` با توکن تصادفی، seed دیتابیس و اسکریپت‌های سرویس را انجام می‌دهد.
+اجرای خودکار پس از بوت: `bash scripts/termux/install.sh --boot` · نگهبان: `--cron`
+📖 راهنمای کامل: [`docs/TERMUX.md`](docs/TERMUX.md)
 
 ### اجرا با Docker Compose (API + PostgreSQL)
 
@@ -363,7 +377,15 @@ fortune-shafaf/
 │   │   ├── routers/             # auth, modules, dashboard, admin, fortune, astrology, education
 │   │   ├── data/                # tarot_cards.json + education.py
 │   │   └── static/              # PWA: index.html, bundle.js, js/*.js (سورس ماژولار), styles.css, sw.js
-│   ├── scripts/seed.py
+│   ├── scripts/
+│   ├── seed.py
+│   └── termux/                # نصب و اجرای خودکار روی اندروید
+│       ├── get.sh             # یک خط: کلون + نصب
+│       ├── install.sh         # نصب کامل (pkg، venv، env، seed، دستورها)
+│       ├── service.sh         # start/stop/restart/status/logs/url/ensure/token
+│       ├── menu.sh            # منوی تعاملی
+│       ├── watchdog.sh        # نگهبان سرویس
+│       └── backup.sh          # پشتیبان‌گیری/بازگردانی دیتابیس
 │   ├── tests/                   # ۹۳ تست
 │   ├── Dockerfile · requirements.txt · pyproject.toml
 ├── bot/                         # python-telegram-bot + test

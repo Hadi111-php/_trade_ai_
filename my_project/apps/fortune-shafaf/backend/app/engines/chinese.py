@@ -9,7 +9,13 @@ from __future__ import annotations
 
 from datetime import date
 
-from lunar_python import Solar
+try:  # روی Termux در صورت نبود بستهٔ lunar_python
+    from lunar_python import Solar
+except ModuleNotFoundError as exc:  # pragma: no cover
+    raise ModuleNotFoundError(
+        "بستهٔ «lunar_python» نصب نیست. روی Termux: "
+        "pip install lunar_python  (یا: bash scripts/termux/install.sh)"
+    ) from exc
 
 ANIMALS = [
     ("موش", "Rat", "🐀"),

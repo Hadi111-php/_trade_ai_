@@ -44,6 +44,30 @@ jobs:
           ADMIN_TOKEN: ci-admin
         run: pytest -q
 
+  termux-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: نصب shellcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y shellcheck
+
+      - name: بررسی سینتکس همهٔ اسکریپت‌های شل
+        run: |
+          for f in my_project/apps/fortune-shafaf/scripts/termux/*.sh my_project/apps/fortune-shafaf/backend/static/build.sh; do
+            bash -n "$f" && echo "syntax OK: $f"
+          done
+
+      - name: shellcheck (شده‌های مهم)
+        run: |
+          shellcheck -S error -e SC1091,SC1090 \
+            my_project/apps/fortune-shafaf/scripts/termux/*.sh
+
+      - name: تست نصب‌کننده در حالت خشک (بدون وابستگی)
+        run: |
+          cd my_project/apps/fortune-shafaf
+          HOME=/tmp/cihome bash scripts/termux/install.sh --help | head -5
+
   e2e:
     runs-on: ubuntu-latest
     needs: lint-and-test

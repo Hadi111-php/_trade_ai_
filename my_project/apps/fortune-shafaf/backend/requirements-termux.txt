@@ -1,0 +1,22 @@
+# -----------------------------------------------------------------------------
+#  وابستگی‌های سبک برای Termux (اندروید) — جایگزین requirements.txt
+# -----------------------------------------------------------------------------
+#  چرا سبک؟ روی اندروید کامپایل بسته‌های native (مثل pydantic-core با Rust یا
+#  cryptography) کند و شکننده است. اینجا فقط چیزهایی می‌آید که چرخ (wheel)
+#  آمادهٔ manylinux/aarch64 دارند یا pure-python هستند.
+#
+#  چیزی که حذف شده و چرا:
+#   - libephemeris  → به skyfield/astroquery و فایل JPL نیاز دارد (~۱۱۴MB)؛
+#                     موتور نجومی پیش‌فرض (astronomy-engine) کافی است.
+#   - tarot-card-data → داده‌اش از قبل داخل app/data/tarot_cards.json هست.
+#   - uvicorn[standard] → به uvloop/httptools نیاز دارد؛ uvicorn خالی کافی است.
+#   - pytest/playwright → برای اجرا لازم نیستند (فقط توسعه).
+# -----------------------------------------------------------------------------
+fastapi>=0.115,<1.0
+uvicorn>=0.30
+sqlalchemy>=2.0,<3.0
+pydantic>=2.7
+httpx>=0.27
+python-multipart>=0.0.9
+astronomy-engine>=2.1.19
+lunar_python>=1.3

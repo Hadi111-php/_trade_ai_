@@ -15,7 +15,13 @@ from __future__ import annotations
 import math
 from datetime import UTC, datetime
 
-import astronomy as ae
+try:  # روی Termux/اندروید ممکن است بستهٔ astronomical نصب نباشد
+    import astronomy as ae
+except ModuleNotFoundError as exc:  # pragma: no cover
+    raise ModuleNotFoundError(
+        "بستهٔ «astronomy-engine» نصب نیست. روی Termux: "
+        "pip install astronomy-engine  (یا: bash scripts/termux/install.sh)"
+    ) from exc
 
 SIGN_NAMES_FA = ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله",
                  "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"]

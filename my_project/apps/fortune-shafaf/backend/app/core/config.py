@@ -8,7 +8,7 @@ from functools import lru_cache
 
 class Settings:
     APP_NAME = "فال شفاف — Fortune Shafaf"
-    VERSION = "0.1.0"
+    VERSION = "0.2.0"
     MODE = "entertainment"
 
     # ذخیره‌سازی: SQLite برای dev، PostgreSQL در prod (DATABASE_URL)
