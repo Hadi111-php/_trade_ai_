@@ -480,7 +480,7 @@
         });
         state.account = account;
         toast("\u067E\u0631\u0648\u0641\u0627\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F \u2705", "ok");
-        out.innerHTML = `<div class="note">\u062A\u063A\u06CC\u06CC\u0631\u0627\u062A \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F. \u062A\u0627\u0631\u06CC\u062E \u062A\u0648\u0644\u062F: ${esc(account.birth_jalali_text)} (${esc(account.weekday)})</div>`;
+        out.innerHTML = `<div class="note">\u062A\u063A\u06CC\u06CC\u0631\u0627\u062A \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F. \u062A\u0627\u0631\u06CC\u062E \u062A\u0648\u0644\u062F: ${esc(faNum(account.birth_jalali_text))} (${esc(account.weekday)})</div>`;
       } catch (e) {
         out.innerHTML = errorBox(e.message);
       }
@@ -779,7 +779,7 @@
   function birthLine(birth) {
     if (!birth) return "";
     return `<div class="chips-row">
-    <span class="chip">${esc(birth.jalali_text)}</span>
+    <span class="chip">${esc(faNum(birth.jalali_text))}</span>
     <span class="chip">${esc(birth.weekday)}</span>
     <span class="chip">${faNum(birth.age)} \u0633\u0627\u0644</span>
     <span class="chip muted">${esc(birth.gregorian)} \u0645\u06CC\u0644\u0627\u062F\u06CC</span>
@@ -824,6 +824,7 @@
   }
 
   // js/pages-dashboard.js
+  var faDate = (s) => faNum(String(s != null ? s : ""));
   var STYLE_LABEL = { poetic: "\u0634\u0627\u0639\u0631\u0627\u0646\u0647", warm: "\u06AF\u0631\u0645", playful: "\u0628\u0627\u0632\u06CC\u06AF\u0648\u0634", concise: "\u06A9\u0648\u062A\u0627\u0647", story: "\u0631\u0648\u0627\u06CC\u062A", practical: "\u06A9\u0627\u0631\u0628\u0631\u062F\u06CC" };
   function requireAuth() {
     if (!state.account) {
@@ -874,7 +875,7 @@
       <h3>\u06A9\u0627\u0631\u062A \u067E\u0631\u0648\u0641\u0627\u06CC\u0644</h3>
       <ul class="clean">
         <li>\u{1F464} ${esc(a.first_name)} ${esc(a.last_name)}</li>
-        <li>\u{1F382} ${esc(a.birth_jalali_text)} \u2014 ${esc(a.weekday)}</li>
+        <li>\u{1F382} ${esc(faDate(a.birth_jalali_text))} \u2014 ${esc(a.weekday)}</li>
         <li>\u{1F9EE} \u0633\u0646: ${faNum(a.age)} \u0633\u0627\u0644</li>
         <li>\u{1F3A8} \u0633\u0628\u06A9 \u0645\u062A\u0646: ${esc(STYLE_LABEL[a.style_pref] || "\u062E\u0648\u062F\u06A9\u0627\u0631")}</li>
         <li>\u{1F511} \u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC: <code>${esc(a.username)}</code></li>
@@ -1000,7 +1001,7 @@
         <p class="report-text">${esc(r.text)}</p>
         ${r.facts && r.facts.length ? `<div class="facts"><div class="facts-title">\u0627\u0639\u062F\u0627\u062F \u06AF\u0632\u0627\u0631\u0634</div>
           <ul class="clean">${r.facts.map((f) => `<li>\u2022 ${esc(f)}</li>`).join("")}</ul></div>` : ""}
-        ${r.data && r.data.birth ? `<div class="chips-row"><span class="chip">${esc(r.data.birth.jalali_text)}</span>
+        ${r.data && r.data.birth ? `<div class="chips-row"><span class="chip">${esc(faDate(r.data.birth.jalali_text))}</span>
           <span class="chip">${esc(r.data.birth.weekday)}</span></div>` : ""}
         ${r.data && r.data.cards ? `<div class="tarot-cards">${r.data.cards.map((c) => `
           <article class="tarot-card ${c.orientation === "reversed" ? "reversed" : ""}">

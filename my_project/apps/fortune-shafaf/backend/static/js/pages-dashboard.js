@@ -1,6 +1,9 @@
 /* داشبورد کاربر: آمار، تاریخچه، جزئیات گزارش، علاقه‌مندی، حذف، نسخهٔ تازه */
 import { api, esc, faNum, state, toast, errorBox, spinner, metric, styleChip } from './core.js';
 
+/** «21 بهمن 1368» → «۲۱ بهمن ۱۳۶۸» (هم‌خوان با بقیهٔ رابط فارسی) */
+const faDate = (s) => faNum(String(s ?? ''));
+
 const STYLE_LABEL = { poetic: 'شاعرانه', warm: 'گرم', playful: 'بازیگوش', concise: 'کوتاه', story: 'روایت', practical: 'کاربردی' };
 
 function requireAuth() {
@@ -56,7 +59,7 @@ export async function dashboardPage() {
       <h3>کارت پروفایل</h3>
       <ul class="clean">
         <li>👤 ${esc(a.first_name)} ${esc(a.last_name)}</li>
-        <li>🎂 ${esc(a.birth_jalali_text)} — ${esc(a.weekday)}</li>
+        <li>🎂 ${esc(faDate(a.birth_jalali_text))} — ${esc(a.weekday)}</li>
         <li>🧮 سن: ${faNum(a.age)} سال</li>
         <li>🎨 سبک متن: ${esc(STYLE_LABEL[a.style_pref] || 'خودکار')}</li>
         <li>🔑 نام کاربری: <code>${esc(a.username)}</code></li>
@@ -183,7 +186,7 @@ export function bindDashboard(root) {
         <p class="report-text">${esc(r.text)}</p>
         ${r.facts && r.facts.length ? `<div class="facts"><div class="facts-title">اعداد گزارش</div>
           <ul class="clean">${r.facts.map((f) => `<li>• ${esc(f)}</li>`).join('')}</ul></div>` : ''}
-        ${r.data && r.data.birth ? `<div class="chips-row"><span class="chip">${esc(r.data.birth.jalali_text)}</span>
+        ${r.data && r.data.birth ? `<div class="chips-row"><span class="chip">${esc(faDate(r.data.birth.jalali_text))}</span>
           <span class="chip">${esc(r.data.birth.weekday)}</span></div>` : ''}
         ${r.data && r.data.cards ? `<div class="tarot-cards">${r.data.cards.map((c) => `
           <article class="tarot-card ${c.orientation === 'reversed' ? 'reversed' : ''}">

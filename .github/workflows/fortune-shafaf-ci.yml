@@ -146,6 +146,7 @@ jobs:
         working-directory: my_project/apps/fortune-shafaf
         env:
           DATABASE_URL: sqlite:///./e2e.db
+          ADMIN_TOKEN: e2e-admin
         run: |
           cd backend
           uvicorn app.main:app --host 127.0.0.1 --port 8000 &
@@ -159,4 +160,5 @@ jobs:
         env:
           BASE_URL: http://127.0.0.1:8000
           DATABASE_URL: sqlite:///./e2e.db
-        run: pytest e2e -v
+          ADMIN_TOKEN: e2e-admin
+        run: pytest e2e -v --tracing=retain-on-failure

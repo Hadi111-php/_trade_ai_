@@ -280,7 +280,7 @@ export function reportHtml(data) {
 function birthLine(birth) {
   if (!birth) return '';
   return `<div class="chips-row">
-    <span class="chip">${esc(birth.jalali_text)}</span>
+    <span class="chip">${esc(faNum(birth.jalali_text))}</span>
     <span class="chip">${esc(birth.weekday)}</span>
     <span class="chip">${faNum(birth.age)} سال</span>
     <span class="chip muted">${esc(birth.gregorian)} میلادی</span>

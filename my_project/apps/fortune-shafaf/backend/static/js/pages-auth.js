@@ -199,7 +199,7 @@ export function bindProfile(root) {
       });
       state.account = account;
       toast('پروفایل ذخیره شد ✅', 'ok');
-      out.innerHTML = `<div class="note">تغییرات ذخیره شد. تاریخ تولد: ${esc(account.birth_jalali_text)} (${esc(account.weekday)})</div>`;
+      out.innerHTML = `<div class="note">تغییرات ذخیره شد. تاریخ تولد: ${esc(faNum(account.birth_jalali_text))} (${esc(account.weekday)})</div>`;
     } catch (e) { out.innerHTML = errorBox(e.message); }
   };
 
