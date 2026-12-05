@@ -9,6 +9,22 @@
 
 ---
 
+## 🎲 فال شفاف (Fortune Shafaf) — جدید
+
+اپلیکیشن سرگرمی فال و طالع‌بینی شفاف، بدون ترس‌فروشی و بدون پرداخت:
+فال روزانه، تاروت ۷۸ کارتی، عددشناسی، ابجد، طالع‌بینی نجومی، زودیاک چینی،
+۷ مقالهٔ آموزش ضدکلاهبرداری، فرم گزارش ناشناس، ربات تلگرام و PWA.
+
+```bash
+cd apps/fortune-shafaf/backend
+pip install -r requirements.txt && python scripts/seed.py
+uvicorn app.main:app --port 8000        # http://127.0.0.1:8000
+```
+
+📖 مستندات: [`apps/fortune-shafaf/README.md`](apps/fortune-shafaf/README.md) · تصمیم‌ها: [`DECISIONS.md`](apps/fortune-shafaf/DECISIONS.md)
+
+---
+
 ## 📦 ساختار مخزن
 
 ```

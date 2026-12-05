@@ -24,3 +24,10 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# fortune-shafaf
+my_project/apps/fortune-shafaf/**/*.db
+my_project/apps/fortune-shafaf/**/.env
+my_project/apps/fortune-shafaf/**/__pycache__/
+my_project/apps/fortune-shafaf/.pytest_cache/
+my_project/apps/fortune-shafaf/**/.ruff_cache/

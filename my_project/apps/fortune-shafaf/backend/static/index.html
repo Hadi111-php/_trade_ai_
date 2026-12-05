@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>فال شفاف — سرگرمی، نه پیش‌بینی</title>
+  <meta name="description" content="فال روزانه، تاروت، عددشناسی، ابجد و طالع‌بینی — همه فقط برای سرگرمی. بدون ترس‌فروشی، بدون پرداخت، با آموزش ضدکلاهبرداری." />
+  <meta name="theme-color" content="#140f2d" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <!-- بنر ثابت سرگرمی — روی همهٔ صفحات -->
+  <div class="banner" role="note" aria-label="هشدار سرگرمی">
+    <span>🎲</span>
+    <span><strong>محتوای سرگرمی — نه مشاوره تخصصی</strong></span>
+    <span class="banner-hint">هیچ پرداختی در این سایت وجود ندارد</span>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#/home">
+      <span class="brand-mark">✦</span>
+      <span>فال شفاف</span>
+    </a>
+    <nav class="nav" aria-label="منوی اصلی">
+      <a href="#/daily" data-route="daily">فال روزانه</a>
+      <a href="#/tarot" data-route="tarot">تاروت</a>
+      <a href="#/numerology" data-route="numerology">عددشناسی</a>
+      <a href="#/abjad" data-route="abjad">ابجد</a>
+      <a href="#/astro" data-route="astro">طالع‌بینی</a>
+      <a href="#/education" data-route="education">آموزش ضدکلاهبرداری</a>
+      <a href="#/report" data-route="report">گزارش ناشناس</a>
+    </nav>
+    <button class="menu-btn" aria-label="منو" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  </header>
+
+  <main id="app" class="container">
+    <div class="loading">در حال بارگذاری…</div>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong>فال شفاف</strong> — ساخته‌شده برای سرگرمی و شفافیت.
+      هیچ پیش‌بینی، درمان یا توصیهٔ مالی/حقوقی ارائه نمی‌شود و هیچ مسیر پرداختی ندارد.
+    </div>
+    <div class="footer-links">
+      <a href="#/education">آموزش ضدکلاهبرداری</a>
+      <a href="#/report">گزارش ناشناس</a>
+      <a href="/docs" target="_blank" rel="noopener">API</a>
+    </div>
+    <div class="footer-note">
+      دادهٔ کارت‌ها: Taro's Tarot (CC BY 4.0) · تصاویر: Rider-Waite-Smith 1909 (مالکیت عمومی)
+    </div>
+  </footer>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

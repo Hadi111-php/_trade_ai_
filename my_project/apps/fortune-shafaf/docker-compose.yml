@@ -1,0 +1,63 @@
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: shafaf-api
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://shafaf:shafaf@db:5432/shafaf
+      CORS_ORIGINS: "*"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  db:
+    image: postgres:16-alpine
+    container_name: shafaf-db
+    environment:
+      POSTGRES_USER: shafaf
+      POSTGRES_PASSWORD: shafaf
+      POSTGRES_DB: shafaf
+    volumes:
+      - shafaf_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shafaf -d shafaf"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # تلگرام بات — اختیاری (پروفایل bot)
+  bot:
+    build:
+      context: .
+      dockerfile: bot/Dockerfile
+    container_name: shafaf-bot
+    env_file:
+      - .env
+    depends_on:
+      - api
+    profiles: ["bot"]
+    restart: unless-stopped
+
+  # کش اختیاری برای prod (Redis) — در dev لازم نیست
+  redis:
+    image: redis:7-alpine
+    container_name: shafaf-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    profiles: ["cache"]
+    restart: unless-stopped
+
+volumes:
+  shafaf_pgdata:
