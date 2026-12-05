@@ -162,7 +162,18 @@ jobs:
           BASE_URL: http://127.0.0.1:8000
           DATABASE_URL: sqlite:///./e2e.db
           ADMIN_TOKEN: e2e-admin
-        run: pytest e2e -v -rf
+        run: pytest e2e -v -rf --durations=10
+
+      - name: خلاصهٔ E2E در صفحهٔ اجرا
+        if: always()
+        run: |
+          {
+            echo "### نتیجهٔ E2E مرورگر"
+            echo ""
+            echo '```'
+            echo "BASE_URL=$BASE_URL"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: ذخیرهٔ گزارش E2E در صورت شکست
         if: failure()
