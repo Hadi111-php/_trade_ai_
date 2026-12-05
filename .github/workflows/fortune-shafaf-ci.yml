@@ -12,14 +12,13 @@ on:
       - ".github/workflows/fortune-shafaf-ci.yml"
   workflow_dispatch:
 
-defaults:
-  run:
-    working-directory: my_project/apps/fortune-shafaf/backend
-
 jobs:
   lint-and-test:
     name: لینت + تست + کاورج
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: my_project/apps/fortune-shafaf/backend
     steps:
       - uses: actions/checkout@v4
 
@@ -83,6 +82,9 @@ jobs:
   termux-scripts:
     name: اسکریپت‌های ترموکس
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .    # از ریشهٔ ریپو (مسیرها کامل نوشته شده‌اند)
     steps:
       - uses: actions/checkout@v4
 
@@ -125,9 +127,6 @@ jobs:
     name: تست مرورگر واقعی
     runs-on: ubuntu-latest
     needs: lint-and-test
-    defaults:
-      run:
-        working-directory: my_project/apps/fortune-shafaf
     steps:
       - uses: actions/checkout@v4
 
@@ -136,6 +135,7 @@ jobs:
           python-version: "3.11"
 
       - name: نصب وابستگی‌ها
+        working-directory: my_project/apps/fortune-shafaf
         run: |
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
@@ -143,6 +143,7 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: بالا آوردن API
+        working-directory: my_project/apps/fortune-shafaf
         env:
           DATABASE_URL: sqlite:///./e2e.db
         run: |
@@ -154,6 +155,8 @@ jobs:
           done
 
       - name: اجرای E2E
+        working-directory: my_project/apps/fortune-shafaf
         env:
           BASE_URL: http://127.0.0.1:8000
+          DATABASE_URL: sqlite:///./e2e.db
         run: pytest e2e -v
