@@ -39,14 +39,25 @@ def page(browser):
     ctx.close()
 
 
-def goto_hash(page, hash_path: str) -> None:
-    """رفتن به یک مسیر هش‌محور و اطمینان از اینکه صفحه واقعاً دوباره ساخته شده است.
+def goto_hash(page, hash_path: str, *, expect: str | None = None) -> None:
+    """رفتن به یک مسیر هش‌محور با بارگذاری تازه (deterministic).
 
-    نکته: page.goto() به همان داکیومنت با هشِ متفاوت، «same-document navigation»
-    است و boot() دوباره اجرا نمی‌شود؛ در نتیجه state.account قدیمی می‌ماند.
+    دو نکتهٔ واقعی که این تابع حل می‌کند:
+    1. page.goto() به همان داکیومنت با هشِ متفاوت «same-document navigation» است؛
+       boot() دوباره اجرا نمی‌شود و state.account قدیمی/ناقص می‌ماند.
+    2. wait_until="networkidle" در ناوبری هم‌داکیومنت فوراً برمی‌گردد و ممکن است
+       رندر async روتر هنوز تمام نشده باشد → کلیک روی فرمی که هنوز نیست.
+    پس: goto + reload واقعی، سپس انتظار برای سلکتور هدف.
     """
-    page.goto(BASE_URL + "/" + hash_path, wait_until="networkidle")
+    page.goto(BASE_URL + "/" + hash_path, wait_until="load")
+    page.reload(wait_until="networkidle")
     page.wait_for_selector("main")
+    if expect:
+        try:
+            page.wait_for_selector(expect, timeout=25000)
+        except Exception:  # noqa: BLE001  # هر خطای انتظار را به پیام گویا تبدیل می‌کنیم
+            body = page.locator("main").inner_text()
+            raise AssertionError(f"«{expect}» در {hash_path} ظاهر نشد. محتوای صفحه: {body[:400]}") from None
 
 
 def register(page) -> str:
@@ -62,7 +73,9 @@ def register(page) -> str:
     page.fill("input[name=password]", "secret1234")
     page.check("input[name=confirm]")
     page.click("#registerForm button[type=submit]")
-    page.wait_for_url("**/#/dashboard", timeout=15000)
+    page.wait_for_url("**/#/dashboard", timeout=20000)
+    # اطمینان از اینکه روتر رندر را تمام کرده (wait_for_url به تنهایی کافی نیست)
+    page.wait_for_selector("main h1", timeout=20000)
     return username
 
 
@@ -85,8 +98,7 @@ def test_register_lands_on_dashboard_with_profile(page):
 
 def test_module_run_and_history(page):
     register(page)
-    goto_hash(page, "#/m/full_profile")
-    page.wait_for_selector("#moduleForm")
+    goto_hash(page, "#/m/full_profile", expect="#moduleForm")
     # نام باید از پروفایل پیش‌پر شده باشد
     assert page.input_value("input[name=full_name]") == "علی رضایی"
     page.click("#moduleForm button[type=submit]")
@@ -100,9 +112,10 @@ def test_module_run_and_history(page):
     second = page.locator("#moduleOut .report-text").inner_text()
     assert second != first
 
-    goto_hash(page, "#/dashboard")
-    page.wait_for_selector(".report-row")
-    assert page.locator(".report-row").count() >= 2
+    goto_hash(page, "#/dashboard", expect=".report-row")
+    page.wait_for_function(
+        "() => document.querySelectorAll('.report-row').length >= 2", timeout=20000
+    )
     page.locator(".report-row [data-act=open]").first.click()
     page.wait_for_selector(".modal-card .report-text")
     assert "سرگرمی" in page.locator(".modal-card").inner_text()
@@ -147,7 +160,7 @@ def test_admin_can_create_module_and_user_sees_it(page):
     page.wait_for_selector("#editorOut .note", timeout=15000)
     assert "ذخیره شد" in page.locator("#editorOut").inner_text()
 
-    page.goto(BASE_URL + f"/#/m/{key}", wait_until="networkidle")
+    goto_hash(page, f"#/m/{key}", expect="#moduleForm")
     page.fill("input[name=full_name]", "سارا")
     page.click("#moduleForm button[type=submit]")
     page.wait_for_selector("#moduleOut .report-text", timeout=15000)
