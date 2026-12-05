@@ -27,7 +27,7 @@ def browser():
             browser = p.chromium.launch(args=["--no-sandbox"])
             yield browser
             browser.close()
-    except Exception as exc:  # pragma: no cover
+    except Exception as exc:  # noqa: BLE001  # pragma: no cover
         pytest.skip(f"مرورگر Playwright در دسترس نیست: {exc}")
 
 
@@ -99,16 +99,23 @@ def test_module_run_and_history(page):
 
 def test_admin_can_create_module_and_user_sees_it(page):
     register(page)
-    # ارتقا با توکن ادمین (اگر ادمینی وجود ندارد) یا از مسیر مستقیم DB در تست‌های واحد انجام شده
+    # ارتقا فقط وقتی ممکن است که هنوز هیچ ادمینی در دیتابیس نباشد.
     page.goto(BASE_URL + "/#/admin", wait_until="networkidle")
-    if "فقط برای ادمین" in page.locator("main").inner_text():
-        page.fill("#promoteToken", os.getenv("ADMIN_TOKEN", "dev-admin-token-change-me"))
+    gate = page.locator("main").inner_text()
+    if "ورود ادمین لازم است" in gate:
+        pytest.fail("نشست کاربر ساخته نشد؛ صفحهٔ ادمین باید یا پنل باشد یا پیام «فقط برای ادمین»")
+    if "فقط برای ادمین" in gate and page.locator("#promoteBtn").count():
+        page.fill("#promoteToken", os.getenv("ADMIN_TOKEN", ""))
         page.click("#promoteBtn")
-        page.wait_for_timeout(1200)
+        page.wait_for_timeout(1500)
         page.goto(BASE_URL + "/#/admin", wait_until="networkidle")
-        if "فقط برای ادمین" in page.locator("main").inner_text():
-            pytest.skip("از قبل ادمین دیگری وجود دارد؛ تست ساخت ماژول در تست واحد پوشش داده شده.")
+    if "فقط برای ادمین" in page.locator("main").inner_text():
+        pytest.skip(
+            "از قبل ادمین دیگری وجود دارد (ارتقای خودکار فقط برای اولین ادمین است)؛ "
+            "ساخت/اجرای ماژول در تست‌های واحد پوشش داده شده."
+        )
 
+    page.wait_for_selector("[data-tab=newmodule]", timeout=20000)
     page.click("[data-tab=newmodule]")
     key = f"e2emod{random.randint(1000, 9999)}"
     page.fill("#moduleEditor input[name=key]", key)
