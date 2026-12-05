@@ -156,9 +156,20 @@ jobs:
           done
 
       - name: اجرای E2E
+        id: e2e
         working-directory: my_project/apps/fortune-shafaf
         env:
           BASE_URL: http://127.0.0.1:8000
           DATABASE_URL: sqlite:///./e2e.db
           ADMIN_TOKEN: e2e-admin
-        run: pytest e2e -v --tracing=retain-on-failure
+        run: pytest e2e -v -rf
+
+      - name: ذخیرهٔ گزارش E2E در صورت شکست
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            my_project/apps/fortune-shafaf/test-results/
+            my_project/apps/fortune-shafaf/*.log
+          if-no-files-found: ignore
