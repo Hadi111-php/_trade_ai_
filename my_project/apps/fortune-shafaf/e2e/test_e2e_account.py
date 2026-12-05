@@ -39,6 +39,16 @@ def page(browser):
     ctx.close()
 
 
+def goto_hash(page, hash_path: str) -> None:
+    """رفتن به یک مسیر هش‌محور و اطمینان از اینکه صفحه واقعاً دوباره ساخته شده است.
+
+    نکته: page.goto() به همان داکیومنت با هشِ متفاوت، «same-document navigation»
+    است و boot() دوباره اجرا نمی‌شود؛ در نتیجه state.account قدیمی می‌ماند.
+    """
+    page.goto(BASE_URL + "/" + hash_path, wait_until="networkidle")
+    page.wait_for_selector("main")
+
+
 def register(page) -> str:
     username = f"e2e{random.randint(10000, 99999)}"
     page.goto(BASE_URL + "/#/register", wait_until="networkidle")
@@ -75,7 +85,8 @@ def test_register_lands_on_dashboard_with_profile(page):
 
 def test_module_run_and_history(page):
     register(page)
-    page.goto(BASE_URL + "/#/m/full_profile", wait_until="networkidle")
+    goto_hash(page, "#/m/full_profile")
+    page.wait_for_selector("#moduleForm")
     # نام باید از پروفایل پیش‌پر شده باشد
     assert page.input_value("input[name=full_name]") == "علی رضایی"
     page.click("#moduleForm button[type=submit]")
@@ -89,7 +100,7 @@ def test_module_run_and_history(page):
     second = page.locator("#moduleOut .report-text").inner_text()
     assert second != first
 
-    page.goto(BASE_URL + "/#/dashboard", wait_until="networkidle")
+    goto_hash(page, "#/dashboard")
     page.wait_for_selector(".report-row")
     assert page.locator(".report-row").count() >= 2
     page.locator(".report-row [data-act=open]").first.click()
