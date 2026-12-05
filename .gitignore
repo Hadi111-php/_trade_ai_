@@ -43,3 +43,7 @@ coverage.xml
 .coverage
 .coverage.*
 htmlcov/
+
+# لانچر تولیدی (install.sh می‌سازد؛ مسیر مطلق داخلش است و نباید کامیت شود)
+my_project/apps/fortune-shafaf/shafaf
+my_project/apps/fortune-shafaf/.env.bak.*

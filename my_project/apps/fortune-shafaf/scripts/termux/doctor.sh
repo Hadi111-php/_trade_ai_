@@ -47,16 +47,26 @@ FOUND_SH="$(command -v shafaf 2>/dev/null || true)"
 if [ -n "$FOUND_SH" ]; then
   say_ok "دستور shafaf: $FOUND_SH"
 else
-  say_bad "دستور shafaf در PATH نیست (همان «command not found»)"
+  # فایل ساخته شده ولی فقط در PATH نیست؟ این «خرابی» نیست، فقط یک export لازم دارد.
+  INSTALLED=""
   for cand in "${PREFIX:-}/bin/shafaf" "$HOME/.local/bin/shafaf" "$ROOT/shafaf"; do
-    [ -x "$cand" ] && say_warn "اما اینجا هست: $cand"
+    [ -x "$cand" ] && INSTALLED="$cand" && break
   done
-  case ":$PATH:" in
-    *":$HOME/.local/bin:"*) say_warn "مسیر ~/.local/bin در PATH هست ولی فایل داخلش نیست" ;;
-    *) say_warn "~/.local/bin در PATH نیست" ; add_fix 'export PATH="$HOME/.local/bin:$PATH"' ;;
-  esac
-  add_fix "bash $ROOT/scripts/termux/install.sh   # دوباره نصب (دستورها را می‌سازد)"
-  add_fix "یا همین حالا: bash $ROOT/scripts/termux/service.sh start"
+  if [ -n "$INSTALLED" ]; then
+    say_warn "دستور shafaf نصب است ($INSTALLED) ولی در PATH نیست"
+    case ":$PATH:" in
+      *":$HOME/.local/bin:"*)
+        say_warn "مسیر ~/.local/bin در PATH هست ولی در انتهای آن است"
+        add_fix 'export PATH="$HOME/.local/bin:$PATH"   # سپس ترمینال را ببند و باز کن' ;;
+      *)
+        add_fix 'export PATH="$HOME/.local/bin:$PATH"   # سپس ترمینال را ببند و باز کن' ;;
+    esac
+    add_fix "یا همین حالا مستقیم: $INSTALLED start"
+  else
+    say_bad "دستور shafaf نه نصب است و نه در PATH (همان «command not found»)"
+    add_fix "bash $ROOT/scripts/termux/install.sh   # نصب دوباره، دستورها را می‌سازد"
+    add_fix "یا بدون نصب: bash $ROOT/scripts/termux/service.sh start"
+  fi
 fi
 
 # ---------------------------------------------------------------------------
