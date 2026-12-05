@@ -98,22 +98,29 @@ def test_module_run_and_history(page):
 
 
 def test_admin_can_create_module_and_user_sees_it(page):
-    register(page)
-    # ارتقا فقط وقتی ممکن است که هنوز هیچ ادمینی در دیتابیس نباشد.
-    page.goto(BASE_URL + "/#/admin", wait_until="networkidle")
-    gate = page.locator("main").inner_text()
-    if "ورود ادمین لازم است" in gate:
-        pytest.fail("نشست کاربر ساخته نشد؛ صفحهٔ ادمین باید یا پنل باشد یا پیام «فقط برای ادمین»")
-    if "فقط برای ادمین" in gate and page.locator("#promoteBtn").count():
-        page.fill("#promoteToken", os.getenv("ADMIN_TOKEN", ""))
-        page.click("#promoteBtn")
-        page.wait_for_timeout(1500)
-        page.goto(BASE_URL + "/#/admin", wait_until="networkidle")
-    if "فقط برای ادمین" in page.locator("main").inner_text():
+    username = register(page)
+
+    # ارتقا را از مسیر API انجام می‌دهیم، نه با کلیک روی دکمه + location.reload()
+    # (کلیک روی #promoteBtn در مرورگر واقعی مسابقهٔ زمانی داشت و timeout می‌داد).
+    token = os.getenv("ADMIN_TOKEN", "")
+    promoted = page.request.post(
+        f"{BASE_URL}/api/admin/promote-me?username={username}",
+        headers={"X-Admin-Token": token},
+    )
+    if promoted.status == 400:
         pytest.skip(
-            "از قبل ادمین دیگری وجود دارد (ارتقای خودکار فقط برای اولین ادمین است)؛ "
+            "از قبل ادمین دیگری وجود دارد (promote فقط برای اولین ادمین است)؛ "
             "ساخت/اجرای ماژول در تست‌های واحد پوشش داده شده."
         )
+    assert promoted.ok, f"ارتقای ادمین ناموفق: {promoted.status} {promoted.text()}"
+
+    # نکتهٔ مهم: goto به همان مسیر با هشِ متفاوت یک «same-document navigation» است
+    # و صفحه دوباره boot نمی‌شود؛ پس نشست قدیمی (is_admin=false) در حافظه می‌ماند.
+    # یک reload واقعی لازم است تا /api/auth/me دوباره خوانده شود.
+    page.goto(BASE_URL + "/#/admin", wait_until="networkidle")
+    page.reload(wait_until="networkidle")
+    page.wait_for_selector("main")
+    assert page.locator("#promoteBtn").count() == 0, "بعد از ارتقا نباید صفحهٔ ارتقا دیده شود"
 
     page.wait_for_selector("[data-tab=newmodule]", timeout=20000)
     page.click("[data-tab=newmodule]")
