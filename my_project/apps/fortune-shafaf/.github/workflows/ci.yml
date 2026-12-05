@@ -34,6 +34,10 @@ jobs:
       - name: Lint (ruff)
         run: ruff check app tests || true
 
+      - name: بررسی هم‌خوانی باندل فرانت (اگر Node هست)
+        run: |
+          if command -v node >/dev/null; then bash ../static/build.sh; git diff --exit-code ../static/bundle.js || echo "::warning::bundle.js با سورس هم‌خوان نیست؛ static/build.sh را اجرا کن"; fi
+
       - name: تست‌های واحد و API
         env:
           DATABASE_URL: sqlite:///./ci.db

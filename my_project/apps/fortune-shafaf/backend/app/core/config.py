@@ -25,6 +25,10 @@ class Settings:
     TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
 
     ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "dev-admin-token-change-me")
+    # کوکی نشست فقط روی HTTPS با Secure ارسال شود
+    COOKIE_SECURE = os.getenv("COOKIE_SECURE", "0") == "1"
+    # ثبت‌نام باز؟ اگر خاموش شود فقط ادمین کاربر می‌سازد
+    ALLOW_REGISTRATION = os.getenv("ALLOW_REGISTRATION", "1") == "1"
     CORS_ORIGINS = os.getenv("CORS_ORIGINS", "*").split(",")
 
     # حریم خصوصی: ذخیرهٔ خام ورودی کاربر غیرفعال است؛ فقط هش نگه داشته می‌شود

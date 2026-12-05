@@ -1,0 +1,136 @@
+"""E2E — ثبت‌نام با تاریخ شمسی، ماژول پارامتریک، داشبورد و پنل ادمین.
+
+اجرا:
+    playwright install chromium
+    BASE_URL=http://127.0.0.1:8000 pytest e2e -v
+"""
+
+from __future__ import annotations
+
+import os
+import random
+import re
+
+import pytest
+
+pytest.importorskip("playwright.sync_api", reason="playwright نصب نیست")
+
+BASE_URL = os.getenv("BASE_URL", "http://127.0.0.1:8000")
+
+
+@pytest.fixture(scope="module")
+def browser():
+    from playwright.sync_api import sync_playwright
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(args=["--no-sandbox"])
+            yield browser
+            browser.close()
+    except Exception as exc:  # pragma: no cover
+        pytest.skip(f"مرورگر Playwright در دسترس نیست: {exc}")
+
+
+@pytest.fixture()
+def page(browser):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = ctx.new_page()
+    yield page
+    ctx.close()
+
+
+def register(page) -> str:
+    username = f"e2e{random.randint(10000, 99999)}"
+    page.goto(BASE_URL + "/#/register", wait_until="networkidle")
+    page.fill("input[name=first_name]", "علی")
+    page.fill("input[name=last_name]", "رضایی")
+    page.fill("input[name=mother_name]", "فاطمه")
+    page.select_option("select[name=birth_date_jalali_jy]", "1368")
+    page.select_option("select[name=birth_date_jalali_jm]", "11")
+    page.select_option("select[name=birth_date_jalali_jd]", "21")
+    page.fill("input[name=username]", username)
+    page.fill("input[name=password]", "secret1234")
+    page.check("input[name=confirm]")
+    page.click("#registerForm button[type=submit]")
+    page.wait_for_url("**/#/dashboard", timeout=15000)
+    return username
+
+
+def test_jalali_preview_shows_gregorian_equivalent(page):
+    page.goto(BASE_URL + "/#/register", wait_until="networkidle")
+    page.select_option("select[name=birth_date_jalali_jy]", "1368")
+    page.select_option("select[name=birth_date_jalali_jm]", "11")
+    page.select_option("select[name=birth_date_jalali_jd]", "21")
+    preview = page.locator(".jpreview").first.inner_text()
+    assert "۱۳۶۸" in preview
+    assert "1990-02-10" in preview or "۱۹۹۰-۰۲-۱۰" in preview
+
+
+def test_register_lands_on_dashboard_with_profile(page):
+    register(page)
+    assert "داشبورد" in page.locator("h1").inner_text()
+    body = page.locator("main").inner_text()
+    assert "۲۱ بهمن ۱۳۶۸" in body
+
+
+def test_module_run_and_history(page):
+    register(page)
+    page.goto(BASE_URL + "/#/m/full_profile", wait_until="networkidle")
+    # نام باید از پروفایل پیش‌پر شده باشد
+    assert page.input_value("input[name=full_name]") == "علی رضایی"
+    page.click("#moduleForm button[type=submit]")
+    page.wait_for_selector("#moduleOut .report-text", timeout=15000)
+    first = page.locator("#moduleOut .report-text").inner_text()
+    assert len(first) > 80
+
+    # نسخهٔ متنی تازه باید متفاوت باشد
+    page.click("#againBtn")
+    page.wait_for_timeout(2500)
+    second = page.locator("#moduleOut .report-text").inner_text()
+    assert second != first
+
+    page.goto(BASE_URL + "/#/dashboard", wait_until="networkidle")
+    page.wait_for_selector(".report-row")
+    assert page.locator(".report-row").count() >= 2
+    page.locator(".report-row [data-act=open]").first.click()
+    page.wait_for_selector(".modal-card .report-text")
+    assert "سرگرمی" in page.locator(".modal-card").inner_text()
+
+
+def test_admin_can_create_module_and_user_sees_it(page):
+    register(page)
+    # ارتقا با توکن ادمین (اگر ادمینی وجود ندارد) یا از مسیر مستقیم DB در تست‌های واحد انجام شده
+    page.goto(BASE_URL + "/#/admin", wait_until="networkidle")
+    if "فقط برای ادمین" in page.locator("main").inner_text():
+        page.fill("#promoteToken", os.getenv("ADMIN_TOKEN", "dev-admin-token-change-me"))
+        page.click("#promoteBtn")
+        page.wait_for_timeout(1200)
+        page.goto(BASE_URL + "/#/admin", wait_until="networkidle")
+        if "فقط برای ادمین" in page.locator("main").inner_text():
+            pytest.skip("از قبل ادمین دیگری وجود دارد؛ تست ساخت ماژول در تست واحد پوشش داده شده.")
+
+    page.click("[data-tab=newmodule]")
+    key = f"e2emod{random.randint(1000, 9999)}"
+    page.fill("#moduleEditor input[name=key]", key)
+    page.fill("#moduleEditor input[name=title]", "ماژول تست E2E")
+    page.select_option("#moduleEditor select[name=engine]", "abjad")
+    page.click("[data-panel=newmodule] #addField")
+    row = page.locator("[data-panel=newmodule] .field-row").first
+    row.locator("[name=key]").fill("full_name")
+    row.locator("[name=label]").fill("نام")
+    page.click("#moduleEditor button[type=submit]")
+    page.wait_for_selector("#editorOut .note", timeout=15000)
+    assert "ذخیره شد" in page.locator("#editorOut").inner_text()
+
+    page.goto(BASE_URL + f"/#/m/{key}", wait_until="networkidle")
+    page.fill("input[name=full_name]", "سارا")
+    page.click("#moduleForm button[type=submit]")
+    page.wait_for_selector("#moduleOut .report-text", timeout=15000)
+    assert len(page.locator("#moduleOut .report-text").inner_text()) > 50
+
+
+def test_entertainment_banner_and_no_payment_links(page):
+    page.goto(BASE_URL + "/#/modules", wait_until="networkidle")
+    assert "سرگرمی" in page.locator(".banner").inner_text()
+    html = page.content()
+    assert not re.search(r"(درگاه|پرداخت آنلاین|خرید طلسم)", html)

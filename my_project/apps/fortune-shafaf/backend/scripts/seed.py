@@ -15,7 +15,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.core.db import AnonReport, EducationPost, TarotCard, User, get_session_factory, init_db  # noqa: E402
+from app.core.db import (  # noqa: E402
+    AnonReport,
+    EducationPost,
+    TarotCard,
+    User,
+    get_session_factory,
+    init_db,
+)
+from app.core.modules import seed_default_modules  # noqa: E402
 from app.data.education import EDUCATION_POSTS  # noqa: E402
 from app.engines.tarot import load_deck  # noqa: E402
 
@@ -71,6 +79,8 @@ def main() -> None:
 
         cards = seed_tarot(db)
         posts = seed_education(db)
+        modules = seed_default_modules(db)
+        print(f"🧩 {modules} ماژول پیش‌فرض اضافه شد.")
         print(f"🃏 {cards} کارت تاروت اضافه شد (مجموع: {db.query(TarotCard).count()}).")
         print(f"📚 {posts} مقاله اضافه شد (مجموع: {db.query(EducationPost).count()}).")
 

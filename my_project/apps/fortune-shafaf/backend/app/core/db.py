@@ -160,3 +160,117 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+# ============================================================================
+#                        حساب کاربری، ماژول‌ها و گزارش‌ها
+# ============================================================================
+
+class Account(Base):
+    """کاربر ثبت‌نام‌شده.
+
+    توجه: نام مادر و تاریخ تولد دادهٔ شخصی‌اند؛ فقط برای تولید گزارش استفاده
+    می‌شوند، در داشبورد خودِ کاربر دیده می‌شوند و با حذف حساب کاملاً پاک می‌شوند.
+    """
+
+    __tablename__ = "accounts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    username: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+
+    first_name: Mapped[str] = mapped_column(String(64))
+    last_name: Mapped[str] = mapped_column(String(64))
+    mother_name: Mapped[str] = mapped_column(String(64), default="")
+
+    # تاریخ تولد هم به شمسی (ورودی کاربر) و هم میلادی (برای محاسبات) نگه داشته می‌شود
+    birth_date: Mapped[datetime] = mapped_column(DateTime, index=True)
+    birth_jalali: Mapped[str] = mapped_column(String(10), default="")
+
+    is_admin: Mapped[int] = mapped_column(Integer, default=0)
+    is_active: Mapped[int] = mapped_column(Integer, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    # ترجیحات ظاهری/متنی
+    style_pref: Mapped[str] = mapped_column(String(24), default="auto")
+    onboarding_done: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class AuthSession(Base):
+    """نشست ورود — فقط هش توکن ذخیره می‌شود، نه خود توکن."""
+
+    __tablename__ = "auth_sessions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    account_id: Mapped[int] = mapped_column(Integer, index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    user_agent: Mapped[str] = mapped_column(String(200), default="")
+
+
+class ModuleDefinition(Base):
+    """تعریف ماژول — ادمین می‌سازد، کاربر از آن استفاده می‌کند.
+
+    `fields_json` آرایه‌ای از تعریف فیلدها است (نوع، برچسب، گزینه‌ها، اجباری…)
+    و `engine` یکی از موتورهای ثبت‌شده در `engines/registry.py` است.
+    `config_json` پارامترهای ظاهری/رفتاری ماژول (رنگ، آیکون، متن مقدمه، قالب…) را دارد.
+    """
+
+    __tablename__ = "modules"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    key: Mapped[str] = mapped_column(String(48), unique=True, index=True)
+    title: Mapped[str] = mapped_column(String(120))
+    description: Mapped[str] = mapped_column(Text, default="")
+    icon: Mapped[str] = mapped_column(String(8), default="✨")
+    category: Mapped[str] = mapped_column(String(32), default="general")
+    engine: Mapped[str] = mapped_column(String(48), default="abjad")
+
+    fields_json: Mapped[list] = mapped_column(JSON, default=list)
+    config_json: Mapped[dict] = mapped_column(JSON, default=dict)
+
+    enabled: Mapped[int] = mapped_column(Integer, default=1, index=True)
+    guest_allowed: Mapped[int] = mapped_column(Integer, default=1)
+    requires_approval: Mapped[int] = mapped_column(Integer, default=0)
+    sort_order: Mapped[int] = mapped_column(Integer, default=100)
+    is_system: Mapped[int] = mapped_column(Integer, default=0)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class Report(Base):
+    """گزارش تولیدشده — تاریخچهٔ کامل برای داشبورد کاربر."""
+
+    __tablename__ = "reports"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    account_id: Mapped[int | None] = mapped_column(Integer, index=True, nullable=True)
+    module_key: Mapped[str] = mapped_column(String(48), index=True)
+    title: Mapped[str] = mapped_column(String(160))
+
+    # ورودی‌ها هش می‌شوند؛ نسخهٔ نمایشی (بدون دادهٔ حساس) برای بازسازی در داشبورد
+    input_hash: Mapped[str] = mapped_column(String(64))
+    input_preview: Mapped[dict] = mapped_column(JSON, default=dict)
+
+    result_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    text: Mapped[str] = mapped_column(Text)
+    variant_id: Mapped[str] = mapped_column(String(32), default="")
+
+    is_favorite: Mapped[int] = mapped_column(Integer, default=0)
+    is_hidden: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class AuditEvent(Base):
+    """رویدادهای امنیتی/مدیریتی (بدون دادهٔ حساس)."""
+
+    __tablename__ = "audit_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    account_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    action: Mapped[str] = mapped_column(String(48), index=True)
+    detail: Mapped[str] = mapped_column(String(255), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

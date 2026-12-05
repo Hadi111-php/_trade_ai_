@@ -1,6 +1,9 @@
 /* Service worker ساده برای PWA — کش کردن پوستهٔ اپ، نه API. */
-const CACHE = 'shafaf-v1';
-const SHELL = ['/', '/assets/styles.css', '/assets/app.js', '/assets/icon.svg', '/manifest.webmanifest'];
+const CACHE = 'shafaf-v3';
+const SHELL = [
+  '/', '/assets/styles.css', '/assets/icon.svg', '/manifest.webmanifest',
+  '/assets/bundle.js',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

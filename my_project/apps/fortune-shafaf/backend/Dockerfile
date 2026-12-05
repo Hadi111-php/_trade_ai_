@@ -15,6 +15,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 COPY scripts ./scripts
+COPY static ./static
 
 # کاربر غیر روت
 RUN useradd -m -u 10001 shafaf && chown -R shafaf:shafaf /app

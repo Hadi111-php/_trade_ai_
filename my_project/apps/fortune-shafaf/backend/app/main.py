@@ -21,7 +21,7 @@ from app.core.db import init_db
 from app.core.guardrails import DISCLAIMER_FA
 from app.data.education import EDUCATION_POSTS
 from app.engines import astro, tarot
-from app.routers import astrology, education, fortune
+from app.routers import admin, astrology, auth, dashboard, education, fortune, modules
 from app.schemas import HealthOut
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -30,6 +30,17 @@ STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db(create_all=True)
+    # ماژول‌های پیش‌فرض پارامتریک (ادمین می‌تواند ویرایش/غیرفعالشان کند)
+    from app.core.db import get_session_factory
+    from app.core.modules import seed_default_modules
+
+    factory = get_session_factory()
+    if factory is not None:
+        try:
+            with factory() as db:
+                seed_default_modules(db)
+        except Exception:  # pragma: no cover - seed نباید بالا آمدن اپ را بشکند
+            pass
     yield
 
 
@@ -46,11 +57,16 @@ app = FastAPI(
     license_info={"name": "MIT (code) / CC BY 4.0 (tarot data)"},
 )
 
+# با کوکی نشست نمی‌توان از "*" استفاده کرد؛ در dev هر Origin بازتاب داده می‌شود
+_cors = CORSMiddleware_kwargs = {
+    "allow_origins": [] if "*" in settings.CORS_ORIGINS else settings.CORS_ORIGINS,
+    "allow_origin_regex": ".*" if "*" in settings.CORS_ORIGINS else None,
+}
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
-    allow_credentials=False,
-    allow_methods=["GET", "POST"],
+    **_cors,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
 
@@ -69,6 +85,10 @@ async def add_guardrail_headers(request: Request, call_next):
 app.include_router(fortune.router, prefix="/api")
 app.include_router(astrology.router, prefix="/api")
 app.include_router(education.router, prefix="/api")
+app.include_router(auth.router, prefix="/api")
+app.include_router(modules.router, prefix="/api")
+app.include_router(dashboard.router, prefix="/api")
+app.include_router(admin.router, prefix="/api")
 
 
 @app.get("/api/health", response_model=HealthOut, tags=["meta"])
