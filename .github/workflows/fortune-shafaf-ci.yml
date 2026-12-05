@@ -182,6 +182,28 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # لاگ کامل job در بعضی محیط‌ها/توکن‌ها قابل دانلود نیست؛
+      # شکست‌ها را به «annotation» تبدیل می‌کنیم تا همیشه قابل خواندن باشند.
+      - name: تبدیل شکست‌ها به annotation
+        if: failure()
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib, re
+          out = pathlib.Path("/tmp/e2e.out")
+          if not out.exists():
+              print("::error::فایل خروجی E2E پیدا نشد — تست‌ها شروع نشده‌اند")
+              raise SystemExit(0)
+          text = out.read_text(errors="replace")
+          lines = text.splitlines()
+          failed = [ln for ln in lines if re.match(r"^(FAILED|ERROR) ", ln)]
+          short = [ln for ln in failed][:8] or ["(خط FAILED پیدا نشد)"]
+          # آخرین اخطار assert و خلاصهٔ پایانی، مفیدترین بخش‌ها هستند
+          tail = [ln for ln in lines if ln.strip()][-12:]
+          msg = " | ".join(short)[:1500] + "  ||  " + " / ".join(tail)[:1500]
+          msg = msg.replace("\n", " ")
+          print(f"::error title=E2E::{msg}")
+          PYEOF
+
       - name: ذخیرهٔ گزارش E2E در صورت شکست
         if: failure()
         uses: actions/upload-artifact@v4
