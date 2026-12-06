@@ -38,8 +38,8 @@ export class TermuxFilesView {
       </div>
       <div id="fileBrowserStatus" class="muted file-browser-status" role="status">در حال بررسی دسترسی محلی...</div>
       <div class="file-panes">
-        ${this.paneShell('left', 'Termux')}
-        ${this.paneShell('right', 'گوشی / مقصد')}
+        ${this.paneShell('left', 'مبدأ / پنل اول')}
+        ${this.paneShell('right', 'مقصد / پنل دوم')}
       </div>`;
   }
 
@@ -47,6 +47,7 @@ export class TermuxFilesView {
     return `<section class="file-pane" data-pane="${id}">
       <div class="file-pane-heading"><h3>${title}</h3>
         <select class="file-root-select" aria-label="ریشهٔ فایل"></select>
+        <button type="button" class="ghost small file-choose-root hidden">انتخاب پوشه</button>
         <button type="button" class="ghost small file-parent" title="رفتن به پوشهٔ والد">⬆️ والد</button>
         <button type="button" class="ghost small file-refresh">بازخوانی</button>
       </div>
@@ -68,6 +69,10 @@ export class TermuxFilesView {
       const paneEl = event.target.closest('[data-pane]');
       if (!paneEl) return;
       const paneId = paneEl.dataset.pane;
+      if (event.target.closest('.file-choose-root')) {
+        void this.chooseRoot(paneId);
+        return;
+      }
       if (event.target.closest('.file-parent')) {
         const parent = paneEl.querySelector('.file-parent');
         if (this.panes[paneId].path) {
@@ -136,6 +141,13 @@ export class TermuxFilesView {
   async initialize() {
     const status = this.root.querySelector('#fileBrowserStatus');
     try {
+      this.nativeMode = await this.api.isNative();
+      if (this.nativeMode) {
+        this.panes.left.root = 'phone-left';
+        this.panes.right.root = 'phone-right';
+        this.root.querySelector('.file-access-notice').innerHTML = '<b>دسترسی فایل Android</b><br>برای هر پنل، پوشه‌ای را با انتخاب‌گر امن Android تعیین کن. دسترسی فقط به پوشه‌هایی است که خودت انتخاب می‌کنی؛ دسترسی خصوصی Termux/Home برنامه‌های دیگر ممکن نیست.';
+        this.root.querySelectorAll('.file-choose-root').forEach(button => button.classList.remove('hidden'));
+      }
       const result = await this.api.roots();
       this.roots = result.roots || [];
       for (const paneId of ['left', 'right']) {
@@ -151,14 +163,39 @@ export class TermuxFilesView {
           this.panes[paneId].root = enabled[0]?.id || '';
         }
         select.value = this.panes[paneId].root;
+        select.disabled = this.nativeMode;
       }
       const unavailable = this.roots.filter(root => !root.available).map(root => root.label);
-      status.textContent = unavailable.length
-        ? `محلی فعال است؛ این ریشه‌ها در دسترس نیستند: ${unavailable.join('، ')}. مجوز Android Storage و termux-setup-storage را بررسی کن.`
-        : 'اتصال محلی امن آماده است.';
+      status.textContent = this.nativeMode
+        ? 'انتخاب‌گر Android آماده است؛ برای هر سمت یک پوشه انتخاب کن.'
+        : unavailable.length
+          ? `محلی فعال است؛ این ریشه‌ها در دسترس نیستند: ${unavailable.join('، ')}. مجوز Android Storage و termux-setup-storage را بررسی کن.`
+          : 'اتصال محلی امن آماده است.';
       await Promise.all(['left', 'right'].map(id => this.loadPane(id)));
     } catch (error) {
-      status.textContent = `به سرور محلی وصل نشد: ${error.message} — PWA را در Termux اجرا کن و http://127.0.0.1:8787 را باز کن.`;
+      status.textContent = this.nativeMode
+        ? `دسترسی فایل Android آماده نشد: ${error.message}`
+        : `به سرور محلی وصل نشد: ${error.message} — PWA را در Termux اجرا کن و http://127.0.0.1:8787 را باز کن.`;
+    }
+  }
+
+  async chooseRoot(paneId) {
+    const status = this.root.querySelector('#fileBrowserStatus');
+    try {
+      const selected = await this.api.pickRoot(paneId);
+      this.panes[paneId].path = '';
+      this.selection = { pane: null, names: new Set() };
+      const result = await this.api.roots();
+      this.roots = result.roots || [];
+      const paneRootId = paneId === 'left' ? 'phone-left' : 'phone-right';
+      const paneRoot = this.roots.find(root => root.id === paneRootId);
+      const select = this.root.querySelector(`[data-pane="${paneId}"] .file-root-select`);
+      if (paneRoot && select.options.length) select.options[0].textContent = paneRoot.label;
+      status.textContent = `پوشهٔ «${selected.name || paneRoot?.label || 'انتخاب‌شده'}» به پنل ${paneId === 'left' ? 'اول' : 'دوم'} وصل شد.`;
+      this.renderSelection();
+      await this.loadPane(paneId);
+    } catch (error) {
+      status.textContent = `انتخاب پوشه انجام نشد: ${error.message}`;
     }
   }
 
@@ -170,12 +207,17 @@ export class TermuxFilesView {
       list.textContent = 'ریشهٔ فایل در دسترس نیست.';
       return;
     }
+    if (this.nativeMode) {
+      const rootInfo = this.roots.find(root => root.id === pane.root);
+      const select = paneEl.querySelector('.file-root-select');
+      if (rootInfo && select.options.length) select.options[0].textContent = rootInfo.label;
+    }
     list.textContent = 'در حال خواندن پوشه...';
     try {
       const result = await this.api.list(pane.root, pane.path);
       pane.items = result.items || [];
       pane.path = result.path || '';
-      paneEl.querySelector('.file-current-path').textContent = `/${pane.path}`;
+      paneEl.querySelector('.file-current-path').textContent = `${this.nativeMode ? result.label : ''}/${pane.path}`;
       paneEl.querySelector('.file-parent').disabled = !pane.path;
       list.replaceChildren();
       if (!pane.items.length) {

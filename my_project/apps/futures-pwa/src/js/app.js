@@ -153,6 +153,8 @@ export class ScalpLabApp {
     this.schedule();
     this.logger.info('APP START', { mode: this.modeLabel(), paperDefault: this.settings.value.paperAutoDefault });
     await this.scan().catch(error => this.logger.info('INITIAL SCAN ERROR', { error: error.message }));
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if (!globalThis.Capacitor?.isNativePlatform?.() && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
   }
 }
