@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   debug-apk:
@@ -45,3 +45,17 @@ jobs:
           path: my_project/apps/futures-pwa/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Publish branch APK download
+        if: github.event_name == 'push' && github.ref == 'refs/heads/arena/cf20abcf-trade-ai'
+        working-directory: my_project/apps/futures-pwa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="apk-debug-${GITHUB_SHA::12}"
+          gh release create "$tag" \
+            android/app/build/outputs/apk/debug/app-debug.apk#futures-scalp-lab-debug.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Futures Scalp Lab Debug APK (${GITHUB_SHA::7})" \
+            --notes "Standalone Android debug APK built from branch arena/cf20abcf-trade-ai. For testing; not a Play Store release." \
+            --prerelease \
+            --target "$GITHUB_SHA"
