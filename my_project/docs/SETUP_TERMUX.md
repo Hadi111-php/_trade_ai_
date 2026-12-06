@@ -35,16 +35,31 @@ python3 -m scalplab trader --data synthetic --symbol BTCUSDT --tf 1m --max-ticks
 python3 -m scalplab trader --data binance --symbol BTCUSDT --tf 1m --interval 5 --forever
 ```
 
-## ۶. اگر شدند نیاز به npm/PWA روی Termux
+## ۶. پنل جابه‌جایی فایل بین Termux و حافظهٔ گوشی
 
-PWA جاوااسکریپت نیازمند Node.js است. می‌توانی با `pkg install nodejs` آن را نصب
-کنی، ولی PWA بهتر است روی PC یا VPS اجرا شود:
+این پنل روی خود گوشی اجرا می‌شود؛ دسترسی فایل از یک سایت/Vercel یا دستگاه دیگر
+ممکن نیست. مجوز ذخیره‌سازی را در Termux فعال کن و Node.js را نصب کن:
 
 ```bash
+termux-setup-storage
+# پیام Android را تأیید کن، سپس:
 pkg install nodejs
-cd ../futures-pwa
-npm install && npm start
+cd ~/_trade_ai_/my_project/apps/futures-pwa
+npm install
+npm start
 ```
+
+اگر ریپو را جای دیگری کلون کردی، به‌جای `cd` بالا مسیر واقعی پوشهٔ
+`my_project/apps/futures-pwa` را بنویس. سرور در پورت 8787 بالا می‌آید؛ مرورگر
+همان گوشی را باز کن و وارد `http://127.0.0.1:8787` شو، سپس تب «فایل‌های گوشی و
+Termux» را بزن. پنل Termux Home را در یک سمت و حافظهٔ مشترک/Downloads را در سمت
+دیگر نشان می‌دهد. لمس کوتاه پوشه آن را باز می‌کند؛ برای انتخاب پوشه لمس را حدود
+نیم‌ثانیه نگه‌دار. فایل با لمس انتخاب می‌شود. سپس «کپی به پنل مقابل» یا «انتقال
+به پنل مقابل» را بزن؛ فایل مقصد همنام بازنویسی نمی‌شود.
+
+Termux باید هنگام استفاده از پنل در حال اجرا باشد؛ برای توقف، در ترمینال
+`Ctrl+C` بزن. Android ممکن است دسترسی پوشه‌های خاص را محدود کند؛ این پنل فقط
+Termux Home و مسیرهای Storage که مجوزشان داده شده را نمایش می‌دهد.
 
 ## ۷. keep-alive background
 

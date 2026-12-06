@@ -1,4 +1,4 @@
-const CACHE = 'scalp-lab-v7-adaptive-hunter';
+const CACHE = 'scalp-lab-v8-termux-files';
 const ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,8 @@ const ASSETS = [
   './src/js/services/logger.js',
   './src/js/services/settings-store.js',
   './src/js/services/market-client.js',
+  './src/js/services/termux-files.js',
+  './src/js/ui/termux-files-view.js',
   './src/js/services/strategy.js',
   './src/js/services/adaptive-hunter.js',
   './src/js/services/paper-broker.js',

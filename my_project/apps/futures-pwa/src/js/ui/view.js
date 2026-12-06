@@ -1,10 +1,12 @@
 import { $, $$, escapeHtml, fmt, pct, toBool } from '../core/utils.js';
 import { PriceChart } from './price-chart.js';
+import { TermuxFilesView } from './termux-files-view.js';
 
 export class DashboardView {
   constructor(app) {
     this.app = app;
     this.chart = $('#priceChart') ? new PriceChart($('#priceChart')) : null;
+    this.termuxFiles = $('#termuxFilesPanel') ? new TermuxFilesView($('#termuxFilesPanel')) : null;
   }
 
   activateTab(tabName) {
