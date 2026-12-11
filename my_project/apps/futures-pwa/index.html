@@ -80,6 +80,7 @@
     <nav class="tabs" aria-label="tabs">
       <button class="tab active" data-tab="dashboard">📊 بازار و سیگنال‌ها</button>
       <button class="tab cc-tab" data-tab="commandCenter">🧭 Command Center / Forensics</button>
+      <button class="tab" data-tab="patterns">🧠 Pattern Miner</button>
       <button class="tab" data-tab="netfishing">🎣 تور ماهیگیری</button>
       <button class="tab" data-tab="paper">💼 پورتفوی مجازی</button>
       <button class="tab" data-tab="feeds">📡 دیتای صرافی‌ها</button>
@@ -148,7 +149,11 @@
         <div class="cc-grid">
           <section class="cc-chart-card">
             <div class="panel-heading"><div><h3>چارت زنده Hyperliquid</h3><span id="ccChartMeta" class="muted">کندل‌ها و نشانگرهای ورود/خروج</span></div>
-              <button id="ccChartRefresh" type="button" class="ghost small">به‌روزرسانی چارت</button></div>
+              <div class="cc-chart-controls">
+                <label>نماد <select id="ccChartSymbol" aria-label="نماد چارت"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option></select></label>
+                <label>تایم‌فریم <select id="ccTimeframeSelect" aria-label="تایم‌فریم کندل"><option value="1m">1m</option><option value="5m">5m</option><option value="15m">15m</option><option value="1h">1h</option><option value="4h">4h</option></select></label>
+                <button id="ccChartRefresh" type="button" class="ghost small">به‌روزرسانی چارت</button>
+              </div></div>
             <div id="ccChart" aria-label="نمودار کندل و معاملات"></div>
             <p id="ccChartFallback" class="muted small-note hidden">کتابخانهٔ نمودار بارگذاری نشد. دادهٔ کندل در جدول تاریخچه قابل بررسی است.</p>
           </section>
@@ -196,6 +201,37 @@
           <div class="panel-heading"><div><h3>تاریخچه سیگنال‌ها و معاملات</h3><span class="muted">برای دیدن اسنپ‌شات و وزن مدل، روی ردیف کلیک کن</span></div>
             <label class="inline-select">ردیف‌ها <select id="ccHistoryLimit"><option>50</option><option selected>100</option><option>250</option></select></label></div>
           <div class="table-wrap"><table class="cc-table cc-history-table"><thead><tr><th>زمان</th><th>نوع</th><th>نماد</th><th>منبع</th><th>جهت</th><th>قیمت</th><th>رژیم / الگو</th><th>وضعیت / PnL</th></tr></thead><tbody id="ccHistoryRows"><tr><td colspan="8" class="cc-empty">در انتظار اتصال به موتور…</td></tr></tbody></table></div>
+        </section>
+      </section>
+
+      <section id="patterns" class="panel pattern-miner-panel">
+        <div class="panel-heading">
+          <div><h2>🧠 الگوهای کشف‌شده و بهینه‌سازی</h2><span id="patternMinerMeta" class="muted">تحلیل معاملات بسته‌شدهٔ SQLite؛ بدون تغییر خودکار پارامترهای ریسک</span></div>
+          <div class="pattern-actions">
+            <input id="patternCsvPath" type="text" aria-label="مسیر CSV تاریخی اختیاری" placeholder="مسیر CSV اختیاری روی دستگاه موتور" />
+            <button id="patternRun" type="button" class="ghost small">به‌روزرسانی تحلیل</button>
+            <button id="patternFilterToggle" type="button" class="ghost small">اعمال فیلتر هوشمند</button>
+          </div>
+        </div>
+        <div id="patternMinerError" class="cc-error hidden" role="status"></div>
+        <p id="patternMinerNotice" class="muted small-note">الگوها فقط زمانی نمایش داده می‌شوند که حداقل نمونهٔ کافی وجود داشته باشد. CSV OHLC در حالت کمبود داده، صرفاً پروکسی بازده آینده است و معاملهٔ واقعی محسوب نمی‌شود.</p>
+        <div class="pattern-summary report-grid mini-report">
+          <div><span>معاملات بسته</span><b id="patternClosedCount">—</b></div>
+          <div><span>میانه ATR %</span><b id="patternMedianAtr">—</b></div>
+          <div><span>TP پیشنهادی بر اساس ATR</span><b id="patternTpRange">—</b></div>
+          <div><span>SL پیشنهادی بر اساس ATR</span><b id="patternSlRange">—</b></div>
+        </div>
+        <div class="pattern-tables">
+          <section class="cc-table-section pattern-positive"><div class="panel-heading"><div><h3>🟢 فرصت‌های سودده کشف‌شده</h3><span class="muted">رتبه‌بندی بر اساس میانگین بازده خالص</span></div></div>
+            <div class="table-wrap"><table class="cc-table"><thead><tr><th>الگو / ترکیب وضعیت</th><th>نمونه</th><th>نرخ برد خالص</th><th>میانگین خالص (bps)</th><th>Profit Factor</th></tr></thead><tbody id="patternWinnerRows"><tr><td colspan="5" class="cc-empty">برای تحلیل، به موتور محلی وصل شو.</td></tr></tbody></table></div>
+          </section>
+          <section class="cc-table-section pattern-negative"><div class="panel-heading"><div><h3>🔴 تله‌های بازار</h3><span class="muted">الگوهای دارای میانگین بازده خالص منفی</span></div></div>
+            <div class="table-wrap"><table class="cc-table"><thead><tr><th>الگو / ترکیب وضعیت</th><th>نمونه</th><th>نرخ برد خالص</th><th>میانگین خالص (bps)</th><th>Profit Factor</th></tr></thead><tbody id="patternTrapRows"><tr><td colspan="5" class="cc-empty">هنوز دادهٔ کافی نیست.</td></tr></tbody></table></div>
+          </section>
+        </div>
+        <section class="cc-table-section"><div class="panel-heading"><div><h3>مقایسهٔ تایم‌فریم و منبع سفارش</h3><span class="muted">AUTO و MANUAL؛ بازده پس از کارمزد، بر مبنای معاملات بسته‌شده</span></div></div>
+          <div class="pattern-compare-grid"><div class="table-wrap"><table class="cc-table"><thead><tr><th>تایم‌فریم</th><th>نمونه</th><th>نرخ برد</th><th>میانگین bps</th><th>PF</th></tr></thead><tbody id="patternTimeframeRows"><tr><td colspan="5" class="cc-empty">—</td></tr></tbody></table></div>
+            <div class="table-wrap"><table class="cc-table"><thead><tr><th>منبع</th><th>نمونه</th><th>نرخ برد</th><th>میانگین bps</th><th>PF</th></tr></thead><tbody id="patternSourceRows"><tr><td colspan="5" class="cc-empty">—</td></tr></tbody></table></div></div>
         </section>
       </section>
 

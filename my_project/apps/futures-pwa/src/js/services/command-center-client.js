@@ -30,13 +30,34 @@ export class CommandCenterClient {
 
   status() { return this.request('/api/status'); }
   signals(limit = 100) { return this.request(`/api/signals?limit=${encodeURIComponent(limit)}`); }
-  chart(symbol, limit = 300) {
-    return this.request(`/api/chart_data?symbol=${encodeURIComponent(symbol)}&limit=${encodeURIComponent(limit)}`);
+  patterns() { return this.request('/api/patterns'); }
+  runPatternAnalysis(csvPath = '') {
+    const body = csvPath ? { csv_path: csvPath } : {};
+    return this.request('/api/patterns/run', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+  }
+  setPatternFilter(enabled) {
+    return this.request('/api/patterns/filter', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: Boolean(enabled) })
+    });
+  }
+  chart(symbol, limit = 300, timeframe = null) {
+    const tf = timeframe ? `&timeframe=${encodeURIComponent(timeframe)}` : '';
+    return this.request(`/api/chart_data?symbol=${encodeURIComponent(symbol)}&limit=${encodeURIComponent(limit)}${tf}`);
   }
   setSymbol(symbol) {
     return this.request('/api/symbol', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ symbol })
+    });
+  }
+  setTimeframe(timeframe) {
+    return this.request('/api/timeframe', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ timeframe })
     });
   }
   closeAll() {

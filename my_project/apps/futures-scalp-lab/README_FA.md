@@ -242,25 +242,32 @@ Baseline shuffle می‌کند تا اثر جهت از زمان ورود جدا 
 اجرای موتور محلی (منبع بازار عمومی Hyperliquid، دیتابیس SQLite/WAL و API روی پورت 8788):
 
 ```bash
-python3 -m scalplab live --symbol BTCUSDT --coin BTC --timeframe 1m
+python3 -m scalplab live --symbol BTCUSDT --coin BTC
 ```
 
-APIهای `GET /api/status`، `GET /api/chart_data?symbol=BTCUSDT&limit=300`، `GET /api/signals` و `POST /api/manual_order`, `/api/close_position`, `/api/close_all`, `/api/symbol`, `/api/auto_trade` در دسترس‌اند. پنل دستی PAPER از BTCUSDT/ETHUSDT/SOLUSDT و اهرم ۱ تا ۵۰ پشتیبانی می‌کند؛ تعویض نماد تا زمانی که پوزیشن بازی وجود داشته باشد رد می‌شود. `size_usdt` مارجین است و ارزش اسمی برابر `size_usdt × leverage` است. دیتابیس پیش‌فرض `data/command_center.db` است.
+APIهای `GET /api/status`، `GET /api/chart_data?symbol=BTCUSDT&limit=300`، `GET /api/signals` و `POST /api/manual_order`, `/api/close_position`, `/api/close_all`, `/api/symbol`, `/api/timeframe`, `/api/auto_trade` در دسترس‌اند. تایم‌فریم پیش‌فرض `15m` است؛ مقدار انتخاب‌شده در SQLite ماندگار می‌شود و از انتخاب‌گر داشبورد (`1m/5m/15m/1h/4h`) قابل تغییر است. برای تغییر زنده باید پوزیشن بازی بسته باشد. پنل دستی PAPER از BTCUSDT/ETHUSDT/SOLUSDT و اهرم ۱ تا ۵۰ پشتیبانی می‌کند؛ تعویض نماد تا زمانی که پوزیشن بازی وجود داشته باشد رد می‌شود. `size_usdt` مارجین است و ارزش اسمی برابر `size_usdt × leverage` است. دیتابیس پیش‌فرض `data/command_center.db` است.
 
 **LIVE عمداً fail-closed است:** ثابت `LIVE_TRADING_UNLOCKED` پیش‌فرض `False` است و هیچ مسیری برای ارسال سفارش واقعی به‌صورت پیش‌فرض پیکربندی نشده. قفل کد، متغیر صریح `SCALPLAB_LIVE_TRADING_UNLOCKED=1`، کلیدهای محلی و یک آداپتور اختصاصیِ ممیزی‌شده لازم‌اند؛ در نسخهٔ فعلی درخواست LIVE رد می‌شود و سفارشی به صرافی ارسال نمی‌شود. پیش از فعال‌سازی LIVE باید آداپتور امضاشده و Kill-Switch روزانهٔ متناسب با صرافی اضافه و جداگانه بازبینی شود.
 
 ### اجرای هم‌زمان موتور و داشبورد
 
-در دو ترمینال جدا:
+روی Termux، پس از نصب Python و Node.js، هر دو سرویس را با لانچر ریپو اجرا کن:
 
 ```bash
-# ترمینال اول — موتور و API محلی
-cd my_project/apps/futures-scalp-lab
-python3 -m scalplab live --symbol BTCUSDT --coin BTC --timeframe 1m
+bash my_project/apps/futures-scalp-lab/start-command-center.sh start
+```
 
-# ترمینال دوم — رابط PWA
-cd my_project/apps/futures-pwa
-npm run dev
+لانچر برای اجرای `live` تایم‌فریم را هاردکد نمی‌کند؛ تنظیم ذخیره‌شده در SQLite، و در اولین اجرا مقدار پیش‌فرض `15m` از `config.py` خوانده می‌شود. برای توقف/وضعیت از `stop` و `status` استفاده کن. روی PC می‌توانی موتور و PWA را مثل دستورهای زیر در دو ترمینال اجرا کنی:
+
+```bash
+cd my_project/apps/futures-scalp-lab && python3 -m scalplab live --symbol BTCUSDT --coin BTC
+cd my_project/apps/futures-pwa && npm run dev
 ```
 
 سپس `http://localhost:8787` را باز و تب **Command Center / Forensics** را انتخاب کن؛ API موتور روی `http://127.0.0.1:8788` است. اگر PWA و موتور روی دو دستگاه جدا اجرا شوند، آدرس loopback مناسب نیست؛ در این پیاده‌سازی اتصال عمداً local-only است.
+
+## کاوشگر الگوها و بهینه‌ساز پژوهشی
+
+در تب **Pattern Miner**، معاملات بسته‌شدهٔ SQLite با فورنزیک سیگنال و وضعیت بازارِ هم‌زمان گروه‌بندی می‌شوند: رژیم، عدم‌تعادل دفتر سفارش، funding، محدودهٔ RSI و نوسان. نرخ برد و میانگین bps از PnL واقعی ثبت‌شده پس از کارمزد محاسبه می‌شود؛ مقایسهٔ تایم‌فریم و AUTO/MANUAL و محدوده‌های پیشنهادی TP/SL بر مبنای ATR نیز نمایش داده می‌شود. پیشنهادها ریسک را خودکار تغییر نمی‌دهند.
+
+`GET /api/patterns` تحلیل ذخیره‌شده را می‌دهد و `POST /api/patterns/run` آن را دوباره محاسبه می‌کند. در صورت کمبود معاملهٔ بسته، مسیر یک CSV کندل را در بدنهٔ درخواست run به شکل `{"csv_path":"/path/on/device/history.csv"}` ارسال کن. CSV فاقد اجرای واقعی و دفتر سفارش است؛ بنابراین خروجی آن به‌عنوان پروکسی بازده آینده مشخص می‌شود و قابل اعمال به فیلتر نیست. `POST /api/patterns/filter` با `{"enabled":true}` تله‌های SQLite دارای نمونهٔ کافی را فقط برای سیگنال‌های خودکار تازهٔ Adaptive ML مسدود می‌کند؛ سفارش دستی PAPER و پوزیشن‌های موجود را تغییر نمی‌دهد. تحلیل‌گر فقط از کتابخانهٔ استاندارد Python استفاده می‌کند و API همچنان loopback-only است.

@@ -18,16 +18,19 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Optional
 from urllib.parse import parse_qs, urlparse
 
+from .config import DEFAULT_TIMEFRAME
 from .data import Candle
 from .hyperliquid_feed import DEFAULT_ENDPOINT, HyperliquidFeed
 from .indicators import build_snapshot
 from .models import AdaptiveMlModel
+from .pattern_miner import PatternMiner, pattern_bucket
 from .runner import DEFAULT_PARAMS
 from .storage import DEFAULT_DB_PATH, Storage
 
 LIVE_TRADING_UNLOCKED = False  # Explicit code-level safety lock; leave disabled by default.
 LIVE_DAILY_LOSS_LIMIT_USDT = 25.0
 DEFAULT_PORT = 8788
+SUPPORTED_TIMEFRAMES = ("1m", "5m", "15m", "1h", "4h")
 
 
 class EnvironmentLiveAdapter:
@@ -54,7 +57,7 @@ class EnvironmentLiveAdapter:
 
 class HyperliquidMarketSource:
     """Pull recent public candles plus current L2 and funding context."""
-    def __init__(self, coin="BTC", timeframe="1m", endpoint=DEFAULT_ENDPOINT,
+    def __init__(self, coin="BTC", timeframe=DEFAULT_TIMEFRAME, endpoint=DEFAULT_ENDPOINT,
                  timeout=8.0):
         self.coin = coin.upper()
         self.timeframe = timeframe
@@ -108,16 +111,25 @@ class HyperliquidMarketSource:
 
 
 class LiveTradingEngine:
-    def __init__(self, symbol="BTCUSDT", coin="BTC", timeframe="1m",
+    def __init__(self, symbol="BTCUSDT", coin="BTC", timeframe=None,
                  db_path=DEFAULT_DB_PATH, auto_trade=True, market_source=None,
                  live_adapter=None, initial_balance=1000.0, interval=2.0,
                  daily_loss_limit=LIVE_DAILY_LOSS_LIMIT_USDT):
         self.symbol = symbol.upper()
         self.coin = coin.upper()
-        self.timeframe = timeframe
-        self.interval = max(0.25, float(interval))
         self.storage = Storage(db_path)
-        self.market_source = market_source or HyperliquidMarketSource(coin, timeframe)
+        saved_timeframe = self.storage.get_setting("timeframe")
+        selected_timeframe = timeframe or saved_timeframe or DEFAULT_TIMEFRAME
+        self.timeframe = self._validate_timeframe(selected_timeframe)
+        if timeframe is not None or saved_timeframe is None:
+            self.storage.set_setting("timeframe", self.timeframe)
+        self.timeframe_changed_at_ms = 0
+        self.interval = max(0.25, float(interval))
+        self.market_source = market_source or HyperliquidMarketSource(coin, self.timeframe)
+        if hasattr(self.market_source, "timeframe"):
+            self.market_source.timeframe = self.timeframe
+        if hasattr(self.market_source, "interval_ms"):
+            self.market_source.interval_ms = HyperliquidMarketSource._interval_ms(self.timeframe)
         self.live_adapter = live_adapter or EnvironmentLiveAdapter()
         self.auto_trade = bool(auto_trade)
         self.initial_balance = float(initial_balance)
@@ -134,7 +146,7 @@ class LiveTradingEngine:
         self.last_processed_ts = None
         self.last_managed_candle_ts = None
         self.closed_candles = []
-        self.stored_candle_ts = self.storage.known_candle_timestamps(self.symbol)
+        self.stored_candle_ts = self.storage.known_candle_timestamps(self.symbol, self.timeframe)
         self.positions = {}
         self._restore_paper_state()
         self.stop_event = threading.Event()
@@ -144,6 +156,9 @@ class LiveTradingEngine:
         self.model = AdaptiveMlModel({"ml_weights_path": os.environ.get(
             "SCALPLAB_ML_WEIGHTS", "ml_weights.json"), "ml_fee_frac": 0.0008},
             __import__("random").Random(7), load_weights=True)
+        self.pattern_miner = PatternMiner(storage=self.storage)
+        self._pattern_cache = None
+        self._blocked_patterns = self._load_blocked_patterns()
 
     def _restore_paper_state(self):
         day_start = datetime.now(timezone.utc).replace(
@@ -257,7 +272,8 @@ class LiveTradingEngine:
         sl = price * (1 - sign * sl_pct / 100)
         signal_id = signal_id or self._record_signal(source, side, price, reason,
             snapshot or {}, market or {}, {"size_usdt": size_usdt,
-            "leverage": leverage, "tp_pct": tp_pct, "sl_pct": sl_pct, "mode": mode})
+            "leverage": leverage, "tp_pct": tp_pct, "sl_pct": sl_pct, "mode": mode,
+            "timeframe": self.timeframe})
         now = int(time.time() * 1000)
         pos = {"signal_id": signal_id, "symbol": self.symbol, "source": source,
                "mode": mode, "side": side, "status": "OPEN", "entry_price": price,
@@ -395,8 +411,8 @@ class LiveTradingEngine:
                     pattern = "EMA_BULL_CROSS"
                 elif gap_prev >= 0 > gap_now:
                     pattern = "EMA_BEAR_CROSS"
-            self.storage.record_market({"symbol": self.symbol, "ts": candle.ts,
-                "candle_ts": candle.ts, "open": candle.o, "high": candle.h,
+            self.storage.record_market({"symbol": self.symbol, "timeframe": self.timeframe,
+                "ts": candle.ts, "candle_ts": candle.ts, "open": candle.o, "high": candle.h,
                 "low": candle.l, "close": candle.c, "volume": candle.v,
                 "pattern": pattern,
                 "regime": "bull" if (snaps[i] and snaps[i]["ema_fast"] > snaps[i]["ema_slow"])
@@ -404,8 +420,8 @@ class LiveTradingEngine:
                 "indicators": snaps[i] or {}, "source": "HYPERLIQUID_CANDLE", "status": "OK"})
             self.stored_candle_ts.add(candle.ts)
         newest = all_candles[-1]
-        self.storage.record_market({"symbol": self.symbol, "ts": now_ms,
-            "candle_ts": newest.ts, "open": newest.o, "high": newest.h,
+        self.storage.record_market({"symbol": self.symbol, "timeframe": self.timeframe,
+            "ts": now_ms, "candle_ts": newest.ts, "open": newest.o, "high": newest.h,
             "low": newest.l, "close": newest.c, "volume": newest.v,
             "regime": "bull" if (snaps[-1] and snaps[-1]["ema_fast"] > snaps[-1]["ema_slow"])
                 else "bear" if snaps[-1] else None,
@@ -424,26 +440,70 @@ class LiveTradingEngine:
             "ob_imbalance_10": market.get("ob_imbalance_10", market.get("imbalance", 0)),
             "funding_rate": market.get("funding", 0), "oi_change_pct": market.get("oi_change", 0),
             "hl_available": 1.0})
-        # Run ML only once per fully-closed bar. Regime is inferred causally from EMA spread.
+        # Run ML only once per fully-closed bar. After a timeframe switch, wait
+        # for a candle that actually closed on the newly selected timeframe.
         if newest.ts != self.last_processed_ts and snaps[-1] is not None:
-            snap = self.last_snapshot
-            spread = snap.get("ema_fast", mark) - snap.get("ema_slow", mark)
-            snap["regime"] = "bull" if spread > 0 else "bear"
-            idx = int(newest.ts // max(1, self.market_source.interval_ms))
-            result = self.model.maybe_signal(idx, newest.ts, snap, None, mark)
-            if self.auto_trade and result and not any(
-                    p["symbol"] == self.symbol and p["status"] == "OPEN"
-                    for p in self.positions.values()):
-                side = "LONG" if result[0] > 0 else "SHORT"
-                atr_abs = max(float(snap.get("atr_abs", 0) or mark * 0.005), mark * 0.001)
-                sl_pct = max(0.1, atr_abs / mark * 100 * 1.5)
-                tp_pct = sl_pct * 2.0
-                self._open_position(source="AUTO", mode="PAPER", side=side,
-                    price=mark, size_usdt=min(25.0, self.balance * 0.05), leverage=1.0,
-                    tp_pct=tp_pct, sl_pct=sl_pct, reason=result[2],
-                    snapshot=snap, market=market)
+            interval_ms = max(1, int(getattr(self.market_source, "interval_ms", 60_000)))
+            if newest.ts + interval_ms > self.timeframe_changed_at_ms:
+                snap = self.last_snapshot
+                spread = snap.get("ema_fast", mark) - snap.get("ema_slow", mark)
+                snap["regime"] = "bull" if spread > 0 else "bear"
+                idx = int(newest.ts // interval_ms)
+                result = self.model.maybe_signal(idx, newest.ts, snap, None, mark)
+                if result and self.is_pattern_blocked(snap, market):
+                    result = None
+                if self.auto_trade and result and not any(
+                        p["symbol"] == self.symbol and p["status"] == "OPEN"
+                        for p in self.positions.values()):
+                    side = "LONG" if result[0] > 0 else "SHORT"
+                    atr_abs = max(float(snap.get("atr_abs", 0) or mark * 0.005), mark * 0.001)
+                    sl_pct = max(0.1, atr_abs / mark * 100 * 1.5)
+                    tp_pct = sl_pct * 2.0
+                    self._open_position(source="AUTO", mode="PAPER", side=side,
+                        price=mark, size_usdt=min(25.0, self.balance * 0.05), leverage=1.0,
+                        tp_pct=tp_pct, sl_pct=sl_pct, reason=result[2],
+                        snapshot=snap, market=market)
             self.last_processed_ts = newest.ts
         self.last_heartbeat = self.status()
+
+    def _load_blocked_patterns(self):
+        raw = self.storage.get_setting("pattern_filter", "{}")
+        try:
+            state = json.loads(raw or "{}")
+        except (TypeError, json.JSONDecodeError):
+            state = {}
+        self.pattern_filter_enabled = bool(state.get("enabled", False))
+        values = state.get("blocked_patterns", [])
+        return {str(value) for value in values if isinstance(value, str)}
+
+    def patterns_payload(self, refresh=False, csv_path=None):
+        with self._state_lock:
+            if refresh or self._pattern_cache is None:
+                self._pattern_cache = self.pattern_miner.analyze(csv_path=csv_path)
+            result = dict(self._pattern_cache)
+            result["blocked_patterns"] = sorted(self._blocked_patterns)
+            result["filter_enabled"] = self.pattern_filter_enabled
+            return result
+
+    def set_pattern_filter(self, enabled):
+        if not isinstance(enabled, bool):
+            raise ValueError("enabled must be a JSON boolean")
+        with self._state_lock:
+            if enabled:
+                analysis = self.patterns_payload(refresh=True)
+                blocked = [row["key"] for row in analysis.get("traps", [])]
+                if not blocked:
+                    raise ValueError("no losing patterns with enough samples are available to block")
+                self._blocked_patterns = set(blocked)
+            else:
+                self._blocked_patterns = set()
+            self.pattern_filter_enabled = enabled
+            state = {"enabled": enabled, "blocked_patterns": sorted(self._blocked_patterns)}
+            self.storage.set_setting("pattern_filter", json.dumps(state, ensure_ascii=False))
+            return {"enabled": enabled, "blocked_patterns": sorted(self._blocked_patterns)}
+
+    def is_pattern_blocked(self, snapshot, market):
+        return self.pattern_filter_enabled and pattern_bucket(snapshot, market) in self._blocked_patterns
 
     def set_auto_trade(self, enabled):
         if not isinstance(enabled, bool):
@@ -452,6 +512,39 @@ class LiveTradingEngine:
             self.auto_trade = enabled
             return {"auto_trade": self.auto_trade,
                     "auto_trade_label": "ON" if self.auto_trade else "OFF"}
+
+    @staticmethod
+    def _validate_timeframe(timeframe):
+        value = str(timeframe or "").strip().lower()
+        if value not in SUPPORTED_TIMEFRAMES:
+            raise ValueError("timeframe must be one of: " + ", ".join(SUPPORTED_TIMEFRAMES))
+        return value
+
+    def set_timeframe(self, timeframe):
+        timeframe = self._validate_timeframe(timeframe)
+        with self._state_lock:
+            if any(row.get("status") == "OPEN" for row in self.positions.values()):
+                raise ValueError("close open positions before switching timeframe")
+            if timeframe == self.timeframe:
+                return {"timeframe": self.timeframe}
+            interval_ms = HyperliquidMarketSource._interval_ms(timeframe)
+            self.timeframe = timeframe
+            if hasattr(self.market_source, "timeframe"):
+                self.market_source.timeframe = timeframe
+            if hasattr(self.market_source, "interval_ms"):
+                self.market_source.interval_ms = interval_ms
+            self.storage.set_setting("timeframe", timeframe)
+            self.stored_candle_ts = self.storage.known_candle_timestamps(
+                self.symbol, timeframe)
+            self.last_market, self.last_snapshot = {}, {}
+            self.last_price = None
+            self.connected = False
+            self.last_error = "waiting for first closed " + timeframe + " candle"
+            self.last_processed_ts = None
+            self.last_managed_candle_ts = None
+            self.timeframe_changed_at_ms = int(time.time() * 1000)
+            self.model.pending.clear()
+            return {"timeframe": self.timeframe}
 
     def set_symbol(self, symbol):
         symbol = str(symbol or "").strip().upper()
@@ -464,7 +557,7 @@ class LiveTradingEngine:
             self.symbol, self.coin = symbol, coins[symbol]
             if hasattr(self.market_source, "coin"):
                 self.market_source.coin = self.coin
-            self.stored_candle_ts = self.storage.known_candle_timestamps(symbol)
+            self.stored_candle_ts = self.storage.known_candle_timestamps(symbol, self.timeframe)
             self.last_market, self.last_snapshot = {}, {}
             self.last_price = None
             self.connected = False
@@ -557,26 +650,29 @@ class LiveTradingEngine:
             "ob_imbalance_5": self.last_market.get("ob_imbalance_5"),
             "ob_imbalance_10": self.last_market.get("ob_imbalance_10", self.last_market.get("imbalance")),
             "auto_trade": self.auto_trade, "auto_trade_label": "ON" if self.auto_trade else "OFF",
-            "symbol": self.symbol, "price": self.last_price,
+            "symbol": self.symbol, "timeframe": self.timeframe, "price": self.last_price,
             "balance": round(self.balance, 8), "pnl_open": round(unrealized, 8),
             "pnl_realized_today": round(self.daily_realized, 8),
             "daily_loss_limit": self.daily_loss_limit,
             "live_trading_unlocked": bool(LIVE_TRADING_UNLOCKED and
                 os.environ.get("SCALPLAB_LIVE_TRADING_UNLOCKED") == "1" and
                 EnvironmentLiveAdapter.credentials_present()),
-            "open_positions": len([p for p in open_positions if p.get("status") == "OPEN"])}
+            "open_positions": len([p for p in open_positions if p.get("status") == "OPEN"]),
+            "pattern_filter_enabled": self.pattern_filter_enabled,
+            "blocked_pattern_count": len(self._blocked_patterns)}
 
-    def chart_data(self, symbol=None, limit=300):
+    def chart_data(self, symbol=None, limit=300, timeframe=None):
         symbol = (symbol or self.symbol).upper()
+        timeframe = self._validate_timeframe(timeframe or self.timeframe)
         limit = max(1, min(1000, int(limit)))
-        rows = self.storage.recent_chart_market(symbol, limit)
+        rows = self.storage.recent_chart_market(symbol, limit, timeframe)
         candles = [{"ts": row["candle_ts"], "open": row["open"], "high": row["high"],
             "low": row["low"], "close": row["close"], "volume": row["volume"],
             "indicators": json.loads(row["indicators_json"] or "{}"),
             "regime": row["regime"], "imbalance": row["imbalance"],
             "funding": row["funding"], "oi_change": row["oi_change"]} for row in rows]
         history = self.storage.recent_positions(limit)
-        return {"symbol": symbol, "candles": candles,
+        return {"symbol": symbol, "timeframe": timeframe, "candles": candles,
                 "positions": self.storage.open_positions(),
                 "trades": [row for row in history if row["status"] != "OPEN"],
                 "signals": self.storage.recent_signals(limit)}
@@ -657,7 +753,8 @@ class LiveTradingEngine:
                     try:
                         return self._send(200, engine.chart_data(
                             query.get("symbol", [engine.symbol])[0],
-                            int(query.get("limit", [300])[0])))
+                            int(query.get("limit", [300])[0]),
+                            query.get("timeframe", [engine.timeframe])[0]))
                     except (ValueError, TypeError) as exc:
                         return self._send(400, {"error": str(exc)})
                 if parsed.path == "/api/signals":
@@ -666,6 +763,8 @@ class LiveTradingEngine:
                             max(1, min(1000, int(query.get("limit", [100])[0])))))
                     except (ValueError, TypeError, OverflowError) as exc:
                         return self._send(400, {"error": str(exc)})
+                if parsed.path == "/api/patterns":
+                    return self._send(200, engine.patterns_payload())
                 return self._send(404, {"error": "not found"})
 
             def do_POST(self):
@@ -674,7 +773,8 @@ class LiveTradingEngine:
                     return self._send(403, {"ok": False, "error": "local origins only"})
                 route = urlparse(self.path).path
                 if route not in ("/api/manual_order", "/api/close_position", "/api/close_all",
-                                 "/api/auto_trade", "/api/symbol"):
+                                 "/api/auto_trade", "/api/symbol", "/api/timeframe",
+                                 "/api/patterns/run", "/api/patterns/filter"):
                     return self._send(404, {"error": "not found"})
                 try:
                     length = int(self.headers.get("Content-Length", "0"))
@@ -696,10 +796,28 @@ class LiveTradingEngine:
                         if payload:
                             raise ValueError("CLOSE ALL takes an empty JSON object")
                         return self._send(200, {"ok": True, **engine.close_all_positions()})
+                    if route == "/api/patterns/run":
+                        if set(payload) - {"csv_path"}:
+                            raise ValueError("patterns/run accepts only optional csv_path")
+                        csv_path = payload.get("csv_path")
+                        if csv_path is not None and not isinstance(csv_path, str):
+                            raise ValueError("csv_path must be a string")
+                        return self._send(200, engine.patterns_payload(
+                            refresh=True, csv_path=csv_path))
+                    if route == "/api/patterns/filter":
+                        if set(payload) != {"enabled"}:
+                            raise ValueError("body must contain only enabled")
+                        return self._send(200, {"ok": True,
+                                                **engine.set_pattern_filter(payload["enabled"])})
                     if route == "/api/symbol":
                         if set(payload) != {"symbol"}:
                             raise ValueError("body must contain only symbol")
                         return self._send(200, {"ok": True, **engine.set_symbol(payload["symbol"])})
+                    if route == "/api/timeframe":
+                        if set(payload) != {"timeframe"}:
+                            raise ValueError("body must contain only timeframe")
+                        return self._send(200, {"ok": True,
+                                                **engine.set_timeframe(payload["timeframe"])})
                     if set(payload) != {"enabled"}:
                         raise ValueError("body must contain only enabled")
                     result = engine.set_auto_trade(payload["enabled"])
@@ -737,7 +855,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="scalplab live")
     parser.add_argument("--symbol", default="BTCUSDT")
     parser.add_argument("--coin", default="BTC")
-    parser.add_argument("--timeframe", default="1m")
+    parser.add_argument("--timeframe", choices=SUPPORTED_TIMEFRAMES, default=None,
+                        help="کندل بازار؛ پیش‌فرض از SQLite یا config.py (15m) خوانده می‌شود")
     parser.add_argument("--db", default=DEFAULT_DB_PATH)
     parser.add_argument("--host", default="127.0.0.1", help="bind locally by default")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)

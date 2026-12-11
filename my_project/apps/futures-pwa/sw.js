@@ -1,4 +1,4 @@
-const CACHE = 'scalp-lab-v9-command-center';
+const CACHE = 'scalp-lab-v11-pattern-miner';
 const ASSETS = [
   './',
   './index.html',

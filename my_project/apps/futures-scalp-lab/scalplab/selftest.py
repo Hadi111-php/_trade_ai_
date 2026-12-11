@@ -141,7 +141,9 @@ def run_selftest() -> int:
           "PASS" if ok5 else "FAIL")
     ok6 = _test_hyperliquid_features()
     print("Hyperliquid parse/as-of/Adaptive ML fallback:", "PASS" if ok6 else "FAIL")
-    all_ok = ok1 and ok2 and ok3 and ok4 and ok5 and ok6
+    ok7 = _test_pattern_miner()
+    print("Pattern Miner (SQLite buckets / net expectancy / trap filter):", "PASS" if ok7 else "FAIL")
+    all_ok = ok1 and ok2 and ok3 and ok4 and ok5 and ok6 and ok7
     print("SELFTEST:", "PASS" if all_ok else "FAIL")
     return 0 if all_ok else 1
 
@@ -151,6 +153,7 @@ def _test_command_center() -> bool:
     import json
     import os
     import random
+    import sqlite3
     import time
     import urllib.error
     import urllib.request
@@ -160,6 +163,9 @@ def _test_command_center() -> bool:
     from .storage import Storage
 
     ok = True
+    if LabConfig().timeframe != "15m":
+        print("  FAIL shared configuration default timeframe is not 15m")
+        ok = False
     with tempfile.TemporaryDirectory() as tmp:
         db = os.path.join(tmp, "command_center.db")
         storage = Storage(db)
@@ -197,9 +203,47 @@ def _test_command_center() -> bool:
         finally:
             storage.close()
 
+        # Upgrade a pre-timeframe database without losing rows; the same symbol
+        # and timestamp must then be independently stored for another timeframe.
+        legacy_db = os.path.join(tmp, "legacy.db")
+        legacy_conn = sqlite3.connect(legacy_db)
+        legacy_conn.execute("""CREATE TABLE market_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, symbol TEXT NOT NULL, ts INTEGER NOT NULL,
+            candle_ts INTEGER, open REAL, high REAL, low REAL, close REAL, volume REAL,
+            pattern TEXT, regime TEXT, imbalance REAL, funding REAL, oi_change REAL,
+            mark_px REAL, spread_pct REAL, indicators_json TEXT NOT NULL DEFAULT '{}',
+            source TEXT NOT NULL DEFAULT 'HYPERLIQUID', status TEXT NOT NULL DEFAULT 'OK',
+            UNIQUE(symbol, ts))""")
+        legacy_conn.execute("""INSERT INTO market_history(symbol,ts,candle_ts,open,high,low,close,volume)
+            VALUES('BTCUSDT',1000,1000,100,101,99,100,1)""")
+        legacy_conn.commit()
+        legacy_conn.close()
+        upgraded = Storage(legacy_db)
+        try:
+            legacy_row = upgraded.conn.execute(
+                "SELECT timeframe FROM market_history WHERE symbol='BTCUSDT'").fetchone()
+            upgraded.record_market({"symbol": "BTCUSDT", "timeframe": "15m", "ts": 1000,
+                "candle_ts": 1000, "open": 100, "high": 101, "low": 99,
+                "close": 100, "volume": 1})
+            if legacy_row[0] != "1m" or upgraded.count_market() != 2:
+                print("  FAIL legacy SQLite timeframe migration / multi-timeframe key")
+                ok = False
+        finally:
+            upgraded.close()
+
         class MockSource:
             interval_ms = 60_000
             coin = "BTC"
+            timeframe = "1m"
+
+        with patch.dict(os.environ, {"SCALPLAB_ML_WEIGHTS": os.path.join(tmp, "absent-weights.json")}):
+            default_engine = LiveTradingEngine(symbol="BTCUSDT", coin="BTC",
+                db_path=os.path.join(tmp, "default-timeframe.db"), auto_trade=False,
+                market_source=MockSource())
+        if default_engine.timeframe != "15m" or default_engine.storage.get_setting("timeframe") != "15m":
+            print("  FAIL no-argument live timeframe did not use/persist config default 15m")
+            ok = False
+        default_engine.shutdown()
 
         with patch.dict(os.environ, {"SCALPLAB_ML_WEIGHTS": os.path.join(tmp, "absent-weights.json")}):
             engine = LiveTradingEngine(symbol="BTCUSDT", coin="BTC", timeframe="1m",
@@ -243,6 +287,18 @@ def _test_command_center() -> bool:
             except urllib.error.HTTPError as exc:
                 if exc.code != 400:
                     print(f"  FAIL open-position symbol-switch status: {exc.code}")
+                    ok = False
+            timeframe_while_open = urllib.request.Request(
+                f"http://127.0.0.1:{server.server_port}/api/timeframe",
+                data=b'{"timeframe":"5m"}',
+                headers={"Content-Type": "application/json"}, method="POST")
+            try:
+                urllib.request.urlopen(timeframe_while_open, timeout=2)
+                print("  FAIL engine changed timeframe with an open position")
+                ok = False
+            except urllib.error.HTTPError as exc:
+                if exc.code != 400:
+                    print(f"  FAIL open-position timeframe status: {exc.code}")
                     ok = False
             signal = engine.storage.recent_signals(1)[0]
             forensic_indicators = json.loads(signal["indicators_json"])
@@ -374,6 +430,7 @@ def _test_command_center() -> bool:
                         print(f"  FAIL non-local CORS rejection status: {exc.code}")
                         ok = False
                 if (status["feed_connected"] is not True or len(chart["candles"]) != 3 or
+                        status.get("timeframe") != "1m" or chart.get("timeframe") != "1m" or
                         status.get("funding_rate") != 0.0001 or
                         status.get("ob_imbalance_10") != 0.3 or status.get("ticks", 0) < 1 or
                         not history.get("signals") or not history.get("trades") or
@@ -393,6 +450,26 @@ def _test_command_center() -> bool:
                 if auto_result.get("auto_trade") is not True or auto_off_result.get("auto_trade") is not False:
                     print("  FAIL auto-trade control API")
                     ok = False
+                timeframe_request = urllib.request.Request(
+                    f"http://127.0.0.1:{server.server_port}/api/timeframe",
+                    data=b'{"timeframe":"5m"}',
+                    headers={"Content-Type": "application/json"}, method="POST")
+                with urllib.request.urlopen(timeframe_request, timeout=2) as response:
+                    timeframe_result = json.load(response)
+                if (timeframe_result.get("timeframe") != "5m" or
+                        engine.timeframe != "5m" or engine.market_source.interval_ms != 300_000 or
+                        engine.storage.get_setting("timeframe") != "5m"):
+                    print("  FAIL timeframe API/source/SQLite setting update")
+                    ok = False
+                with patch.dict(os.environ, {"SCALPLAB_ML_WEIGHTS": os.path.join(
+                        tmp, "absent-weights.json")}):
+                    restored_tf = LiveTradingEngine(symbol="BTCUSDT", coin="BTC",
+                        db_path=db, auto_trade=False, market_source=MockSource(),
+                        initial_balance=1000)
+                if restored_tf.timeframe != "5m" or restored_tf.market_source.interval_ms != 300_000:
+                    print("  FAIL saved timeframe did not restore after restart")
+                    ok = False
+                restored_tf.shutdown()
                 symbol_request = urllib.request.Request(
                     f"http://127.0.0.1:{server.server_port}/api/symbol",
                     data=b'{"symbol":"ETHUSDT"}',
@@ -438,6 +515,124 @@ def _test_command_center() -> bool:
                 ok = False
         finally:
             automatic.shutdown()
+    return ok
+
+
+
+def _test_pattern_miner() -> bool:
+    """Use deterministic closed SQLite trades to validate expectancy, API, and trap blocking."""
+    import csv
+    import json
+    import os
+    import tempfile
+    import time
+    import urllib.request
+    from unittest.mock import patch
+    from .live_engine import LiveTradingEngine
+    from .pattern_miner import PatternMiner, pattern_bucket
+    from .storage import Storage
+
+    ok = True
+    with tempfile.TemporaryDirectory() as tmp:
+        db = os.path.join(tmp, "patterns.db")
+        storage = Storage(db)
+        for group_name, pnl, snapshot, book in (
+            ("winner", 0.20, {"regime": "bull", "rsi": 72, "atr_pct": 1.5},
+             {"ob_imbalance_10": 0.35, "funding_rate": 0.0002}),
+            ("trap", -0.30, {"regime": "bear", "rsi": 22, "atr_pct": 0.2},
+             {"ob_imbalance_10": -0.35, "funding_rate": -0.0002}),
+        ):
+            for i in range(4):
+                ts = 1_700_000_000_000 + (0 if group_name == "winner" else 10_000_000) + i * 60_000
+                sid = f"{group_name}-{i}"
+                storage.record_market({"symbol": "BTCUSDT", "timeframe": "15m",
+                    "ts": ts - 1, "candle_ts": ts - 1, "open": 100, "high": 102,
+                    "low": 99, "close": 101, "volume": 10, "regime": snapshot["regime"],
+                    "imbalance": book["ob_imbalance_10"], "funding": book["funding_rate"],
+                    "indicators": snapshot, "source": "TEST", "status": "OK"})
+                storage.record_signal(symbol="BTCUSDT", ts=ts, source="AUTO" if i % 2 == 0 else "MANUAL",
+                    side="LONG", price=100, reason="synthetic pattern test", indicators=snapshot,
+                    orderbook=book, details={"timeframe": "15m", "tp_pct": 2.0, "sl_pct": 1.0},
+                    signal_id=sid)
+                storage.create_position(signal_id=sid, symbol="BTCUSDT", ts=ts,
+                    source="AUTO" if i % 2 == 0 else "MANUAL", mode="PAPER", side="LONG",
+                    entry_price=100, size_usdt=10, leverage=1, tp_price=102, sl_price=99,
+                    details={"timeframe": "15m", "tp_pct": 2.0, "sl_pct": 1.0})
+                storage.update_position(sid, ts=ts + 1000, mark_price=101,
+                    pnl_unrealized=0, status="CLOSED", pnl_realized=pnl, exit_price=101,
+                    exit_reason="TEST")
+        storage.close()
+
+        with patch.dict(os.environ, {"SCALPLAB_ML_WEIGHTS": os.path.join(tmp, "no-pattern-weights.json")}):
+            engine = LiveTradingEngine(symbol="BTCUSDT", coin="BTC", db_path=db,
+                auto_trade=False, initial_balance=1000)
+        try:
+            result = engine.patterns_payload(refresh=True)
+            expected_winner = pattern_bucket({"regime": "bull", "rsi": 72, "atr_pct": 1.5},
+                {"ob_imbalance_10": 0.35, "funding_rate": 0.0002})
+            expected_trap = pattern_bucket({"regime": "bear", "rsi": 22, "atr_pct": 0.2},
+                {"ob_imbalance_10": -0.35, "funding_rate": -0.0002})
+            if (result["closed_trades"] != 8 or not result["winners"] or not result["traps"] or
+                    result["winners"][0]["key"] != expected_winner or
+                    result["traps"][0]["key"] != expected_trap or
+                    result["winners"][0]["win_rate"] != 1.0 or
+                    result["traps"][0]["avg_net_bps"] >= 0):
+                print(f"  FAIL synthetic SQLite pattern expectancy: {result}")
+                ok = False
+
+            server = engine.start_http("127.0.0.1", 0)
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}/api/patterns", timeout=2) as response:
+                    api_payload = json.load(response)
+                if api_payload.get("closed_trades") != 8:
+                    print("  FAIL GET /api/patterns")
+                    ok = False
+                run_request = urllib.request.Request(
+                    f"http://127.0.0.1:{server.server_port}/api/patterns/run", data=b"{}",
+                    headers={"Content-Type": "application/json"}, method="POST")
+                with urllib.request.urlopen(run_request, timeout=2) as response:
+                    if json.load(response).get("mining_source") != "sqlite_realized":
+                        print("  FAIL POST /api/patterns/run")
+                        ok = False
+                filter_request = urllib.request.Request(
+                    f"http://127.0.0.1:{server.server_port}/api/patterns/filter",
+                    data=b'{"enabled":true}', headers={"Content-Type": "application/json"}, method="POST")
+                with urllib.request.urlopen(filter_request, timeout=2) as response:
+                    filter_result = json.load(response)
+                trap_snap = {"regime": "bear", "rsi": 22, "atr_pct": 0.2}
+                trap_market = {"ob_imbalance_10": -0.35, "funding": -0.0002}
+                if (not filter_result.get("enabled") or expected_trap not in filter_result.get("blocked_patterns", []) or
+                        not engine.is_pattern_blocked(trap_snap, trap_market)):
+                    print("  FAIL smart filter did not block a discovered losing bucket")
+                    ok = False
+            finally:
+                server.shutdown()
+                server.server_close()
+        finally:
+            engine.shutdown()
+
+        with patch.dict(os.environ, {"SCALPLAB_ML_WEIGHTS": os.path.join(tmp, "no-pattern-weights.json")}):
+            restored = LiveTradingEngine(symbol="BTCUSDT", coin="BTC", db_path=db,
+                auto_trade=False, initial_balance=1000)
+        if not restored.pattern_filter_enabled or not restored.is_pattern_blocked(
+                {"regime": "bear", "rsi": 22, "atr_pct": 0.2},
+                {"ob_imbalance_10": -0.35, "funding": -0.0002}):
+            print("  FAIL persisted smart pattern filter after restart")
+            ok = False
+        restored.shutdown()
+
+        csv_path = os.path.join(tmp, "history.csv")
+        with open(csv_path, "w", newline="", encoding="utf-8") as output:
+            writer = csv.writer(output)
+            writer.writerow(("timestamp", "open", "high", "low", "close", "volume"))
+            price = 100.0
+            for i in range(100):
+                price *= 1.002 if (i // 20) % 2 == 0 else 0.998
+                writer.writerow((i * 3_600_000, price, price * 1.01, price * 0.99, price, 100))
+        csv_result = PatternMiner(db_path=db, min_samples=2).analyze_csv(csv_path)
+        if csv_result.get("mining_source") != "csv_proxy" or csv_result.get("proxy_samples", 0) < 1:
+            print("  FAIL historical CSV proxy analysis")
+            ok = False
     return ok
 
 

@@ -16,6 +16,7 @@ export class CommandCenterDashboard {
     this.client = new CommandCenterClient();
     this.status = null;
     this.payload = { signals: [], positions: [], trades: [], feature_names: [] };
+    this.patterns = null;
     this.chartData = null;
     this.timers = [];
     this.lastFeedUpdate = 0;
@@ -84,8 +85,12 @@ export class CommandCenterDashboard {
     $('#ccAutoToggle')?.addEventListener('click', () => void this.toggleAutoTrade());
     $('#ccChartRefresh')?.addEventListener('click', () => void this.refreshChart());
     $('#ccHistoryLimit')?.addEventListener('change', () => void this.refreshHistory());
+    $('#patternRun')?.addEventListener('click', () => void this.runPatternAnalysis());
+    $('#patternFilterToggle')?.addEventListener('click', () => void this.togglePatternFilter());
     $('#ccManualOrderForm')?.addEventListener('submit', event => void this.submitManualOrder(event));
     $('#ccOrderSymbol')?.addEventListener('change', event => void this.switchSymbol(event.target.value));
+    $('#ccChartSymbol')?.addEventListener('change', event => void this.switchSymbol(event.target.value));
+    $('#ccTimeframeSelect')?.addEventListener('change', event => void this.switchTimeframe(event.target.value));
     $('#ccManualOrderForm')?.querySelectorAll('[name="tp_pct"], [name="sl_pct"]')
       .forEach(input => input.addEventListener('input', () => this.updatePricePreview()));
     $('#ccManualOrderForm')?.querySelectorAll('[data-mode]')
@@ -105,6 +110,9 @@ export class CommandCenterDashboard {
     this.timers.push(setInterval(() => {
       if (this.isActive()) void this.refreshChart();
     }, 5000));
+    this.timers.push(setInterval(() => {
+      if ($('#patterns')?.classList.contains('active')) void this.refreshPatterns();
+    }, 30000));
     void this.refreshAll();
   }
 
@@ -112,10 +120,81 @@ export class CommandCenterDashboard {
 
   onTabChange(tabName) {
     if (tabName === 'commandCenter') void this.refreshAll();
+    if (tabName === 'patterns') void this.refreshPatterns();
   }
 
   async refreshAll() {
-    await Promise.allSettled([this.refreshStatus(), this.refreshHistory(), this.refreshChart()]);
+    await Promise.allSettled([this.refreshStatus(), this.refreshHistory(), this.refreshChart(),
+      this.refreshPatterns()]);
+  }
+
+  async refreshPatterns() {
+    try {
+      this.patterns = await this.client.patterns();
+      this._renderPatterns();
+      $('#patternMinerError')?.classList.add('hidden');
+    } catch (error) {
+      const box = $('#patternMinerError');
+      if (box) { box.textContent = `دریافت تحلیل الگوها ناموفق بود: ${error.message}`; box.classList.remove('hidden'); }
+    }
+  }
+
+  async runPatternAnalysis() {
+    const button = $('#patternRun');
+    const csvPath = $('#patternCsvPath')?.value.trim() || '';
+    if (button) button.disabled = true;
+    try {
+      this.patterns = await this.client.runPatternAnalysis(csvPath);
+      this._renderPatterns();
+      $('#patternMinerError')?.classList.add('hidden');
+    } catch (error) {
+      const box = $('#patternMinerError');
+      if (box) { box.textContent = `تحلیل اجرا نشد: ${error.message}`; box.classList.remove('hidden'); }
+    } finally { if (button) button.disabled = false; }
+  }
+
+  async togglePatternFilter() {
+    const enabled = Boolean(this.patterns?.filter_enabled);
+    if (!enabled && !confirm('الگوهای زیان‌ده با حداقل نمونهٔ کافی، فقط برای سیگنال خودکار Adaptive ML مسدود شوند؟ این کار سفارش دستی یا پوزیشن باز را تغییر نمی‌دهد.')) return;
+    const button = $('#patternFilterToggle');
+    if (button) button.disabled = true;
+    try {
+      await this.client.setPatternFilter(!enabled);
+      this.patterns = await this.client.patterns();
+      this._renderPatterns();
+      const error = $('#patternMinerError');
+      if (error) { error.textContent = enabled ? 'فیلتر هوشمند غیرفعال شد.' : 'فیلتر الگوهای زیان‌ده برای سیگنال‌های جدید Adaptive ML فعال شد.'; error.classList.remove('hidden'); }
+    } catch (error) {
+      const box = $('#patternMinerError');
+      if (box) { box.textContent = `اعمال فیلتر انجام نشد: ${error.message}`; box.classList.remove('hidden'); }
+    } finally { if (button) button.disabled = false; }
+  }
+
+  _renderPatterns() {
+    const data = this.patterns;
+    if (!data) return;
+    const rowsMarkup = (rows, label) => !rows?.length
+      ? `<tr><td colspan="5" class="cc-empty">${esc(label)}</td></tr>`
+      : rows.map(row => `<tr><td class="pattern-key">${esc(row.pattern || row.key)}</td><td>${num(row.samples, 0)}</td><td>${num((Number(row.win_rate) || 0) * 100, 1)}%</td><td class="${Number(row.avg_net_bps) >= 0 ? 'pnl-positive' : 'pnl-negative'}">${num(row.avg_net_bps, 2)}</td><td>${row.profit_factor == null ? (Number(row.avg_net_bps) > 0 ? '∞' : '—') : num(row.profit_factor, 2)}</td></tr>`).join('');
+    $('#patternWinnerRows').innerHTML = rowsMarkup(data.winners, 'هنوز الگوی سودده با حداقل نمونه پیدا نشده است.');
+    $('#patternTrapRows').innerHTML = rowsMarkup(data.traps, 'هنوز تلهٔ زیان‌ده با حداقل نمونه پیدا نشده است.');
+    const compareMarkup = (rows, key) => !rows?.length
+      ? '<tr><td colspan="5" class="cc-empty">دادهٔ بسته‌شده کافی نیست.</td></tr>'
+      : rows.map(row => `<tr><td>${esc(row[key])}</td><td>${num(row.samples, 0)}</td><td>${num((Number(row.win_rate) || 0) * 100, 1)}%</td><td>${num(row.avg_net_bps, 2)}</td><td>${row.profit_factor == null ? (Number(row.avg_net_bps) > 0 ? '∞' : '—') : num(row.profit_factor, 2)}</td></tr>`).join('');
+    $('#patternTimeframeRows').innerHTML = compareMarkup(data.timeframe_comparison, 'timeframe');
+    $('#patternSourceRows').innerHTML = compareMarkup(data.source_comparison, 'source');
+    $('#patternClosedCount').textContent = num(data.closed_trades || data.proxy_samples || 0, 0) + (data.mining_source === 'csv_proxy' ? ' · CSV proxy' : '');
+    const risk = data.risk_recommendation || {};
+    $('#patternMedianAtr').textContent = risk.median_atr_pct == null ? '—' : `${num(risk.median_atr_pct, 3)}%`;
+    $('#patternTpRange').textContent = risk.tp_pct_range ? `${num(risk.tp_pct_range[0], 3)}–${num(risk.tp_pct_range[1], 3)}%` : '—';
+    $('#patternSlRange').textContent = risk.sl_pct_range ? `${num(risk.sl_pct_range[0], 3)}–${num(risk.sl_pct_range[1], 3)}%` : '—';
+    $('#patternMinerMeta').textContent = `${data.mining_source === 'csv_proxy' ? `CSV proxy · ${data.csv_file || ''}` : 'SQLite معاملات بسته‌شده'} · حداقل ${num(data.minimum_samples, 0)} نمونه · ${timeText(data.generated_at_ms)}`;
+    $('#patternMinerNotice').textContent = data.notice || 'نتایج پژوهشی هستند و تنظیمات ریسک را خودکار تغییر نمی‌دهند.';
+    const filterButton = $('#patternFilterToggle');
+    filterButton.textContent = data.filter_enabled
+      ? `غیرفعال‌کردن فیلتر (${data.blocked_patterns?.length || 0})`
+      : 'اعمال فیلتر هوشمند';
+    filterButton.disabled = data.mining_source === 'csv_proxy' && !data.filter_enabled;
   }
 
   async refreshStatus() {
@@ -150,9 +229,15 @@ export class CommandCenterDashboard {
     auto.textContent = `AUTO-TRADE: ${this.status.auto_trade ? 'ON' : 'OFF'}`;
     auto.classList.toggle('is-on', Boolean(this.status.auto_trade));
     auto.classList.toggle('is-off', !this.status.auto_trade);
-    const symbolSelect = $('#ccOrderSymbol');
-    if (symbolSelect && document.activeElement !== symbolSelect) {
-      symbolSelect.value = this.status.symbol || 'BTCUSDT';
+    for (const selector of ['#ccOrderSymbol', '#ccChartSymbol']) {
+      const symbolSelect = $(selector);
+      if (symbolSelect && document.activeElement !== symbolSelect) {
+        symbolSelect.value = this.status.symbol || 'BTCUSDT';
+      }
+    }
+    const timeframeSelect = $('#ccTimeframeSelect');
+    if (timeframeSelect && document.activeElement !== timeframeSelect) {
+      timeframeSelect.value = this.status.timeframe || '15m';
     }
     const liveButtons = document.querySelectorAll('.cc-mode-button[data-mode="LIVE"]');
     liveButtons.forEach(button => {
@@ -194,8 +279,8 @@ export class CommandCenterDashboard {
   }
 
   async switchSymbol(symbol) {
-    const select = $('#ccOrderSymbol');
-    select.disabled = true;
+    const selects = [$('#ccOrderSymbol'), $('#ccChartSymbol')].filter(Boolean);
+    selects.forEach(select => { select.disabled = true; });
     try {
       await this.client.setSymbol(symbol);
       this.status = null;
@@ -204,7 +289,26 @@ export class CommandCenterDashboard {
       await this.refreshAll();
     } catch (error) {
       this._setError(`تغییر نماد انجام نشد: ${error.message}`);
-      if (this.status?.symbol) select.value = this.status.symbol;
+      if (this.status?.symbol) selects.forEach(select => { select.value = this.status.symbol; });
+    } finally {
+      selects.forEach(select => { select.disabled = false; });
+    }
+  }
+
+  async switchTimeframe(timeframe) {
+    const select = $('#ccTimeframeSelect');
+    if (!select) return;
+    select.disabled = true;
+    try {
+      const result = await this.client.setTimeframe(timeframe);
+      if (this.status) this.status.timeframe = result.timeframe;
+      this.lastFeedUpdate = 0;
+      $('#ccChartMeta').textContent = `${this.status?.symbol || 'BTCUSDT'} · ${timeframe} · در انتظار کندل بسته‌شده…`;
+      $('#ccOrderFeedback').textContent = `تایم‌فریم موتور به ${timeframe} تغییر کرد و در تنظیمات محلی ذخیره شد.`;
+      await this.refreshAll();
+    } catch (error) {
+      this._setError(`تغییر تایم‌فریم انجام نشد: ${error.message}`);
+      select.value = this.status?.timeframe || '15m';
     } finally {
       select.disabled = false;
     }
@@ -423,10 +527,11 @@ export class CommandCenterDashboard {
     if (!this.chartAvailable || !this.isActive()) return;
     const symbol = this.status?.symbol || $('#ccOrderSymbol')?.value || 'BTCUSDT';
     try {
-      const data = await this.client.chart(symbol, 500);
+      const timeframe = this.status?.timeframe || $('#ccTimeframeSelect')?.value || '15m';
+      const data = await this.client.chart(symbol, 500, timeframe);
       this.chartData = data;
       this._renderChart();
-      $('#ccChartMeta').textContent = `${symbol} · ${data.candles?.length || 0} کندل · feed ${this.status?.feed_connected ? 'متصل' : 'قطع'}`;
+      $('#ccChartMeta').textContent = `${symbol} · ${data.timeframe || this.status?.timeframe || '15m'} · ${data.candles?.length || 0} کندل · feed ${this.status?.feed_connected ? 'متصل' : 'قطع'}`;
     } catch (error) {
       if (this.isActive()) this._setError(`دریافت کندل‌ها ناموفق بود: ${error.message}`);
     }

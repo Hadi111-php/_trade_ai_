@@ -11,12 +11,15 @@ from dataclasses import dataclass, field, asdict
 from typing import List
 
 
+DEFAULT_TIMEFRAME = "15m"
+
+
 @dataclass
 class LabConfig:
     # داده
     data_mode: str = "synthetic"          # synthetic | csv | binance | bybit
     symbol: str = "BTCUSDT"
-    timeframe: str = "1m"
+    timeframe: str = DEFAULT_TIMEFRAME
     candles: int = 2000
     csv_path: str = ""
     hl_features_csv: str = ""             # optional as-of-joined Hyperliquid feature log

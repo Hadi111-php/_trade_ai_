@@ -40,6 +40,7 @@ class Storage:
             CREATE TABLE IF NOT EXISTS market_history (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 symbol TEXT NOT NULL,
+                timeframe TEXT NOT NULL DEFAULT '15m',
                 ts INTEGER NOT NULL,
                 candle_ts INTEGER,
                 open REAL, high REAL, low REAL, close REAL, volume REAL,
@@ -50,7 +51,7 @@ class Storage:
                 indicators_json TEXT NOT NULL DEFAULT '{}',
                 source TEXT NOT NULL DEFAULT 'HYPERLIQUID',
                 status TEXT NOT NULL DEFAULT 'OK',
-                UNIQUE(symbol, ts)
+                UNIQUE(symbol, timeframe, ts)
             );
             CREATE TABLE IF NOT EXISTS signal_forensics (
                 signal_id TEXT PRIMARY KEY,
@@ -90,8 +91,18 @@ class Storage:
                 exit_reason TEXT,
                 details_json TEXT NOT NULL DEFAULT '{}'
             );
+            CREATE TABLE IF NOT EXISTS engine_settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL,
+                updated_ts INTEGER NOT NULL
+            );
+        """)
+        self._migrate_market_history()
+        self.conn.executescript("""
             CREATE INDEX IF NOT EXISTS idx_market_symbol_ts ON market_history(symbol, ts DESC);
             CREATE INDEX IF NOT EXISTS idx_market_symbol_candle ON market_history(symbol, candle_ts DESC);
+            CREATE INDEX IF NOT EXISTS idx_market_symbol_timeframe_ts ON market_history(symbol, timeframe, ts DESC);
+            CREATE INDEX IF NOT EXISTS idx_market_symbol_timeframe_candle ON market_history(symbol, timeframe, candle_ts DESC);
             CREATE INDEX IF NOT EXISTS idx_market_status ON market_history(status);
             CREATE INDEX IF NOT EXISTS idx_market_source ON market_history(source);
             CREATE INDEX IF NOT EXISTS idx_forensics_symbol_ts ON signal_forensics(symbol, ts DESC);
@@ -105,23 +116,80 @@ class Storage:
         """)
         self.conn.commit()
 
+    def _migrate_market_history(self):
+        columns = {row[1] for row in self.conn.execute("PRAGMA table_info(market_history)")}
+        unique_groups = []
+        for index in self.conn.execute("PRAGMA index_list(market_history)"):
+            if index[2]:
+                unique_groups.append(tuple(row[2] for row in self.conn.execute(
+                    f"PRAGMA index_info('{index[1]}')")))
+        needs_rebuild = ("timeframe" not in columns or
+                         ("symbol", "ts") in unique_groups)
+        if not needs_rebuild:
+            return
+
+        legacy_columns = set(columns)
+        with self.conn:
+            for name in ("idx_market_symbol_ts", "idx_market_symbol_candle",
+                         "idx_market_symbol_timeframe_ts", "idx_market_symbol_timeframe_candle",
+                         "idx_market_status", "idx_market_source"):
+                self.conn.execute(f"DROP INDEX IF EXISTS {name}")
+            self.conn.execute("ALTER TABLE market_history RENAME TO market_history_legacy")
+            self.conn.execute("""CREATE TABLE market_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                symbol TEXT NOT NULL,
+                timeframe TEXT NOT NULL DEFAULT '15m',
+                ts INTEGER NOT NULL,
+                candle_ts INTEGER,
+                open REAL, high REAL, low REAL, close REAL, volume REAL,
+                pattern TEXT, regime TEXT, imbalance REAL, funding REAL, oi_change REAL,
+                mark_px REAL, spread_pct REAL,
+                indicators_json TEXT NOT NULL DEFAULT '{}',
+                source TEXT NOT NULL DEFAULT 'HYPERLIQUID',
+                status TEXT NOT NULL DEFAULT 'OK',
+                UNIQUE(symbol, timeframe, ts)
+            )""")
+            timeframe_expr = "COALESCE(timeframe, '1m')" if "timeframe" in legacy_columns else "'1m'"
+            self.conn.execute(f"""INSERT INTO market_history
+                (id,symbol,timeframe,ts,candle_ts,open,high,low,close,volume,pattern,regime,
+                 imbalance,funding,oi_change,mark_px,spread_pct,indicators_json,source,status)
+                SELECT id,symbol,{timeframe_expr},ts,candle_ts,open,high,low,close,volume,
+                       pattern,regime,imbalance,funding,oi_change,mark_px,spread_pct,
+                       indicators_json,source,status
+                FROM market_history_legacy""")
+            self.conn.execute("DROP TABLE market_history_legacy")
+
+    def get_setting(self, key: str, default=None):
+        with self._lock:
+            row = self.conn.execute(
+                "SELECT value FROM engine_settings WHERE key=?", (str(key),)).fetchone()
+            return row[0] if row else default
+
+    def set_setting(self, key: str, value) -> None:
+        with self._lock, self.conn:
+            self.conn.execute("""INSERT INTO engine_settings(key,value,updated_ts)
+                VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET
+                value=excluded.value,updated_ts=excluded.updated_ts""",
+                (str(key), str(value), int(time.time() * 1000)))
+
     def close(self):
         with self._lock:
             self.conn.close()
 
     def record_market(self, row: dict) -> None:
-        values = (str(row["symbol"]).upper(), int(row.get("ts", time.time() * 1000)),
-                  row.get("candle_ts"), row.get("open"), row.get("high"), row.get("low"),
+        values = (str(row["symbol"]).upper(), str(row.get("timeframe", "15m")),
+                  int(row.get("ts", time.time() * 1000)), row.get("candle_ts"),
+                  row.get("open"), row.get("high"), row.get("low"),
                   row.get("close"), row.get("volume"), row.get("pattern"), row.get("regime"),
                   row.get("imbalance"), row.get("funding"), row.get("oi_change"),
                   row.get("mark_px"), row.get("spread_pct"), _json(row.get("indicators")),
                   row.get("source", "HYPERLIQUID"), row.get("status", "OK"))
         with self._lock, self.conn:
             self.conn.execute("""INSERT INTO market_history
-                (symbol,ts,candle_ts,open,high,low,close,volume,pattern,regime,
+                (symbol,timeframe,ts,candle_ts,open,high,low,close,volume,pattern,regime,
                  imbalance,funding,oi_change,mark_px,spread_pct,indicators_json,source,status)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                ON CONFLICT(symbol,ts) DO UPDATE SET
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                ON CONFLICT(symbol,timeframe,ts) DO UPDATE SET
                   candle_ts=excluded.candle_ts,open=excluded.open,high=excluded.high,
                   low=excluded.low,close=excluded.close,volume=excluded.volume,
                   pattern=excluded.pattern,regime=excluded.regime,imbalance=excluded.imbalance,
@@ -220,14 +288,24 @@ class Storage:
                 WHERE symbol=? ORDER BY ts DESC LIMIT ?""", (symbol.upper(), int(limit)))
             return [dict(row) for row in reversed(list(rows))]
 
-    def recent_chart_market(self, symbol: str, limit: int = 500):
+    def recent_chart_market(self, symbol: str, limit: int = 500, timeframe: Optional[str] = None):
         with self._lock:
-            rows = self.conn.execute("""SELECT m.* FROM market_history AS m
-                JOIN (SELECT candle_ts,MAX(ts) AS newest_ts FROM market_history
-                      WHERE symbol=? AND candle_ts IS NOT NULL GROUP BY candle_ts) AS latest
-                  ON m.candle_ts=latest.candle_ts AND m.ts=latest.newest_ts
-                WHERE m.symbol=? ORDER BY m.candle_ts DESC LIMIT ?""",
-                (symbol.upper(), symbol.upper(), int(limit)))
+            if timeframe:
+                rows = self.conn.execute("""SELECT m.* FROM market_history AS m
+                    JOIN (SELECT candle_ts,MAX(ts) AS newest_ts FROM market_history
+                          WHERE symbol=? AND timeframe=? AND candle_ts IS NOT NULL
+                          GROUP BY candle_ts) AS latest
+                      ON m.candle_ts=latest.candle_ts AND m.ts=latest.newest_ts
+                    WHERE m.symbol=? AND m.timeframe=?
+                    ORDER BY m.candle_ts DESC LIMIT ?""",
+                    (symbol.upper(), timeframe, symbol.upper(), timeframe, int(limit)))
+            else:
+                rows = self.conn.execute("""SELECT m.* FROM market_history AS m
+                    JOIN (SELECT candle_ts,MAX(ts) AS newest_ts FROM market_history
+                          WHERE symbol=? AND candle_ts IS NOT NULL GROUP BY candle_ts) AS latest
+                      ON m.candle_ts=latest.candle_ts AND m.ts=latest.newest_ts
+                    WHERE m.symbol=? ORDER BY m.candle_ts DESC LIMIT ?""",
+                    (symbol.upper(), symbol.upper(), int(limit)))
             return [dict(row) for row in reversed(list(rows))]
 
     def count_market(self) -> int:
@@ -239,11 +317,16 @@ class Storage:
             return int(self.conn.execute(
                 "SELECT COUNT(*) FROM market_history WHERE source LIKE '%_TICK'").fetchone()[0])
 
-    def known_candle_timestamps(self, symbol: str) -> set:
+    def known_candle_timestamps(self, symbol: str, timeframe: Optional[str] = None) -> set:
         with self._lock:
-            return {int(row[0]) for row in self.conn.execute(
-                "SELECT DISTINCT candle_ts FROM market_history WHERE symbol=? AND candle_ts IS NOT NULL",
-                (symbol.upper(),))}
+            if timeframe:
+                rows = self.conn.execute("""SELECT DISTINCT candle_ts FROM market_history
+                    WHERE symbol=? AND timeframe=? AND candle_ts IS NOT NULL""",
+                    (symbol.upper(), timeframe))
+            else:
+                rows = self.conn.execute("""SELECT DISTINCT candle_ts FROM market_history
+                    WHERE symbol=? AND candle_ts IS NOT NULL""", (symbol.upper(),))
+            return {int(row[0]) for row in rows}
 
     def explain_symbol_time_query(self) -> list:
         with self._lock:
