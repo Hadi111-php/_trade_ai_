@@ -28,6 +28,7 @@ from .indicators import build_snapshot
 from .logger import JsonlWriter
 from .regimes import compute_regimes, regime_bias
 from .runner import DEFAULT_PARAMS
+from .progress import ProgressHeartbeat
 
 
 # ----------------------------------------------------------------------------
@@ -780,7 +781,11 @@ def _run_backtest_csv(cfg, brain, params, regime_params, sw, tw) -> int:
     regs = compute_regimes(candles, regime_params)
 
     tick = 0
+    heartbeat = ProgressHeartbeat(every=100, seconds=5.0)
     for i in range(n):
+        heartbeat.update(i + 1, n, candles[i].c,
+                         len(brain.trades) + len(brain.positions),
+                         "CSV replay (offline)")
         snap = snaps[i]
         reg = regs[i]
         if snap is None or reg is None:
@@ -799,6 +804,9 @@ def _run_backtest_csv(cfg, brain, params, regime_params, sw, tw) -> int:
                   f"pnl={ex['pnl']:+.2f} ({ex['reason']} | {ex['diagnosis'][:40]})")
         tick += 1
 
+    heartbeat.update(n, n, candles[-1].c,
+                     len(brain.trades) + len(brain.positions),
+                     "CSV replay (offline)", force=True)
     sw.close(); tw.close()
     return _finalize(cfg, brain, tw)
 
@@ -812,6 +820,11 @@ def _run_streaming(cfg, brain, params, regime_params, sw, tw) -> int:
     buf: List[Candle] = []
     maxbuf = 300 if cfg.light else 800
     tick = 0
+    heartbeat = ProgressHeartbeat(every=100, seconds=5.0)
+    exchange_status = (f"{cfg.data_mode.upper()} API waiting"
+                       if cfg.data_mode in ("binance", "bybit") else
+                       "CSV replay (offline)" if cfg.data_mode == "csv" else
+                       "synthetic/offline")
     live_cfg = LabConfig(symbol=cfg.symbol, timeframe=cfg.timeframe,
                          data_mode=cfg.data_mode) if cfg.data_mode in ("binance", "bybit") else None
 
@@ -835,9 +848,16 @@ def _run_streaming(cfg, brain, params, regime_params, sw, tw) -> int:
             try:
                 closed = fetch_last_closed(live_cfg)
             except Exception as e:
-                print(f"خطای شبکه: {e}")
+                exchange_status = f"API ERROR/retrying: {e}"
+                print(f"❌ خطای شبکهٔ صرافی ({cfg.data_mode}): {e}", flush=True)
                 closed = None
+            else:
+                exchange_status = f"{cfg.data_mode.upper()} API OK"
             if closed is None or (buf and closed.ts == buf[-1].ts):
+                heartbeat.update(tick, cfg.max_ticks,
+                                 buf[-1].c if buf else None,
+                                 len(brain.trades) + len(brain.positions),
+                                 exchange_status)
                 time.sleep(max(cfg.interval, 1.0))
                 continue
             buf.append(closed)
@@ -865,7 +885,15 @@ def _run_streaming(cfg, brain, params, regime_params, sw, tw) -> int:
             tag = "💰" if ex["is_win"] else "🛡️"
             print(f"[{tick:4d}] {tag} خروج {ex['symbol']} px={ex['exit']:.2f} "
                   f"pnl={ex['pnl']:+.2f} ({ex['reason']} | {ex['diagnosis'][:40]})")
+        if cfg.data_mode in ("synthetic", "csv"):
+            exchange_status = "offline replay"
+        heartbeat.update(tick, cfg.max_ticks, candle.c,
+                         len(brain.trades) + len(brain.positions),
+                         exchange_status)
 
+    heartbeat.update(tick, cfg.max_ticks, buf[-1].c if buf else None,
+                     len(brain.trades) + len(brain.positions),
+                     exchange_status, force=True)
     sw.close(); tw.close()
     return _finalize(cfg, brain, tw)
 

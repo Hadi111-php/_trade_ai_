@@ -92,7 +92,12 @@ export class MarketClient {
     if (s.dataMode === 'mock-local') return this.mock(symbol);
 
     const mode = s.dataMode === 'mock-server' ? 'mock-server' : 'live';
-    const base = mode === 'mock-server' ? s.mockBaseUrl : s.dataBaseUrl;
+    const nativeApp = Boolean(globalThis.Capacitor?.isNativePlatform?.());
+    const base = mode === 'mock-server'
+      ? s.mockBaseUrl
+      : nativeApp && s.dataBaseUrl === '/api/bybit'
+        ? 'https://api.bybit.com'
+        : s.dataBaseUrl;
     if (mode === 'live' && !this.isOfficialLiveBase(base)) {
       throw new Error('Live mode فقط Base URL رسمی Bybit یا /api/bybit را قبول می‌کند');
     }

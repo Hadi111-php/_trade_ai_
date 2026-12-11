@@ -11,14 +11,18 @@ from dataclasses import dataclass, field, asdict
 from typing import List
 
 
+DEFAULT_TIMEFRAME = "15m"
+
+
 @dataclass
 class LabConfig:
     # داده
     data_mode: str = "synthetic"          # synthetic | csv | binance | bybit
     symbol: str = "BTCUSDT"
-    timeframe: str = "1m"
+    timeframe: str = DEFAULT_TIMEFRAME
     candles: int = 2000
     csv_path: str = ""
+    hl_features_csv: str = ""             # optional as-of-joined Hyperliquid feature log
     binance_url: str = os.environ.get(
         "SCALPLAB_BINANCE_URL", "https://api.binance.com/api/v3/klines")
     bybit_url: str = os.environ.get(
@@ -31,6 +35,11 @@ class LabConfig:
     fee_bps: float = 4.0                  # کارمزد هر طرف (bps)
     cooldown: int = 5                     # حداقل فاصلهٔ بین دو سیگنال یک مدل
     agree_min: int = 2                    # حداقل توافق برای ensemble
+    adaptive_hunter: bool = False          # لایهٔ اختیاری؛ یادگیری فقط بعد از outcome
+    hunter_min_score: float = 0.55         # حداقل هم‌جهتی وزنی (۰ تا ۱)
+    ml_weights_path: str = "ml_weights.json"
+    ml_learning_rate: float = 0.015
+    ml_min_probability: float = 0.55
 
     # خروجی
     out_dir: str = "results"
@@ -57,6 +66,10 @@ class LabConfig:
     sweep_tfs: list = None
     sweep_horizons: list = None
 
+    def __post_init__(self):
+        if not 0.0 <= self.hunter_min_score <= 1.0:
+            raise ValueError("hunter_min_score باید بین ۰ و ۱ باشد")
+
     def to_dict(self) -> dict:
         return asdict(self)
 
@@ -70,12 +83,22 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--tf", dest="timeframe", default=None)
     p.add_argument("--candles", type=int, default=None)
     p.add_argument("--csv", dest="csv_path", default=None)
+    p.add_argument("--hl-features-csv", default=None,
+                   help="optional Hyperliquid record_hl CSV, joined as-of candle close")
     p.add_argument("--seeds", type=int, nargs="+", default=None)
     p.add_argument("--seed", type=int, default=None, help="معادل --seeds با یک مقدار")
     p.add_argument("--horizon", type=int, default=None)
     p.add_argument("--fee-bps", dest="fee_bps", type=float, default=None)
     p.add_argument("--cooldown", type=int, default=None)
     p.add_argument("--agree-min", dest="agree_min", type=int, default=None)
+    p.add_argument("--adaptive-hunter", action="store_true", default=None,
+                   help="فعال‌سازی Adaptive Hunter walk-forward (اختیاری)")
+    p.add_argument("--hunter-min-score", type=float, default=None,
+                   help="آستانهٔ هم‌جهتی وزنی Hunter بین ۰ و ۱")
+    p.add_argument("--ml-weights", dest="ml_weights_path", default=None,
+                   help="مسیر فایل ماندگار وزن‌های Adaptive ML")
+    p.add_argument("--ml-learning-rate", type=float, default=None)
+    p.add_argument("--ml-min-probability", type=float, default=None)
     p.add_argument("--out", dest="out_dir", default=None)
     p.add_argument("--run-id", dest="run_id", default=None)
     p.add_argument("--max-ticks", dest="max_ticks", type=int, default=None,
@@ -121,7 +144,9 @@ def load_config(argv=None) -> LabConfig:
                 setattr(cfg, k, v)
 
     for key in ("data_mode", "symbol", "timeframe", "candles", "csv_path",
-                "seeds", "horizon", "fee_bps", "cooldown", "agree_min",
+                "hl_features_csv", "seeds", "horizon", "fee_bps", "cooldown", "agree_min",
+                "adaptive_hunter", "hunter_min_score", "ml_weights_path",
+                "ml_learning_rate", "ml_min_probability",
                 "out_dir", "run_id", "max_ticks", "interval", "live", "forever", "light",
                 "trade", "trade_size_quote", "leverage", "max_concurrent",
                 "cb_losses", "stop_pct", "trail_pct",

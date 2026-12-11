@@ -28,6 +28,24 @@
       </div>
     </header>
 
+    <section id="commandHeartbeat" class="cc-heartbeat is-stale" aria-live="polite">
+      <div class="cc-heartbeat-state"><span id="ccHeartbeatDot" class="cc-heartbeat-dot"></span>
+        <div><b id="ccHeartbeatLabel">Command Center: OFFLINE</b><small id="ccHeartbeatAge">اتصال به موتور محلی…</small></div>
+      </div>
+      <div class="cc-heartbeat-metrics">
+        <span>AUTO-TRADE <button id="ccAutoToggle" type="button" class="cc-auto-toggle" disabled>UNKNOWN</button></span>
+        <span>Balance <b id="ccHeaderBalance">--</b></span>
+        <span>Open PnL <b id="ccHeaderPnl">--</b></span>
+        <span>Funding <b id="ccHeaderFunding">--</b></span>
+        <span>OB Imbalance <b id="ccHeaderImbalance">--</b></span>
+        <span>Indexed ticks <b id="ccHeaderTicks">--</b></span>
+      </div>
+      <div class="cc-heartbeat-controls">
+        <input id="ccApiBase" aria-label="Command Center API URL" value="http://127.0.0.1:8788" />
+        <button id="ccConnectBtn" type="button" class="ghost small">اتصال</button>
+      </div>
+    </section>
+
     <section class="cards">
       <article class="card accent">
         <span>Equity مجازی</span>
@@ -61,11 +79,14 @@
 
     <nav class="tabs" aria-label="tabs">
       <button class="tab active" data-tab="dashboard">📊 بازار و سیگنال‌ها</button>
+      <button class="tab cc-tab" data-tab="commandCenter">🧭 Command Center / Forensics</button>
+      <button class="tab" data-tab="patterns">🧠 Pattern Miner</button>
       <button class="tab" data-tab="netfishing">🎣 تور ماهیگیری</button>
       <button class="tab" data-tab="paper">💼 پورتفوی مجازی</button>
       <button class="tab" data-tab="feeds">📡 دیتای صرافی‌ها</button>
       <button class="tab" data-tab="real">⚡ واقعی</button>
       <button class="tab" data-tab="settings">⚙️ تنظیمات و فرمول‌ساز</button>
+      <button class="tab" data-tab="files">📂 فایل‌های گوشی و Termux</button>
       <button class="tab" data-tab="logs">📑 لاگ‌ها</button>
     </nav>
 
@@ -115,6 +136,111 @@
             <div><span>Max Drawdown</span><b id="dashReportDrawdown">--</b></div>
             <div><span>Closed</span><b id="dashReportCount">--</b></div>
           </div>
+        </section>
+      </section>
+
+      <section id="commandCenter" class="panel command-center-panel">
+        <div class="panel-heading cc-section-heading">
+          <div><h2>🧭 Command Center و بازرسی فورنزیک</h2><span class="muted">مستقیم متصل به موتور محلی Python / SQLite</span></div>
+          <div class="cc-live-chip"><span class="cc-heartbeat-dot"></span><span id="ccPanelUpdated">در انتظار داده…</span></div>
+        </div>
+        <div id="ccError" class="cc-error hidden" role="status"></div>
+
+        <section class="cc-models-card" aria-labelledby="ccModelsTitle">
+          <div class="panel-heading"><div><h3 id="ccModelsTitle">🧠 مانیتورینگ الگوها و مغز AI</h3><span id="ccModelsMeta" class="muted">رأی‌ها روی آخرین کندل بسته‌شده</span></div><span id="ccModelsRegime" class="cc-model-regime">رژیم: —</span></div>
+          <div class="cc-model-overview-grid">
+            <div class="table-wrap"><table class="cc-table cc-model-table"><thead><tr><th>مدل</th><th>رأی</th><th>اطمینان</th><th>دلیل</th></tr></thead><tbody id="ccModelVoteRows"><tr><td colspan="4" class="cc-empty">منتظر کندل و رأی مدل‌ها…</td></tr></tbody></table></div>
+            <div class="cc-top-weights"><h4>۵ فاکتور برتر مغز Adaptive ML</h4><p class="muted small-note">وزن مثبت از LONG و وزن منفی از SHORT پشتیبانی می‌کند.</p><ol id="ccTopWeights"><li class="cc-empty">وزن‌ها هنوز آموزش‌ندیده‌اند.</li></ol></div>
+          </div>
+          <p class="cc-model-disclaimer">رأی پنج مدل کلاسیک برای پایش سایه‌ای است؛ AUTO فعلی فقط از Adaptive ML سیگنال می‌گیرد.</p>
+        </section>
+
+        <div class="cc-grid">
+          <section class="cc-chart-card">
+            <div class="panel-heading"><div><h3>چارت زنده Hyperliquid</h3><span id="ccChartMeta" class="muted">کندل‌ها و نشانگرهای ورود/خروج</span></div>
+              <div class="cc-chart-controls">
+                <label>نماد <select id="ccChartSymbol" aria-label="نماد چارت"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option></select></label>
+                <label>تایم‌فریم <select id="ccTimeframeSelect" aria-label="تایم‌فریم کندل"><option value="1m">1m</option><option value="5m">5m</option><option value="15m">15m</option><option value="1h">1h</option><option value="4h">4h</option></select></label>
+                <button id="ccChartRefresh" type="button" class="ghost small">به‌روزرسانی چارت</button>
+              </div></div>
+            <div id="ccChart" aria-label="نمودار کندل و معاملات"></div>
+            <p id="ccChartFallback" class="muted small-note hidden">کتابخانهٔ نمودار بارگذاری نشد. دادهٔ کندل در جدول تاریخچه قابل بررسی است.</p>
+          </section>
+
+          <section class="cc-order-card">
+            <h3>✍️ Manual Trade & Signal Panel</h3>
+            <p class="muted small-note">سایز بر حسب USDT و اهرم ۱ تا ۵۰ برابر است. قیمت TP/SL لحظه‌ای از مارک موتور محاسبه می‌شود.</p>
+            <form id="ccManualOrderForm" class="cc-order-form">
+              <label>ارز
+                <select id="ccOrderSymbol" name="symbol" required>
+                  <option value="BTCUSDT">BTCUSDT</option><option value="ETHUSDT">ETHUSDT</option><option value="SOLUSDT">SOLUSDT</option>
+                </select>
+              </label>
+              <label>Size USDT <input name="size_usdt" type="number" min="1" step="0.01" value="10" required /></label>
+              <label>Leverage <input name="leverage" type="number" min="1" max="50" step="1" value="1" required /></label>
+              <label>TP % <input name="tp_pct" type="number" min="0.01" max="100" step="0.01" value="1.5" required /></label>
+              <label>SL % <input name="sl_pct" type="number" min="0.01" max="100" step="0.01" value="0.75" required /></label>
+              <input type="hidden" name="side" value="LONG" />
+              <input type="hidden" name="mode" value="PAPER" />
+              <div class="cc-mode-row">
+                <span>حالت سفارش:</span>
+                <div class="cc-mode-switch" role="group" aria-label="حالت سفارش">
+                  <button type="button" class="cc-mode-button active" data-mode="PAPER">PAPER (مجازی)</button>
+                  <button type="button" class="cc-mode-button locked" data-mode="LIVE" disabled>LIVE (واقعی · قفل)</button>
+                </div>
+                <b id="ccLiveLockLabel" class="cc-lock-label">🔒 LIVE قفل است</b>
+              </div>
+              <div class="cc-price-preview"><span>قیمت مارک <b id="ccPreviewMark">--</b></span><span>LONG · TP <b id="ccPreviewTp">--</b></span><span>LONG · SL <b id="ccPreviewSl">--</b></span><span>SHORT · TP <b id="ccPreviewTpShort">--</b></span><span>SHORT · SL <b id="ccPreviewSlShort">--</b></span></div>
+              <div class="cc-side-actions">
+                <button type="submit" class="cc-buy-button" data-side="LONG">BUY / LONG</button>
+                <button type="submit" class="cc-sell-button" data-side="SHORT">SELL / SHORT</button>
+              </div>
+            </form>
+            <button id="ccCloseAll" type="button" class="cc-close-all">CLOSE ALL · بستن همه پوزیشن‌ها</button>
+            <div id="ccOrderFeedback" class="cc-feedback" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <section class="cc-table-section">
+          <div class="panel-heading"><div><h3>پوزیشن‌های باز موتور</h3><span class="muted">Close بستن دستی در قیمت جاری بازار</span></div></div>
+          <div class="table-wrap"><table class="cc-table"><thead><tr><th>نماد</th><th>Source / Mode</th><th>سمت</th><th>ورود / مارک</th><th>TP</th><th>SL جاری</th><th>Trailing</th><th>PnL باز</th><th>عملیات</th></tr></thead><tbody id="ccOpenRows"><tr><td colspan="9" class="cc-empty">در انتظار اتصال به موتور…</td></tr></tbody></table></div>
+        </section>
+
+        <section class="cc-table-section">
+          <div class="panel-heading"><div><h3>تاریخچه سیگنال‌ها و معاملات</h3><span class="muted">برای دیدن اسنپ‌شات و وزن مدل، روی ردیف کلیک کن</span></div>
+            <label class="inline-select">ردیف‌ها <select id="ccHistoryLimit"><option>50</option><option selected>100</option><option>250</option></select></label></div>
+          <div class="table-wrap"><table class="cc-table cc-history-table"><thead><tr><th>زمان</th><th>نوع</th><th>نماد</th><th>منبع</th><th>جهت</th><th>قیمت</th><th>رژیم / الگو</th><th>وضعیت / PnL</th></tr></thead><tbody id="ccHistoryRows"><tr><td colspan="8" class="cc-empty">در انتظار اتصال به موتور…</td></tr></tbody></table></div>
+        </section>
+      </section>
+
+      <section id="patterns" class="panel pattern-miner-panel">
+        <div class="panel-heading">
+          <div><h2>🧠 الگوهای کشف‌شده و بهینه‌سازی</h2><span id="patternMinerMeta" class="muted">تحلیل معاملات بسته‌شدهٔ SQLite؛ بدون تغییر خودکار پارامترهای ریسک</span></div>
+          <div class="pattern-actions">
+            <input id="patternCsvPath" type="text" aria-label="مسیر CSV تاریخی اختیاری" placeholder="مسیر CSV اختیاری روی دستگاه موتور" />
+            <button id="patternRun" type="button" class="ghost small">به‌روزرسانی تحلیل</button>
+            <button id="patternFilterToggle" type="button" class="ghost small">اعمال فیلتر هوشمند</button>
+          </div>
+        </div>
+        <div id="patternMinerError" class="cc-error hidden" role="status"></div>
+        <p id="patternMinerNotice" class="muted small-note">الگوها فقط زمانی نمایش داده می‌شوند که حداقل نمونهٔ کافی وجود داشته باشد. CSV OHLC در حالت کمبود داده، صرفاً پروکسی بازده آینده است و معاملهٔ واقعی محسوب نمی‌شود.</p>
+        <div class="pattern-summary report-grid mini-report">
+          <div><span>معاملات بسته</span><b id="patternClosedCount">—</b></div>
+          <div><span>میانه ATR %</span><b id="patternMedianAtr">—</b></div>
+          <div><span>TP پیشنهادی بر اساس ATR</span><b id="patternTpRange">—</b></div>
+          <div><span>SL پیشنهادی بر اساس ATR</span><b id="patternSlRange">—</b></div>
+        </div>
+        <div class="pattern-tables">
+          <section class="cc-table-section pattern-positive"><div class="panel-heading"><div><h3>🟢 فرصت‌های سودده کشف‌شده</h3><span class="muted">رتبه‌بندی بر اساس میانگین بازده خالص</span></div></div>
+            <div class="table-wrap"><table class="cc-table"><thead><tr><th>الگو / ترکیب وضعیت</th><th>نمونه</th><th>نرخ برد خالص</th><th>میانگین خالص (bps)</th><th>Profit Factor</th></tr></thead><tbody id="patternWinnerRows"><tr><td colspan="5" class="cc-empty">برای تحلیل، به موتور محلی وصل شو.</td></tr></tbody></table></div>
+          </section>
+          <section class="cc-table-section pattern-negative"><div class="panel-heading"><div><h3>🔴 تله‌های بازار</h3><span class="muted">الگوهای دارای میانگین بازده خالص منفی</span></div></div>
+            <div class="table-wrap"><table class="cc-table"><thead><tr><th>الگو / ترکیب وضعیت</th><th>نمونه</th><th>نرخ برد خالص</th><th>میانگین خالص (bps)</th><th>Profit Factor</th></tr></thead><tbody id="patternTrapRows"><tr><td colspan="5" class="cc-empty">هنوز دادهٔ کافی نیست.</td></tr></tbody></table></div>
+          </section>
+        </div>
+        <section class="cc-table-section"><div class="panel-heading"><div><h3>مقایسهٔ تایم‌فریم و منبع سفارش</h3><span class="muted">AUTO و MANUAL؛ بازده پس از کارمزد، بر مبنای معاملات بسته‌شده</span></div></div>
+          <div class="pattern-compare-grid"><div class="table-wrap"><table class="cc-table"><thead><tr><th>تایم‌فریم</th><th>نمونه</th><th>نرخ برد</th><th>میانگین bps</th><th>PF</th></tr></thead><tbody id="patternTimeframeRows"><tr><td colspan="5" class="cc-empty">—</td></tr></tbody></table></div>
+            <div class="table-wrap"><table class="cc-table"><thead><tr><th>منبع</th><th>نمونه</th><th>نرخ برد</th><th>میانگین bps</th><th>PF</th></tr></thead><tbody id="patternSourceRows"><tr><td colspan="5" class="cc-empty">—</td></tr></tbody></table></div></div>
         </section>
       </section>
 
@@ -199,9 +325,6 @@
         <h2>تاریخچه معاملات مجازی</h2>
         <div class="table-wrap"><table><thead><tr><th>زمان</th><th>نماد</th><th>سمت</th><th>Risk</th><th>ورود / خروج</th><th>Gross</th><th>Fees</th><th>Net PnL</th><th>دلیل / مدت</th></tr></thead><tbody id="paperTrades"></tbody></table></div>
       </section>
-        <h2>تاریخچه معاملات مجازی</h2>
-        <div class="table-wrap"><table><thead><tr><th>زمان</th><th>نماد</th><th>سمت</th><th>Risk</th><th>ورود / خروج</th><th>Gross</th><th>Fees</th><th>Net PnL</th><th>دلیل / مدت</th></tr></thead><tbody id="paperTrades"></tbody></table></div>
-      </section>
 
       <section id="real" class="panel">
         <div class="risk-box">
@@ -243,6 +366,7 @@
             <p class="muted small-note">با تغییر پروفایل، پارامترهای فیلتر سیگنال، مارجین، اهرم، حد ضرر روزانه و تعداد پوزیشن‌ها اعمال می‌شود؛ بعداً قابل ویرایش دستی است.</p>
             <label>تایم‌فریم کندل<select name="timeframe"><option value="1">1m</option><option value="3">3m</option><option value="5">5m</option><option value="15">15m</option><option value="30">30m</option><option value="60">1h</option></select></label>
             <label>فقط کندل بسته‌شده؟<select name="useClosedCandle"><option value="true">بله — validation محافظه‌کارانه</option><option value="false">خیر — شامل کندل در حال تشکیل</option></select></label>
+            <label><input name="adaptiveHunter" type="checkbox" /> Adaptive Hunter اختیاری — امتیازدهی تطبیقی (فقط بعد از نتیجهٔ معاملهٔ Paper یاد می‌گیرد)</label>
             <label>حداقل امتیاز سیگنال<input name="minScore" type="number" step="1" min="1" max="100" /></label>
             <label>حداقل حرکت قیمت %<input name="minMovePct" type="number" step="0.01" /></label>
             <label>حداقل جهش حجم x<input name="volumeSpikeX" type="number" step="0.1" /></label>
@@ -295,12 +419,22 @@
         </form>
       </section>
 
+      <section id="files" class="panel">
+        <div id="termuxFilesPanel"></div>
+      </section>
+
       <section id="logs" class="panel">
         <div class="toolbar"><button id="clearLogsBtn" class="ghost">پاک‌کردن لاگ</button></div>
         <pre id="logBox"></pre>
       </section>
     </main>
   </div>
+
+  <dialog id="ccForensicsDialog" class="cc-forensics-dialog">
+    <div class="cc-modal-heading"><div><span class="muted">SIGNAL FORENSICS</span><h2 id="ccModalTitle">جزئیات رخداد</h2></div>
+      <button id="ccModalClose" type="button" class="ghost small" aria-label="بستن پنجره">بستن ✕</button></div>
+    <div id="ccModalBody" class="cc-modal-body"></div>
+  </dialog>
 
   <template id="marketCardTpl">
     <article class="market-card">
@@ -319,6 +453,7 @@
     </article>
   </template>
 
+  <script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js" crossorigin="anonymous"></script>
   <script type="module" src="src/js/main.js"></script>
 </body>
 </html>

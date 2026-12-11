@@ -160,6 +160,10 @@ def build_snapshot(candles: List[Candle], params: dict) -> List[Optional[dict]]:
     es = ema(closes, p["ema_slow"])
     r = rsi(closes, p["rsi_period"])
     a = atr(candles, p["atr_period"])
+    atr_14 = atr(candles, 14)
+    atr_50 = atr(candles, 50)
+    ma_24, _ = _rolling_mean_std(closes, 24)
+    ma_96, _ = _rolling_mean_std(closes, 96)
     bp, bw = bollinger(closes, p["bb_window"])
     du, dl = donchian(candles, p["donchian_window"])
     _, _, mh = macd(closes)
@@ -167,16 +171,35 @@ def build_snapshot(candles: List[Candle], params: dict) -> List[Optional[dict]]:
 
     snaps = []
     for i in range(len(candles)):
-        if None in (ef[i], es[i], r[i], a[i], bp[i], bw[i], du[i], dl[i], vz[i]):
+        if None in (ef[i], es[i], r[i], a[i], atr_14[i], atr_50[i],
+                    ma_24[i], ma_96[i], bp[i], bw[i], du[i], dl[i], vz[i]):
             snaps.append(None)
             continue
+        ret_3_pct = ((closes[i] / closes[i - 3] - 1.0) * 100.0
+                     if i >= 3 and closes[i - 3] else 0.0)
+        atr_pct_14 = atr_14[i] / closes[i] * 100.0 if closes[i] else 0.0
+        ret_3 = ret_3_pct / max(atr_pct_14, 1e-9)
+        trend_24 = ((closes[i] / ma_24[i] - 1.0) * 100.0 /
+                    max(atr_pct_14, 1e-9)) if ma_24[i] else 0.0
+        trend_96 = ((closes[i] / ma_96[i] - 1.0) * 100.0 /
+                    max(atr_pct_14, 1e-9)) if ma_96[i] else 0.0
+        vol_regime_ratio = atr_14[i] / max(atr_50[i], 1e-12) - 1.0
+        candle_range = max(candles[i].h - candles[i].l, 1e-9)
+        candle_body_ratio = (candles[i].c - candles[i].o) / candle_range
         snaps.append({
             "ema_fast": round(ef[i], 4), "ema_slow": round(es[i], 4),
             "rsi": round(r[i], 2),
-            "atr_pct": round(a[i] / closes[i] * 100, 4) if closes[i] else 0.0,
+            "atr_pct": round(atr_pct_14, 4),
+            "atr_abs": round(atr_14[i], 8),
+            "high": float(candles[i].h), "low": float(candles[i].l),
             "bb_pos": round(bp[i], 3), "bb_width": round(bw[i], 5),
             "donch_up": round(du[i], 2), "donch_dn": round(dl[i], 2),
             "macd_hist": round(mh[i], 4) if mh[i] is not None else None,
             "vol_z": round(vz[i], 2),
+            "ret_3": round(ret_3, 6),
+            "candle_body_ratio": round(candle_body_ratio, 6),
+            "trend_24": round(trend_24, 6),
+            "trend_96": round(trend_96, 6),
+            "vol_regime_ratio": round(vol_regime_ratio, 6),
         })
     return snaps

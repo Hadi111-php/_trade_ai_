@@ -1,10 +1,14 @@
 import { $, $$, escapeHtml, fmt, pct, toBool } from '../core/utils.js';
 import { PriceChart } from './price-chart.js';
+import { TermuxFilesView } from './termux-files-view.js';
+import { CommandCenterDashboard } from './command-center-dashboard.js';
 
 export class DashboardView {
   constructor(app) {
     this.app = app;
     this.chart = $('#priceChart') ? new PriceChart($('#priceChart')) : null;
+    this.termuxFiles = $('#termuxFilesPanel') ? new TermuxFilesView($('#termuxFilesPanel')) : null;
+    this.commandCenter = $('#commandCenter') ? new CommandCenterDashboard() : null;
   }
 
   activateTab(tabName) {
@@ -14,6 +18,7 @@ export class DashboardView {
     if (tab) tab.classList.add('active');
     if (panel) panel.classList.add('active');
     if (tabName === 'dashboard') this.renderChart();
+    this.commandCenter?.onTabChange(tabName);
   }
 
   bind() {
@@ -185,6 +190,7 @@ export class DashboardView {
     };
     $('#clearLogsBtn').onclick = () => this.app.logger.clear();
     this.app.logger.onChange(lines => { $('#logBox').textContent = lines.join('\n'); });
+    this.commandCenter?.bind();
   }
 
   saveSettings(event) {
@@ -205,6 +211,8 @@ export class DashboardView {
           alert('symbolMap باید JSON معتبر باشد');
           return;
         }
+      } else if (typeof old[key] === 'boolean') {
+        next[key] = Boolean(element.checked);
       } else if (typeof old[key] === 'number') {
         const number = Number(element.value);
         if (!Number.isFinite(number)) {
@@ -232,6 +240,10 @@ export class DashboardView {
     for (const [key, value] of Object.entries(settings)) {
       const element = form.elements[key];
       if (!element) continue;
+      if (typeof value === 'boolean' && element.type === 'checkbox') {
+        element.checked = value;
+        continue;
+      }
       element.value = key === 'symbols'
         ? value.join(',')
         : key === 'symbolMap'
@@ -278,8 +290,10 @@ export class DashboardView {
     $('#winRate').textContent = closedWinRate;
     $('#feesPaid').textContent = `${fmt(paper.state.feesPaid, 3)} USDT`;
     $('#closedTrades').textContent = `${report.count} • ${fmt(realizedNet, 3)} USDT`;
-    $('#reportScope').textContent = `پروفایل ${profile} • معاملات بسته‌شده Paper، خالص بعد از کارمزد`;
-    $('#dashReportScope').textContent = `پروفایل ${profile} • معاملات بسته‌شده Paper، خالص بعد از کارمزد`;
+    const comparison = this.app.performance.compareScoringModes(paper.state, this.app.settings.value.paperInitialEquity, profile);
+    const compareLine = `مقایسهٔ امتیازدهی Paper: پایه ${comparison.baseline.count} / ${fmt(comparison.baseline.netPnl, 2)} USDT؛ Hunter ${comparison.adaptiveHunter.count} / ${fmt(comparison.adaptiveHunter.netPnl, 2)} USDT؛ به‌روزرسانی وزن پس از بسته‌شدن: ${comparison.hunterWeightUpdates}`;
+    $('#reportScope').textContent = `پروفایل ${profile} • معاملات بسته‌شده Paper، خالص بعد از کارمزد | ${compareLine}`;
+    $('#dashReportScope').textContent = `پروفایل ${profile} • معاملات بسته‌شده Paper، خالص بعد از کارمزد | ${compareLine}`;
 
     $('#reportCount').textContent = report.count ? `${report.count} (${report.wins}W/${report.losses}L)` : '--';
     $('#reportWinRate').textContent = report.count ? `${report.winRate.toFixed(1)}%` : '--';
