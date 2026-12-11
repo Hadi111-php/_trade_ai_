@@ -247,6 +247,23 @@ export class CommandCenterDashboard {
     $('#ccLiveLockLabel').textContent = this.status.live_trading_unlocked
       ? 'LIVE adapter فعال' : '🔒 LIVE قفل است';
     this.updatePricePreview();
+    this._renderModelsOverview(this.status.models_overview);
+  }
+
+  _renderModelsOverview(overview = {}) {
+    const rows = overview.models || [];
+    const voteClass = vote => vote === 'LONG' ? 'is-long' : vote === 'SHORT' ? 'is-short' : 'is-neutral';
+    $('#ccModelVoteRows').innerHTML = rows.length ? rows.map(model =>
+      `<tr><td>${esc(model.name || model.id)}</td><td><span class="cc-model-vote ${voteClass(model.vote)}">${esc(model.vote)}</span></td><td>${num(model.confidence_pct, 1)}%</td><td>${esc(model.reason || '—')}</td></tr>`
+    ).join('') : '<tr><td colspan="4" class="cc-empty">هنوز کندل کافی برای رأی‌گیری دریافت نشده است.</td></tr>';
+    $('#ccModelsRegime').textContent = `رژیم: ${overview.regime || '—'}`;
+    $('#ccModelsMeta').textContent = overview.bar_ts
+      ? `${overview.timeframe || this.status?.timeframe || '—'} · آخرین کندل بسته: ${timeText(overview.bar_ts)}`
+      : 'منتظر آخرین کندل بسته‌شده…';
+    const weights = overview.top_weights || [];
+    $('#ccTopWeights').innerHTML = weights.length ? weights.map(row =>
+      `<li><span>${esc(row.feature)}</span><b class="${row.weight >= 0 ? 'is-long' : 'is-short'}">${row.weight > 0 ? '+' : ''}${num(row.weight, 4)}</b><small>${esc(row.impact)}</small></li>`
+    ).join('') : '<li class="cc-empty">وزن‌های معنادار در این رژیم هنوز آموزش‌ندیده‌اند.</li>';
   }
 
   paintHeartbeatAge() {
@@ -568,20 +585,28 @@ export class CommandCenterDashboard {
       }
       return match;
     };
-    const colors = { long: '#22c55e', short: '#fb7185' };
     for (const signal of data.signals || []) {
       const time = timeAt(signal.ts);
       if (time === undefined) continue;
       const long = signal.side === 'LONG';
+      const label = long ? 'BUY' : 'SELL';
+      const source = signal.source === 'AUTO' ? 'AI' : 'MAN';
       markers.push({ time, position: long ? 'belowBar' : 'aboveBar',
-        color: colors[long ? 'long' : 'short'], shape: long ? 'arrowUp' : 'arrowDown',
-        text: `${signal.source || 'SIGNAL'} ${signal.side}` });
+        color: long ? '#22c55e' : '#ef4444', shape: long ? 'arrowUp' : 'arrowDown',
+        text: `${label} ${source}` });
     }
     for (const trade of data.trades || []) {
       const time = timeAt(trade.updated_ts || trade.ts);
-      if (time === undefined || !trade.exit_price) continue;
+      if (time === undefined || !Number.isFinite(Number(trade.exit_price))) continue;
+      const reason = String(trade.exit_reason || '').toUpperCase();
+      const label = reason.includes('TAKE_PROFIT') ? 'TP'
+        : reason.includes('TRAIL') ? 'TRAIL'
+          : reason.includes('STOP_LOSS') ? 'SL' : 'CLOSE';
+      const source = trade.source === 'AUTO' ? 'AI' : 'MAN';
+      const takeProfit = label === 'TP';
       markers.push({ time, position: trade.side === 'LONG' ? 'aboveBar' : 'belowBar',
-        color: '#fbbf24', shape: 'circle', text: `${trade.source || 'EXIT'} CLOSE` });
+        color: takeProfit ? '#fbbf24' : '#38bdf8', shape: takeProfit ? 'circle' : 'square',
+        text: `EXIT ${label} ${source}` });
     }
     markers.sort((a, b) => a.time - b.time);
     const lib = globalThis.LightweightCharts;

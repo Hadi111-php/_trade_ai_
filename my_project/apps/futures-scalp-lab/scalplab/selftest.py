@@ -38,17 +38,21 @@ def _test_causality() -> bool:
 
 
 def _test_control() -> bool:
-    cfg = LabConfig(candles=2000, seeds=[1], horizon=6, out_dir=tempfile.mkdtemp())
-    with tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False) as s, \
-         tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False) as o:
-        sw, ow = JsonlWriter(s.name), JsonlWriter(o.name)
-    _, per, _ = run_one_seed(cfg, 1, sw, ow, load_ml_weights=False)
-    sw.close(); ow.close()
-    m = metrics(per.get("random_control", []))
-    hg = m.get("hit_gross", 0.5)
-    ok = m["n"] >= 50 and 0.42 <= hg <= 0.58
-    print(f"  control: n={m['n']} hit_gross={hg:.3f} (باید ~0.5)")
-    return ok
+    import os
+    with tempfile.TemporaryDirectory() as tmp:
+        cfg = LabConfig(candles=2000, seeds=[1], horizon=6, out_dir=tmp)
+        sw = JsonlWriter(os.path.join(tmp, "signals.jsonl"))
+        ow = JsonlWriter(os.path.join(tmp, "outcomes.jsonl"))
+        try:
+            _, per, _ = run_one_seed(cfg, 1, sw, ow, load_ml_weights=False)
+        finally:
+            sw.close()
+            ow.close()
+        m = metrics(per.get("random_control", []))
+        hg = m.get("hit_gross", 0.5)
+        ok = m["n"] >= 50 and 0.42 <= hg <= 0.58
+        print(f"  control: n={m['n']} hit_gross={hg:.3f} (باید ~0.5)")
+        return ok
 
 
 def _test_engine() -> bool:
@@ -249,6 +253,13 @@ def _test_command_center() -> bool:
             engine = LiveTradingEngine(symbol="BTCUSDT", coin="BTC", timeframe="1m",
                 db_path=db, auto_trade=False, market_source=MockSource(), initial_balance=1000)
         try:
+            for regime in ("bull", "bear", "range"):
+                engine.model.weights[regime][0] = 0.1
+                engine.model.weights[regime][14] = 0.6
+                engine.model.weights[regime][15] = -0.8
+                engine.model.weights[regime][16] = 0.4
+                engine.model.weights[regime][17] = -0.3
+                engine.model.weights[regime][10] = 0.2
             candles = synthetic_candles(LabConfig(candles=160), seed=10)
             market = {"captured_ts": int(time.time() * 1000), "mark_px": 100.0,
                 "imbalance": 0.3, "ob_imbalance_5": 0.2, "ob_imbalance_10": 0.3,
@@ -260,6 +271,18 @@ def _test_command_center() -> bool:
                 ok = False
             if engine.last_price != 100.0:
                 print("  FAIL live market price was not applied")
+                ok = False
+            overview = engine.status().get("models_overview", {})
+            expected_models = {"ema_cross", "rsi_reversion", "donchian_breakout",
+                               "bb_squeeze", "macd_flip", "adaptive_ml"}
+            if ({row.get("id") for row in overview.get("models", [])} != expected_models or
+                    any(row.get("vote") not in ("LONG", "SHORT", "NEUTRAL") or
+                        not 0 <= row.get("confidence_pct", -1) <= 100
+                        for row in overview.get("models", [])) or
+                    len(overview.get("top_weights", [])) != 5 or
+                    not overview.get("weights_trained") or
+                    overview["top_weights"][0]["feature"] != "funding_rate"):
+                print(f"  FAIL six-model monitoring overview: {overview}")
                 ok = False
 
             server = engine.start_http("127.0.0.1", 0)
@@ -328,6 +351,13 @@ def _test_command_center() -> bool:
                     abs(closed["exit_price"] - 101.25) > 1e-8 or
                     closed["source"] != "MANUAL" or closed["mode"] != "PAPER"):
                 print(f"  FAIL manual order did not close at requested TP: {closed}")
+                ok = False
+            marked_chart = engine.chart_data("BTCUSDT", limit=500, timeframe="1m")
+            if (not any(row.get("signal_id") == position["signal_id"]
+                        for row in marked_chart.get("signals", [])) or
+                    not any(row.get("signal_id") == position["signal_id"]
+                            for row in marked_chart.get("trades", []))):
+                print("  FAIL chart data omitted an in-range entry/exit event")
                 ok = False
 
             # Exercise the manual-close endpoint at the current mark, independently
@@ -434,7 +464,8 @@ def _test_command_center() -> bool:
                         status.get("funding_rate") != 0.0001 or
                         status.get("ob_imbalance_10") != 0.3 or status.get("ticks", 0) < 1 or
                         not history.get("signals") or not history.get("trades") or
-                        not history.get("feature_names") or not history["signals"][0].get("orderbook")):
+                        not history.get("feature_names") or not history["signals"][0].get("orderbook") or
+                        len(status.get("models_overview", {}).get("models", [])) != 6):
                     print(f"  FAIL command-center API status/chart/history: {status}, {len(chart['candles'])}")
                     ok = False
                 auto_request = urllib.request.Request(

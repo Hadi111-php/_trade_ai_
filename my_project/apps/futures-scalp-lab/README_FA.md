@@ -4,8 +4,8 @@
 اجرا روی هر PC و همین سندباکس.
 
 > **اصل طلایی:** هیچ عددی «سود واقعی» نیست مگر روی دادهٔ واقعی و out-of-sample
-> اجرا شده باشد. خروجی‌های synthetic فقط اعتبارسنجیِ **مکانیزم**‌اند و در گزارش‌ها
-> صریحاً برچسب می‌خورند.
+> ارزیابی شده باشد. خودآزمایی فقط از fixtureهای موقت استفاده می‌کند و دیتابیس
+> عملیاتی یا پوشهٔ نتایج را با دادهٔ آزمایشی پر نمی‌کند.
 
 ---
 
@@ -31,10 +31,6 @@ cd apps/futures-scalp-lab
 # خودآزمایی (علی‌بودن + سلامت کنترل)
 python3 -m scalplab selftest
 
-# اجرای مصنوعی چند seed (اعتبارسنجی مکانیزم)
-python3 -m scalplab --data synthetic --seeds 42 123 777 --candles 2500 \
-    --horizon 8 --fee-bps 4 --run-id demo-syn-1
-
 # بازپخش دادهٔ واقعی (CSV با ستون‌های ts,open,high,low,close,volume)
 python3 -m scalplab --data csv --csv data/btc_1m.csv --horizon 8 --run-id btc-replay-1
 
@@ -47,10 +43,8 @@ python3 -m scalplab --data binance --symbol BTCUSDT --tf 1m --candles 1000
 
 ### Adaptive Hunter (اختیاری؛ فقط امتیازدهی)
 
-```bash
-python3 -m scalplab --data synthetic --seed 42 --candles 2500 \
-  --horizon 8 --fee-bps 4 --adaptive-hunter --run-id hunter-demo
-```
+برای ارزیابی پژوهشی از CSV تاریخی out-of-sample استفاده کن؛ این قابلیت
+فقط سیگنال و گزارش پژوهشی می‌سازد و سفارش/اجرای واقعی اضافه نمی‌کند.
 
 Hunter با وزن‌های آغازین برابر، رأی مدل‌های پایه را امتیازدهی می‌کند. وزن یک مدل
 فقط وقتی به‌روزرسانی می‌شود که افق کاملِ پیش‌بینی آن مدل سپری شده باشد؛ بازده
@@ -74,14 +68,6 @@ Hunter با وزن‌های آغازین برابر، رأی مدل‌های پ�
 - کارمزد هر دو طرف (`fee-bps`) در بازده خالص لحاظ می‌شود — درس مهم: روی دادهٔ
   پرنوسانِ کم‌دامنه، کارمزد بیشترِ edge را می‌بلعد.
 
-## ۴) خواندن خروجی نمونهٔ synthetic (demo-syn-1)
-
-روی دادهٔ مصنوعیِ رنج/پرنوسان، **هیچ روشی پس از کارمزد سود مثبت ندارد** — دقیقاً
-انتظار علمی. اما «توافق» واقعاً hit-rate را بالا می‌برد:
-`consensus_k3` با hit_net≈0.40 و خالص ‎-4.4bps بهتر از تک‌مدل‌ها (≈0.34) و بهتر
-از کنترل در خالص است. یعنی: **توافق بین خانواده‌های متنوع، معتبرترین روش
-فیلتر سیگنال است** — ولی برای سود واقعی، دادهٔ واقعی و بهینه‌سازی کارمزد لازم است.
-
 ## ۵) اتصال به داشبورد
 
 صفحهٔ `/scalp-lab` در `apps/dsa-command-dashboard` آخرین `report_*.json` را از
@@ -91,10 +77,7 @@ Hunter با وزن‌های آغازین برابر، رأی مدل‌های پ�
 ## ۶) حالت خودکار (AUTO) — فقط PAPER
 
 ```bash
-# پیش‌فرض محدود (۳۰۰ کندل) و بی‌خطر:
-python3 -m scalplab auto --data synthetic --seed 7 --run-id auto-1
-
-# روی PC با دادهٔ زنده (هر ۵ ثانیه یک کندل بسته):
+# روی PC با فید واقعی بازار (حالت PAPER؛ هر ۵ ثانیه بررسی می‌کند):
 python3 -m scalplab auto --data binance --symbol BTCUSDT --tf 1m --interval 5
 
 # --live عمداً خطا می‌دهد؛ LIVE پیاده‌سازی نشده است.
@@ -111,7 +94,6 @@ python3 -m scalplab auto --data binance --symbol BTCUSDT --tf 1m --interval 5
 | فایل | کار |
 |---|---|
 | `start-auto.bat` | دابل‌کلیک → AUTO با دادهٔ زندهٔ Binance (فقط خواندنی/PAPER)، `--forever` |
-| `start-auto-offline.bat` | تست آفلاین با دادهٔ مصنوعی (۵۰۰ کندل) |
 | `enable-autostart.bat` | افزودن میان‌بر به Startup ویندوز → با لاگین خودکار بالا می‌آید |
 | `disable-autostart.bat` | حذف autostart |
 
@@ -168,8 +150,7 @@ python3 -m scalplab auto --data binance --symbol BTCUSDT --tf 1m --interval 5 \
   تایم‌فریم مقیاس می‌شود (درصد ثابت اشتباه است). برای درصد ثابت: `--no-adaptive`.
 - **سویپ** برای پیدا کردن بهترین سناریو (tf × horizon × روش):
 ```bash
-python3 -m scalplab sweep --data synthetic --candles 2000 --tfs 1,5,15 --horizons 4,8,16
-# روی VPS با دادهٔ واقعی:
+# فقط روی دادهٔ واقعی:
 python3 -m scalplab sweep --data binance --tfs 1,5,15 --horizons 4,8,16
 ```
 خروجی `sweep_*.json` + جدول رتبه‌بندی خالصِ پس از کارمزد.

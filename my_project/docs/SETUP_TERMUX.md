@@ -26,7 +26,6 @@ cd _trade_ai_/my_project/apps/futures-scalp-lab
 
 ```bash
 python3 -m scalplab selftest
-python3 -m scalplab trader --data synthetic --symbol BTCUSDT --tf 1m --max-ticks 1500 --run-id trader-demo-1
 ```
 
 ## ۵. اجرای زنده (فقط اگر اینترنت گوشی دسترسی به Binance/Bybit دارد)

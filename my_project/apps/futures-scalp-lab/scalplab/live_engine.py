@@ -22,7 +22,8 @@ from .config import DEFAULT_TIMEFRAME
 from .data import Candle
 from .hyperliquid_feed import DEFAULT_ENDPOINT, HyperliquidFeed
 from .indicators import build_snapshot
-from .models import AdaptiveMlModel
+from .models import (AdaptiveMlModel, BollingerSqueeze, DonchianBreakout,
+                     EmaCross, MacdFlip, RsiReversion)
 from .pattern_miner import PatternMiner, pattern_bucket
 from .runner import DEFAULT_PARAMS
 from .storage import DEFAULT_DB_PATH, Storage
@@ -153,9 +154,16 @@ class LiveTradingEngine:
         self._state_lock = threading.RLock()
         self.params = dict(DEFAULT_PARAMS)
         self.params.update({"trend_24": 0, "trend_96": 0})
+        import random
         self.model = AdaptiveMlModel({"ml_weights_path": os.environ.get(
             "SCALPLAB_ML_WEIGHTS", "ml_weights.json"), "ml_fee_frac": 0.0008},
-            __import__("random").Random(7), load_weights=True)
+            random.Random(7), load_weights=True)
+        monitor_classes = (EmaCross, RsiReversion, DonchianBreakout,
+                           BollingerSqueeze, MacdFlip)
+        self.model_monitors = {cls.id: cls(self.params, random.Random(100 + index))
+                               for index, cls in enumerate(monitor_classes)}
+        self.models_overview = {"bar_ts": None, "regime": "unknown", "models": [],
+                                "top_weights": [], "weights_trained": False}
         self.pattern_miner = PatternMiner(storage=self.storage)
         self._pattern_cache = None
         self._blocked_patterns = self._load_blocked_patterns()
@@ -288,7 +296,8 @@ class LiveTradingEngine:
             source=source, mode=mode, side=side, entry_price=price,
             size_usdt=size_usdt, leverage=leverage, tp_price=tp, sl_price=sl,
             details={"reason": reason, "risk_distance": pos["risk_distance"],
-                     "best_price": price, "trailing_stop": False})
+                     "best_price": price, "trailing_stop": False,
+                     "timeframe": self.timeframe})
         self.positions[signal_id] = pos
         return dict(pos)
 
@@ -381,7 +390,8 @@ class LiveTradingEngine:
                 stop_price=pos["stop_price"], trailing_stop=pos["trailing_stop"],
                 details={"reason": pos["reason"], "risk_distance": pos["risk_distance"],
                          "best_price": pos["best_price"],
-                         "trailing_stop": pos["trailing_stop"]})
+                         "trailing_stop": pos["trailing_stop"],
+                         "timeframe": self.timeframe})
 
     def process_market(self, candles, market):
         with self._state_lock:
@@ -464,7 +474,67 @@ class LiveTradingEngine:
                         tp_pct=tp_pct, sl_pct=sl_pct, reason=result[2],
                         snapshot=snap, market=market)
             self.last_processed_ts = newest.ts
+        self._update_models_overview(all_candles, snaps)
         self.last_heartbeat = self.status()
+
+    def _update_models_overview(self, candles, snapshots):
+        valid = [(index, candle, snapshots[index])
+                 for index, candle in enumerate(candles) if snapshots[index] is not None]
+        if not valid:
+            return
+        latest_index, latest_candle, latest_snapshot = valid[-1]
+        previous_snapshot = snapshots[latest_index - 1] if latest_index > 0 else None
+        latest = dict(latest_snapshot)
+        spread = float(latest.get("ema_fast", latest_candle.c)) - float(
+            latest.get("ema_slow", latest_candle.c))
+        latest["regime"] = "bull" if spread > 0 else "bear"
+        latest.update({"ob_imbalance_5": self.last_market.get("ob_imbalance_5", 0),
+                       "ob_imbalance_10": self.last_market.get(
+                           "ob_imbalance_10", self.last_market.get("imbalance", 0)),
+                       "funding_rate": self.last_market.get("funding", 0),
+                       "oi_change_pct": self.last_market.get("oi_change", 0),
+                       "hl_available": 1.0})
+        votes = []
+        labels = {"ema_cross": "EMA Cross", "rsi_reversion": "RSI Reversion",
+                  "donchian_breakout": "Donchian Breakout", "bb_squeeze": "BB Squeeze",
+                  "macd_flip": "MACD Flip", "adaptive_ml": "Adaptive ML"}
+        for model_id, model in self.model_monitors.items():
+            if hasattr(model, "widths"):
+                model.widths = []
+            result = None
+            previous = None
+            for index, candle, base in valid:
+                snap = dict(base)
+                gap = float(snap.get("ema_fast", candle.c)) - float(
+                    snap.get("ema_slow", candle.c))
+                snap["regime"] = "bull" if gap > 0 else "bear"
+                result = model.maybe_signal(index, candle.ts, snap, previous, candle.c)
+                previous = snap
+            votes.append({"id": model_id, "name": labels[model_id],
+                          "vote": ("LONG" if result and result[0] > 0 else
+                                   "SHORT" if result and result[0] < 0 else "NEUTRAL"),
+                          "confidence_pct": round(float(result[1]) * 100, 1) if result else 0.0,
+                          "reason": result[2] if result else "no active signal"})
+        adaptive_result = self.model.predict(latest_index, latest_candle.ts,
+                                             latest, previous_snapshot, latest_candle.c)
+        votes.append({"id": "adaptive_ml", "name": labels["adaptive_ml"],
+                      "vote": ("LONG" if adaptive_result and adaptive_result[0] > 0 else
+                               "SHORT" if adaptive_result and adaptive_result[0] < 0 else "NEUTRAL"),
+                      "confidence_pct": round(float(adaptive_result[1]) * 100, 1)
+                          if adaptive_result else 0.0,
+                      "reason": adaptive_result[2] if adaptive_result else "below model threshold"})
+        regime = self.model._regime(latest)
+        weights = self.model.weights.get(regime, [])
+        ranked = sorted(enumerate(weights), key=lambda item: abs(float(item[1])), reverse=True)
+        top_weights = [{"feature": self.model.FEATURE_NAMES[index],
+                        "weight": round(float(weight), 5),
+                        "impact": "LONG" if weight > 0 else "SHORT",
+                        "magnitude": round(abs(float(weight)), 5)}
+                       for index, weight in ranked[:5] if abs(float(weight)) > 1e-9]
+        self.models_overview = {"bar_ts": latest_candle.ts, "regime": regime,
+                                "timeframe": self.timeframe, "models": votes,
+                                "top_weights": top_weights,
+                                "weights_trained": bool(top_weights)}
 
     def _load_blocked_patterns(self):
         raw = self.storage.get_setting("pattern_filter", "{}")
@@ -659,7 +729,8 @@ class LiveTradingEngine:
                 EnvironmentLiveAdapter.credentials_present()),
             "open_positions": len([p for p in open_positions if p.get("status") == "OPEN"]),
             "pattern_filter_enabled": self.pattern_filter_enabled,
-            "blocked_pattern_count": len(self._blocked_patterns)}
+            "blocked_pattern_count": len(self._blocked_patterns),
+            "models_overview": json.loads(json.dumps(self.models_overview))}
 
     def chart_data(self, symbol=None, limit=300, timeframe=None):
         symbol = (symbol or self.symbol).upper()
@@ -671,11 +742,30 @@ class LiveTradingEngine:
             "indicators": json.loads(row["indicators_json"] or "{}"),
             "regime": row["regime"], "imbalance": row["imbalance"],
             "funding": row["funding"], "oi_change": row["oi_change"]} for row in rows]
-        history = self.storage.recent_positions(limit)
+        if rows:
+            range_start = int(rows[0]["candle_ts"])
+            range_end = int(time.time() * 1000)
+            raw_signals = self.storage.chart_signals(symbol, range_start, range_end)
+            signals = []
+            for row in raw_signals:
+                signal = self._forensics_payload(row["signal_id"])
+                details = signal.get("details", {}) if signal else {}
+                if signal and details.get("timeframe", "1m") == timeframe:
+                    signals.append(signal)
+            trades = []
+            for trade in self.storage.chart_closed_positions(symbol, range_start, range_end):
+                try:
+                    details = json.loads(trade.get("details_json") or "{}")
+                except (TypeError, json.JSONDecodeError):
+                    details = {}
+                if details.get("timeframe", "1m") == timeframe:
+                    trades.append(trade)
+        else:
+            signals, trades = [], []
         return {"symbol": symbol, "timeframe": timeframe, "candles": candles,
-                "positions": self.storage.open_positions(),
-                "trades": [row for row in history if row["status"] != "OPEN"],
-                "signals": self.storage.recent_signals(limit)}
+                "positions": [row for row in self.storage.open_positions()
+                              if row["symbol"] == symbol],
+                "trades": trades, "signals": signals}
 
     def run(self):
         while not self.stop_event.is_set():

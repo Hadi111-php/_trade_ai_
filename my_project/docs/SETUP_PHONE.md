@@ -11,7 +11,7 @@
 3. `git clone https://github.com/Hadi111-php/_trade_ai_.git`.
 4. `cd _trade_ai_/my_project/apps/futures-scalp-lab`.
 5. `python3 -m scalplab selftest` → باید PASS باشد.
-6. `python3 -m scalplab trader --data synthetic ...` برای تست.
+6. selftest فقط از دادهٔ موقت استفاده می‌کند و دیتابیس عملیاتی را پر نمی‌کند؛ برای اجرا از فید واقعی، راهنمای Termux را دنبال کن.
 
 ## مسیر B — با پوشیدن پوشه (بدون git)
 
@@ -25,7 +25,6 @@
 ```bash
 cd my_project/apps/futures-scalp-lab
 python3 -m scalplab selftest
-python3 -m scalplab trader --data synthetic --symbol BTCUSDT --tf 1m --max-ticks 1500
 ```
 
 ## بدون git، آپدیت कैसे کنیم؟
@@ -40,6 +39,5 @@ git pull --ff-only origin main
 ## نکات ایمنی روی گوشی
 
 - **هیچ کلید API روی گوشی ذخیره نکن.** LIVE فعال نیست و باید نباشد.
-- داده‌ی مصنوعی فقط برای تست است؛ روی smartphone نباید live اجرا کرد مگر با
-  آگاهی کامل و روی VPS معتبر.
+- موتور LIVE در این ریپو fail-closed است؛ برای سفارش واقعی adapter تأییدشده لازم است.
 - بهترین کار: گوشی فقط برای دیدن داشبورد و PC/VPS برای معامله‌ی واقعی.

@@ -288,6 +288,22 @@ class Storage:
                 WHERE symbol=? ORDER BY ts DESC LIMIT ?""", (symbol.upper(), int(limit)))
             return [dict(row) for row in reversed(list(rows))]
 
+    def chart_signals(self, symbol: str, start_ts: int, end_ts: int, limit: int = 5000):
+        with self._lock:
+            rows = self.conn.execute("""SELECT * FROM signal_forensics
+                WHERE symbol=? AND ts>=? AND ts<=? ORDER BY ts LIMIT ?""",
+                (symbol.upper(), int(start_ts), int(end_ts), max(1, int(limit))))
+            return [dict(row) for row in rows]
+
+    def chart_closed_positions(self, symbol: str, start_ts: int, end_ts: int, limit: int = 5000):
+        with self._lock:
+            rows = self.conn.execute("""SELECT * FROM orders_positions
+                WHERE symbol=? AND status='CLOSED' AND exit_price IS NOT NULL
+                  AND updated_ts>=? AND updated_ts<=?
+                ORDER BY updated_ts LIMIT ?""",
+                (symbol.upper(), int(start_ts), int(end_ts), max(1, int(limit))))
+            return [dict(row) for row in rows]
+
     def recent_chart_market(self, symbol: str, limit: int = 500, timeframe: Optional[str] = None):
         with self._lock:
             if timeframe:
