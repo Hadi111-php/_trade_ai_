@@ -181,8 +181,86 @@ bash deploy/install-vps.sh
 خودش کلون/آپدیت + systemd + اجرا می‌کند. مدل همکاری: من کد می‌زنم اینجا →
 تو روی VPS `git pull` + `systemctl restart scalplab`.
 
+## ۶٫۹) تاریخچهٔ Bybit و ارزیابی Out-of-Sample آنلاین
+
+API عمومی V5 فقط خواندنی است و API Key نمی‌خواهد؛ صفحات تا ۱۰۰۰ کندل با
+timeout ده‌ثانیه‌ای گرفته می‌شوند. نمونهٔ دانلود ۵۰۰۰ کندل ۱۵دقیقه‌ای:
+
+```bash
+python3 -m scalplab fetch_bybit --symbol BTCUSDT --tf 15m --candles 5000
+```
+
+CSV در `data/btcusdt_15m_bybit.csv` ذخیره می‌شود. ۷۰٪ نخست warm-up است؛ در
+۳۰٪ پایانی ابتدا سیگنال با وزن‌های فعلی صادر می‌شود و سپس برچسب‌های Triple
+Barrier بالغ‌شده می‌توانند وزن‌ها را آنلاین به‌روزرسانی کنند:
+
+```bash
+python3 -m scalplab oos --source bybit --symbol BTCUSDT --tf 15m \\
+    --candles 5000 --train-ratio 0.70 --horizon 12 --fee-bps 4
+```
+
+برای یک CSV موجود: `--source csv --csv data/btcusdt_15m_bybit.csv`.
+مدل Adaptive ML سه مجموعه‌وزن مستقل (`bull` / `bear` / `range`) دارد؛ رژیم
+هر کندل با تشخیص‌گر علی `regimes.py` تعیین می‌شود و برچسب تأخیری فقط همان
+مجموعه را آموزش می‌دهد. ویژگی‌های روند شامل فاصلهٔ نرمال‌شده از میانگین‌های
+۲۴ و ۹۶ کندلی و نسبت ATR کوتاه/بلند است؛ پنج فیچر رأی کلاسیک حذف شده‌اند.
+پیش‌فرض نرخ یادگیری ۰٫۰۱۵ است و پیش از هر آپدیت، وزن‌های رژیم ۰٫۹۹۲ برابر
+می‌شوند. در bull فقط Long و در bear فقط Short مجاز است؛ در range مدل همچنان
+یاد می‌گیرد ولی سیگنال معاملاتی نمی‌دهد. برچسب آنلاین Triple Barrier از دو
+مانع متقارن ۱٫۲×ATR استفاده می‌کند و برچسب مثبت فقط وقتی پذیرفته می‌شود که
+حرکت هدف هزینهٔ رفت‌وبرگشت را پوشش دهد.
+
+خروجی شامل جدول فقط-test، معیارهای Adaptive ML برحسب رژیم، بازه‌های زمانی،
+اجرای OOS برای هر مدل یک پوزیشن کاغذی را مدیریت می‌کند: SL اولیه ۱٫۵ ATR،
+انتقال استاپ به سربه‌سر پس از ۱ ATR، trailing پس از ۱٫۵ ATR با فاصلهٔ ۰٫۸ ATR،
+خروج روی سیگنال معکوس و سقف نگهداری ۱۲ کندل. گزارش `results/oos_*.json` جزئیات
+خروج‌ها را دارد؛ وزن نهایی پس از walk-forward در `ml_weights.json` ذخیره می‌شود.
+
+### Baseline جفت‌ارزی ETH/BTC (بدون ML)
+
+```bash
+python3 -m scalplab pairs \\
+    --eth-csv data/ethusdt_1h_bybit.csv \\
+    --btc-csv data/btcusdt_1h_bybit.csv \\
+    --window 168 --warmup-ratio 0.30
+```
+
+سیگنال close هر کندل فقط از ۱۶۸ کندل قبلی برای beta و مرجع z-score استفاده
+می‌کند و هر دو leg در open کندل بعدی پر می‌شوند. خروجی هزینهٔ round-trip را
+با ۱۰ و ۱۶ bps گزارش می‌کند؛ Random Control زمان و جهت ورود را با همان تعداد
+معامله و ۲۰ seed تصادفی می‌کند. یک کنترل مکمل هم جهت را روی زمان‌های ورود
+Baseline shuffle می‌کند تا اثر جهت از زمان ورود جدا شود. گزارش JSON در `results/` ذخیره می‌شود.
+
 ## ۷) مسیر بعدی (روی PC تو)
 
 1. اجرای `--data binance` یا CSV واقعی برای out-of-sample.
 2. افزودن مدل خارجی (Ollama/LLM sentiment) به registry به‌عنوان یک خانوادهٔ دیگر.
 3. meta-learner کوچک: ورودی = اسنپ‌شات ثبت‌شده، خروجی = احتمال hit (از jsonlها).
+
+## هستهٔ Command Center (فاز ۱)
+
+اجرای موتور محلی (منبع بازار عمومی Hyperliquid، دیتابیس SQLite/WAL و API روی پورت 8788):
+
+```bash
+python3 -m scalplab live --symbol BTCUSDT --coin BTC --timeframe 1m
+```
+
+APIهای `GET /api/status`، `GET /api/chart_data?symbol=BTCUSDT&limit=300`، `GET /api/signals` و `POST /api/manual_order`, `/api/close_position`, `/api/close_all`, `/api/symbol`, `/api/auto_trade` در دسترس‌اند. پنل دستی PAPER از BTCUSDT/ETHUSDT/SOLUSDT و اهرم ۱ تا ۵۰ پشتیبانی می‌کند؛ تعویض نماد تا زمانی که پوزیشن بازی وجود داشته باشد رد می‌شود. `size_usdt` مارجین است و ارزش اسمی برابر `size_usdt × leverage` است. دیتابیس پیش‌فرض `data/command_center.db` است.
+
+**LIVE عمداً fail-closed است:** ثابت `LIVE_TRADING_UNLOCKED` پیش‌فرض `False` است و هیچ مسیری برای ارسال سفارش واقعی به‌صورت پیش‌فرض پیکربندی نشده. قفل کد، متغیر صریح `SCALPLAB_LIVE_TRADING_UNLOCKED=1`، کلیدهای محلی و یک آداپتور اختصاصیِ ممیزی‌شده لازم‌اند؛ در نسخهٔ فعلی درخواست LIVE رد می‌شود و سفارشی به صرافی ارسال نمی‌شود. پیش از فعال‌سازی LIVE باید آداپتور امضاشده و Kill-Switch روزانهٔ متناسب با صرافی اضافه و جداگانه بازبینی شود.
+
+### اجرای هم‌زمان موتور و داشبورد
+
+در دو ترمینال جدا:
+
+```bash
+# ترمینال اول — موتور و API محلی
+cd my_project/apps/futures-scalp-lab
+python3 -m scalplab live --symbol BTCUSDT --coin BTC --timeframe 1m
+
+# ترمینال دوم — رابط PWA
+cd my_project/apps/futures-pwa
+npm run dev
+```
+
+سپس `http://localhost:8787` را باز و تب **Command Center / Forensics** را انتخاب کن؛ API موتور روی `http://127.0.0.1:8788` است. اگر PWA و موتور روی دو دستگاه جدا اجرا شوند، آدرس loopback مناسب نیست؛ در این پیاده‌سازی اتصال عمداً local-only است.

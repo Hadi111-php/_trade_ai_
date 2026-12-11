@@ -95,3 +95,24 @@ Artifact قابل دانلود (۱۴ روز) می‌گذارد. این Debug APK
 سه پروفایل ریسک `low / medium / high` برای مقایسه نتیجه‌ها وجود دارد. هر معامله با پروفایل خودش tag می‌شود و گزارش روی پروفایل انتخابی فیلتر می‌شود؛ بنابراین می‌توانی Low را چند روز، سپس Medium و High را جداگانه مقایسه کنی. گزارش Paper شامل Win-rate، Net PnL، Fees، Profit Factor، Expectancy و Max Drawdown است.
 
 کلاس‌های اصلی در `src/js` ماژولار و مستقل هستند: `MarketClient`، `MomentumScalpStrategy`، `PaperBroker`، `PerformanceReport`، `PriceChart`، `RealBroker`، `SettingsStore` و `DashboardView`.
+
+## اتصال Command Center محلی (موتور Python روی پورت 8788)
+
+برای اجرای داشبورد فورنزیک/چارت، ابتدا موتور را در یک ترمینال جداگانه روشن کن:
+
+```bash
+cd ../futures-scalp-lab
+python3 -m scalplab live --symbol BTCUSDT --coin BTC --timeframe 1m
+```
+
+سپس در ترمینال دوم PWA را اجرا کن:
+
+```bash
+cd ../futures-pwa
+npm ci       # فقط بار اول
+npm run dev  # http://localhost:8787
+```
+
+در PWA تب **Command Center / Forensics** را باز کن. نشانی پیش‌فرض API برابر `http://127.0.0.1:8788` است؛ اگر لازم بود آن را در نوار بالای صفحه وارد و «اتصال» را بزن. این صفحه heartbeat را هر ۲ ثانیه می‌خواند و پنل تاریخچه/چارت را هنگام بازبودن تب تازه می‌کند. پنل سفارش دستی نمادهای BTCUSDT/ETHUSDT/SOLUSDT، BUY/LONG و SELL/SHORT، اهرم ۱ تا ۵۰ و پیش‌نمایش قیمت TP/SL را دارد. تعویض نماد در موتور وقتی پوزیشن باز هست رد می‌شود. LIVE در موتور Python به‌صورت fail-closed قفل است.
+
+APIهای اصلی Command Center: `GET /api/status`, `GET /api/chart_data`, `GET /api/signals`; کنترل‌ها `POST /api/symbol`, `/api/auto_trade`, `/api/manual_order`, `/api/close_position` و `/api/close_all` هستند. `size_usdt` مارجین است و ارزش اسمی از ضرب آن در leverage به‌دست می‌آید.

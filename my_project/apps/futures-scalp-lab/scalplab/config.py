@@ -19,6 +19,7 @@ class LabConfig:
     timeframe: str = "1m"
     candles: int = 2000
     csv_path: str = ""
+    hl_features_csv: str = ""             # optional as-of-joined Hyperliquid feature log
     binance_url: str = os.environ.get(
         "SCALPLAB_BINANCE_URL", "https://api.binance.com/api/v3/klines")
     bybit_url: str = os.environ.get(
@@ -33,6 +34,9 @@ class LabConfig:
     agree_min: int = 2                    # حداقل توافق برای ensemble
     adaptive_hunter: bool = False          # لایهٔ اختیاری؛ یادگیری فقط بعد از outcome
     hunter_min_score: float = 0.55         # حداقل هم‌جهتی وزنی (۰ تا ۱)
+    ml_weights_path: str = "ml_weights.json"
+    ml_learning_rate: float = 0.015
+    ml_min_probability: float = 0.55
 
     # خروجی
     out_dir: str = "results"
@@ -76,6 +80,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--tf", dest="timeframe", default=None)
     p.add_argument("--candles", type=int, default=None)
     p.add_argument("--csv", dest="csv_path", default=None)
+    p.add_argument("--hl-features-csv", default=None,
+                   help="optional Hyperliquid record_hl CSV, joined as-of candle close")
     p.add_argument("--seeds", type=int, nargs="+", default=None)
     p.add_argument("--seed", type=int, default=None, help="معادل --seeds با یک مقدار")
     p.add_argument("--horizon", type=int, default=None)
@@ -86,6 +92,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="فعال‌سازی Adaptive Hunter walk-forward (اختیاری)")
     p.add_argument("--hunter-min-score", type=float, default=None,
                    help="آستانهٔ هم‌جهتی وزنی Hunter بین ۰ و ۱")
+    p.add_argument("--ml-weights", dest="ml_weights_path", default=None,
+                   help="مسیر فایل ماندگار وزن‌های Adaptive ML")
+    p.add_argument("--ml-learning-rate", type=float, default=None)
+    p.add_argument("--ml-min-probability", type=float, default=None)
     p.add_argument("--out", dest="out_dir", default=None)
     p.add_argument("--run-id", dest="run_id", default=None)
     p.add_argument("--max-ticks", dest="max_ticks", type=int, default=None,
@@ -131,8 +141,9 @@ def load_config(argv=None) -> LabConfig:
                 setattr(cfg, k, v)
 
     for key in ("data_mode", "symbol", "timeframe", "candles", "csv_path",
-                "seeds", "horizon", "fee_bps", "cooldown", "agree_min",
-                "adaptive_hunter", "hunter_min_score",
+                "hl_features_csv", "seeds", "horizon", "fee_bps", "cooldown", "agree_min",
+                "adaptive_hunter", "hunter_min_score", "ml_weights_path",
+                "ml_learning_rate", "ml_min_probability",
                 "out_dir", "run_id", "max_ticks", "interval", "live", "forever", "light",
                 "trade", "trade_size_quote", "leverage", "max_concurrent",
                 "cb_losses", "stop_pct", "trail_pct",

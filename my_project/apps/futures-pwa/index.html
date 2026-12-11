@@ -28,6 +28,24 @@
       </div>
     </header>
 
+    <section id="commandHeartbeat" class="cc-heartbeat is-stale" aria-live="polite">
+      <div class="cc-heartbeat-state"><span id="ccHeartbeatDot" class="cc-heartbeat-dot"></span>
+        <div><b id="ccHeartbeatLabel">Command Center: OFFLINE</b><small id="ccHeartbeatAge">اتصال به موتور محلی…</small></div>
+      </div>
+      <div class="cc-heartbeat-metrics">
+        <span>AUTO-TRADE <button id="ccAutoToggle" type="button" class="cc-auto-toggle" disabled>UNKNOWN</button></span>
+        <span>Balance <b id="ccHeaderBalance">--</b></span>
+        <span>Open PnL <b id="ccHeaderPnl">--</b></span>
+        <span>Funding <b id="ccHeaderFunding">--</b></span>
+        <span>OB Imbalance <b id="ccHeaderImbalance">--</b></span>
+        <span>Indexed ticks <b id="ccHeaderTicks">--</b></span>
+      </div>
+      <div class="cc-heartbeat-controls">
+        <input id="ccApiBase" aria-label="Command Center API URL" value="http://127.0.0.1:8788" />
+        <button id="ccConnectBtn" type="button" class="ghost small">اتصال</button>
+      </div>
+    </section>
+
     <section class="cards">
       <article class="card accent">
         <span>Equity مجازی</span>
@@ -61,6 +79,7 @@
 
     <nav class="tabs" aria-label="tabs">
       <button class="tab active" data-tab="dashboard">📊 بازار و سیگنال‌ها</button>
+      <button class="tab cc-tab" data-tab="commandCenter">🧭 Command Center / Forensics</button>
       <button class="tab" data-tab="netfishing">🎣 تور ماهیگیری</button>
       <button class="tab" data-tab="paper">💼 پورتفوی مجازی</button>
       <button class="tab" data-tab="feeds">📡 دیتای صرافی‌ها</button>
@@ -116,6 +135,67 @@
             <div><span>Max Drawdown</span><b id="dashReportDrawdown">--</b></div>
             <div><span>Closed</span><b id="dashReportCount">--</b></div>
           </div>
+        </section>
+      </section>
+
+      <section id="commandCenter" class="panel command-center-panel">
+        <div class="panel-heading cc-section-heading">
+          <div><h2>🧭 Command Center و بازرسی فورنزیک</h2><span class="muted">مستقیم متصل به موتور محلی Python / SQLite</span></div>
+          <div class="cc-live-chip"><span class="cc-heartbeat-dot"></span><span id="ccPanelUpdated">در انتظار داده…</span></div>
+        </div>
+        <div id="ccError" class="cc-error hidden" role="status"></div>
+
+        <div class="cc-grid">
+          <section class="cc-chart-card">
+            <div class="panel-heading"><div><h3>چارت زنده Hyperliquid</h3><span id="ccChartMeta" class="muted">کندل‌ها و نشانگرهای ورود/خروج</span></div>
+              <button id="ccChartRefresh" type="button" class="ghost small">به‌روزرسانی چارت</button></div>
+            <div id="ccChart" aria-label="نمودار کندل و معاملات"></div>
+            <p id="ccChartFallback" class="muted small-note hidden">کتابخانهٔ نمودار بارگذاری نشد. دادهٔ کندل در جدول تاریخچه قابل بررسی است.</p>
+          </section>
+
+          <section class="cc-order-card">
+            <h3>✍️ Manual Trade & Signal Panel</h3>
+            <p class="muted small-note">سایز بر حسب USDT و اهرم ۱ تا ۵۰ برابر است. قیمت TP/SL لحظه‌ای از مارک موتور محاسبه می‌شود.</p>
+            <form id="ccManualOrderForm" class="cc-order-form">
+              <label>ارز
+                <select id="ccOrderSymbol" name="symbol" required>
+                  <option value="BTCUSDT">BTCUSDT</option><option value="ETHUSDT">ETHUSDT</option><option value="SOLUSDT">SOLUSDT</option>
+                </select>
+              </label>
+              <label>Size USDT <input name="size_usdt" type="number" min="1" step="0.01" value="10" required /></label>
+              <label>Leverage <input name="leverage" type="number" min="1" max="50" step="1" value="1" required /></label>
+              <label>TP % <input name="tp_pct" type="number" min="0.01" max="100" step="0.01" value="1.5" required /></label>
+              <label>SL % <input name="sl_pct" type="number" min="0.01" max="100" step="0.01" value="0.75" required /></label>
+              <input type="hidden" name="side" value="LONG" />
+              <input type="hidden" name="mode" value="PAPER" />
+              <div class="cc-mode-row">
+                <span>حالت سفارش:</span>
+                <div class="cc-mode-switch" role="group" aria-label="حالت سفارش">
+                  <button type="button" class="cc-mode-button active" data-mode="PAPER">PAPER (مجازی)</button>
+                  <button type="button" class="cc-mode-button locked" data-mode="LIVE" disabled>LIVE (واقعی · قفل)</button>
+                </div>
+                <b id="ccLiveLockLabel" class="cc-lock-label">🔒 LIVE قفل است</b>
+              </div>
+              <div class="cc-price-preview"><span>قیمت مارک <b id="ccPreviewMark">--</b></span><span>LONG · TP <b id="ccPreviewTp">--</b></span><span>LONG · SL <b id="ccPreviewSl">--</b></span><span>SHORT · TP <b id="ccPreviewTpShort">--</b></span><span>SHORT · SL <b id="ccPreviewSlShort">--</b></span></div>
+              <div class="cc-side-actions">
+                <button type="submit" class="cc-buy-button" data-side="LONG">BUY / LONG</button>
+                <button type="submit" class="cc-sell-button" data-side="SHORT">SELL / SHORT</button>
+              </div>
+            </form>
+            <button id="ccCloseAll" type="button" class="cc-close-all">CLOSE ALL · بستن همه پوزیشن‌ها</button>
+            <div id="ccOrderFeedback" class="cc-feedback" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <section class="cc-table-section">
+          <div class="panel-heading"><div><h3>پوزیشن‌های باز موتور</h3><span class="muted">Close بستن دستی در قیمت جاری بازار</span></div></div>
+          <div class="table-wrap"><table class="cc-table"><thead><tr><th>نماد</th><th>Source / Mode</th><th>سمت</th><th>ورود / مارک</th><th>TP</th><th>SL جاری</th><th>Trailing</th><th>PnL باز</th><th>عملیات</th></tr></thead><tbody id="ccOpenRows"><tr><td colspan="9" class="cc-empty">در انتظار اتصال به موتور…</td></tr></tbody></table></div>
+        </section>
+
+        <section class="cc-table-section">
+          <div class="panel-heading"><div><h3>تاریخچه سیگنال‌ها و معاملات</h3><span class="muted">برای دیدن اسنپ‌شات و وزن مدل، روی ردیف کلیک کن</span></div>
+            <label class="inline-select">ردیف‌ها <select id="ccHistoryLimit"><option>50</option><option selected>100</option><option>250</option></select></label></div>
+          <div class="table-wrap"><table class="cc-table cc-history-table"><thead><tr><th>زمان</th><th>نوع</th><th>نماد</th><th>منبع</th><th>جهت</th><th>قیمت</th><th>رژیم / الگو</th><th>وضعیت / PnL</th></tr></thead><tbody id="ccHistoryRows"><tr><td colspan="8" class="cc-empty">در انتظار اتصال به موتور…</td></tr></tbody></table></div>
         </section>
       </section>
 
@@ -197,9 +277,6 @@
         </div>
         <h2>پوزیشن‌های باز</h2>
         <div class="table-wrap"><table><thead><tr><th>نماد</th><th>سمت</th><th>ورود</th><th>مارک</th><th>سایز</th><th>SL/TP</th><th>Fee تا الان</th><th>PnL خالص</th><th></th></tr></thead><tbody id="paperPositions"></tbody></table></div>
-        <h2>تاریخچه معاملات مجازی</h2>
-        <div class="table-wrap"><table><thead><tr><th>زمان</th><th>نماد</th><th>سمت</th><th>Risk</th><th>ورود / خروج</th><th>Gross</th><th>Fees</th><th>Net PnL</th><th>دلیل / مدت</th></tr></thead><tbody id="paperTrades"></tbody></table></div>
-      </section>
         <h2>تاریخچه معاملات مجازی</h2>
         <div class="table-wrap"><table><thead><tr><th>زمان</th><th>نماد</th><th>سمت</th><th>Risk</th><th>ورود / خروج</th><th>Gross</th><th>Fees</th><th>Net PnL</th><th>دلیل / مدت</th></tr></thead><tbody id="paperTrades"></tbody></table></div>
       </section>
@@ -308,6 +385,12 @@
     </main>
   </div>
 
+  <dialog id="ccForensicsDialog" class="cc-forensics-dialog">
+    <div class="cc-modal-heading"><div><span class="muted">SIGNAL FORENSICS</span><h2 id="ccModalTitle">جزئیات رخداد</h2></div>
+      <button id="ccModalClose" type="button" class="ghost small" aria-label="بستن پنجره">بستن ✕</button></div>
+    <div id="ccModalBody" class="cc-modal-body"></div>
+  </dialog>
+
   <template id="marketCardTpl">
     <article class="market-card">
       <div class="row between"><h3></h3><span class="price">--</span></div>
@@ -325,6 +408,7 @@
     </article>
   </template>
 
+  <script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js" crossorigin="anonymous"></script>
   <script type="module" src="src/js/main.js"></script>
 </body>
 </html>

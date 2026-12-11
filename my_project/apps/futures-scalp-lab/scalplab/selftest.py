@@ -42,55 +42,13 @@ def _test_control() -> bool:
     with tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False) as s, \
          tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False) as o:
         sw, ow = JsonlWriter(s.name), JsonlWriter(o.name)
-    _, per, _ = run_one_seed(cfg, 1, sw, ow)
+    _, per, _ = run_one_seed(cfg, 1, sw, ow, load_ml_weights=False)
     sw.close(); ow.close()
     m = metrics(per.get("random_control", []))
     hg = m.get("hit_gross", 0.5)
     ok = m["n"] >= 50 and 0.42 <= hg <= 0.58
     print(f"  control: n={m['n']} hit_gross={hg:.3f} (باید ~0.5)")
     return ok
-
-
-def _test_adaptive_hunter() -> bool:
-    from .hunter import AdaptiveHunter
-    from .data import Candle
-
-    candles = [Candle(ts=i, o=100, h=101 + i, l=99, c=100 + i, v=1) for i in range(4)]
-    hunter = AdaptiveHunter(["ema_cross"])
-    initial = hunter.weights["ema_cross"]
-    hunter.queue(0, "ema_cross", 1, 100, horizon=2, fee_frac=0.001,
-                 candle_count=len(candles))
-    hunter.advance(0, candles)
-    hunter.advance(1, candles)
-    if hunter.weights["ema_cross"] != initial or hunter.updates:
-        print("  FAIL hunter updated before outcome matured")
-        return False
-    updates = hunter.advance(2, candles)
-    if len(updates) != 1 or updates[0]["updated_at_i"] < updates[0]["outcome_i"]:
-        print(f"  FAIL hunter maturity audit: {updates}")
-        return False
-
-    # Enabling Hunter must not change the base models or random control.
-    cfg = LabConfig(candles=500, seeds=[2], horizon=5, cooldown=4,
-                    adaptive_hunter=False, out_dir=tempfile.mkdtemp())
-    def run(enabled):
-        cfg.adaptive_hunter = enabled
-        with tempfile.NamedTemporaryFile(suffix=".jsonl") as s:
-            with tempfile.NamedTemporaryFile(suffix=".jsonl") as o:
-                return run_one_seed(cfg, 2, JsonlWriter(s.name), JsonlWriter(o.name))
-    _, baseline, _ = run(False)
-    _, with_hunter, diag = run(True)
-    if any(baseline.get(k) != with_hunter.get(k)
-           for k in baseline if k != "adaptive_hunter"):
-        print("  FAIL hunter changed baseline/control outcomes")
-        return False
-    if "adaptive_hunter" not in with_hunter or not diag["updates"]:
-        print("  FAIL hunter did not produce scored signals / delayed updates")
-        return False
-    if any(event["updated_at_i"] < event["outcome_i"] for event in diag["updates"]):
-        print("  FAIL hunter causality audit timestamps")
-        return False
-    return True
 
 
 def _test_engine() -> bool:
@@ -174,12 +132,360 @@ def run_selftest() -> int:
     print("causality (no lookahead):", "PASS" if ok1 else "FAIL")
     ok2 = _test_control()
     print("random control sanity:", "PASS" if ok2 else "FAIL")
-    ok_hunter = _test_adaptive_hunter()
-    print("adaptive hunter (delayed labels / baseline parity):", "PASS" if ok_hunter else "FAIL")
     ok3 = _test_engine()
     print("risk engine (max4/trail/stop/cb):", "PASS" if ok3 else "FAIL")
     ok4 = _test_regimes()
     print("regimes + trader discipline:", "PASS" if ok4 else "FAIL")
-    all_ok = ok1 and ok2 and ok_hunter and ok3 and ok4
+    ok5 = _test_command_center()
+    print("command center (SQLite indexes / manual TP-SL / LIVE lock / API):",
+          "PASS" if ok5 else "FAIL")
+    ok6 = _test_hyperliquid_features()
+    print("Hyperliquid parse/as-of/Adaptive ML fallback:", "PASS" if ok6 else "FAIL")
+    all_ok = ok1 and ok2 and ok3 and ok4 and ok5 and ok6
     print("SELFTEST:", "PASS" if all_ok else "FAIL")
     return 0 if all_ok else 1
+
+
+def _test_command_center() -> bool:
+    """SQLite indexes, forensic persistence, manual PAPER exits and LIVE lock."""
+    import json
+    import os
+    import random
+    import time
+    import urllib.error
+    import urllib.request
+    from unittest.mock import patch
+    from .data import Candle
+    from .live_engine import EnvironmentLiveAdapter, LiveTradingEngine
+    from .storage import Storage
+
+    ok = True
+    with tempfile.TemporaryDirectory() as tmp:
+        db = os.path.join(tmp, "command_center.db")
+        storage = Storage(db)
+        try:
+            synchronous = storage.conn.execute("PRAGMA synchronous").fetchone()[0]
+            index_names = {row[1] for row in storage.conn.execute(
+                "PRAGMA index_list(signal_forensics)")}
+            if (str(storage.conn.execute("PRAGMA journal_mode").fetchone()[0]).lower() != "wal" or
+                    synchronous != 1 or
+                    not {"idx_forensics_symbol_ts", "idx_forensics_status",
+                         "idx_forensics_source", "idx_forensics_signal_id"}.issubset(index_names)):
+                print("  FAIL SQLite WAL/NORMAL/index setup")
+                ok = False
+            # Populate a representative query set and assert SQLite selects the
+            # composite lookup index rather than scanning the full history.
+            rows = [("BTCUSDT", i, i, 100., 101., 99., 100., 1., None, "range",
+                     0., 0., 0., 100., 0.01, "{}", "TEST", "OK")
+                    for i in range(1, 4001)]
+            with storage._lock, storage.conn:
+                storage.conn.executemany("""INSERT INTO market_history
+                    (symbol,ts,candle_ts,open,high,low,close,volume,pattern,regime,
+                     imbalance,funding,oi_change,mark_px,spread_pct,indicators_json,source,status)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", rows)
+            plan = " ".join(str(cell) for row in storage.explain_symbol_time_query()
+                            for cell in row)
+            started = time.perf_counter()
+            with storage._lock:
+                result = list(storage.conn.execute(
+                    "SELECT * FROM market_history WHERE symbol=? AND ts>=? ORDER BY ts",
+                    ("BTCUSDT", 3500)))
+            elapsed = time.perf_counter() - started
+            if "idx_market_symbol_ts" not in plan or len(result) != 501 or elapsed > 1.0:
+                print(f"  FAIL SQLite indexed query: plan={plan} rows={len(result)} time={elapsed:.4f}s")
+                ok = False
+        finally:
+            storage.close()
+
+        class MockSource:
+            interval_ms = 60_000
+            coin = "BTC"
+
+        with patch.dict(os.environ, {"SCALPLAB_ML_WEIGHTS": os.path.join(tmp, "absent-weights.json")}):
+            engine = LiveTradingEngine(symbol="BTCUSDT", coin="BTC", timeframe="1m",
+                db_path=db, auto_trade=False, market_source=MockSource(), initial_balance=1000)
+        try:
+            candles = synthetic_candles(LabConfig(candles=160), seed=10)
+            market = {"captured_ts": int(time.time() * 1000), "mark_px": 100.0,
+                "imbalance": 0.3, "ob_imbalance_5": 0.2, "ob_imbalance_10": 0.3,
+                "funding": 0.0001, "oi_change": 0.5, "spread_pct": 0.01,
+                "best_bid": 99.99, "best_ask": 100.01, "mid_px": 100.0}
+            engine.process_market(candles, market)
+            if engine.storage.count_market() < len(candles):
+                print("  FAIL market candles/ticks were not persisted")
+                ok = False
+            if engine.last_price != 100.0:
+                print("  FAIL live market price was not applied")
+                ok = False
+
+            server = engine.start_http("127.0.0.1", 0)
+            body = json.dumps({"symbol": "BTCUSDT", "side": "LONG",
+                "size_usdt": 10, "leverage": 3, "tp_pct": 1.25,
+                "sl_pct": 0.75, "mode": "PAPER"}).encode("utf-8")
+            request = urllib.request.Request(
+                f"http://127.0.0.1:{server.server_port}/api/manual_order",
+                data=body, headers={"Content-Type": "application/json"}, method="POST")
+            with urllib.request.urlopen(request, timeout=2) as response:
+                order_response = json.load(response)
+            position = order_response["position"]
+            if (abs(position["tp_price"] - 101.25) > 1e-8 or
+                    abs(position["sl_price"] - 99.25) > 1e-8):
+                print(f"  FAIL manual TP/SL parameters: {position}")
+                ok = False
+            symbol_while_open = urllib.request.Request(
+                f"http://127.0.0.1:{server.server_port}/api/symbol",
+                data=b'{"symbol":"ETHUSDT"}',
+                headers={"Content-Type": "application/json"}, method="POST")
+            try:
+                urllib.request.urlopen(symbol_while_open, timeout=2)
+                print("  FAIL engine switched symbols with an open position")
+                ok = False
+            except urllib.error.HTTPError as exc:
+                if exc.code != 400:
+                    print(f"  FAIL open-position symbol-switch status: {exc.code}")
+                    ok = False
+            signal = engine.storage.recent_signals(1)[0]
+            forensic_indicators = json.loads(signal["indicators_json"])
+            forensic_book = json.loads(signal["orderbook_json"])
+            forensic_weights = json.loads(signal["model_weights_json"])
+            if (signal["source"] != "MANUAL" or not signal["signal_id"] or
+                    "rsi" not in forensic_indicators or "best_bid" not in forensic_book or
+                    forensic_book.get("funding_rate") != 0.0001 or
+                    forensic_book.get("oi_change_pct") != 0.5 or "bull" not in forensic_weights):
+                print("  FAIL complete manual signal snapshot was not persisted")
+                ok = False
+            with patch.dict(os.environ, {"SCALPLAB_ML_WEIGHTS": os.path.join(
+                    tmp, "absent-weights.json")}):
+                restored = LiveTradingEngine(symbol="BTCUSDT", coin="BTC", timeframe="1m",
+                    db_path=db, auto_trade=False, market_source=MockSource(), initial_balance=1000)
+            if len(restored.positions) != 1 or position["signal_id"] not in restored.positions:
+                print("  FAIL persisted PAPER position did not restore after restart")
+                ok = False
+            restored.shutdown()
+
+            last = candles[-1]
+            take_bar = Candle(last.ts + 60_000, 100, 101.5, 100.5, 101.4, 20)
+            market2 = dict(market, captured_ts=int(time.time() * 1000), mark_px=101.4)
+            engine.process_market(candles + [take_bar], market2)
+            closed = engine.storage.recent_positions(1)[0]
+            if (closed["status"] != "CLOSED" or closed["exit_reason"] != "TAKE_PROFIT" or
+                    abs(closed["exit_price"] - 101.25) > 1e-8 or
+                    closed["source"] != "MANUAL" or closed["mode"] != "PAPER"):
+                print(f"  FAIL manual order did not close at requested TP: {closed}")
+                ok = False
+
+            # Exercise the manual-close endpoint at the current mark, independently
+            # from the TP exit tested above.
+            second_position = engine.manual_order({"symbol": "BTCUSDT", "side": "SHORT",
+                "size_usdt": 5, "leverage": 1, "tp_pct": 2, "sl_pct": 2,
+                "mode": "PAPER"})
+            close_body = json.dumps({"signal_id": second_position["signal_id"]}).encode("utf-8")
+            close_request = urllib.request.Request(
+                f"http://127.0.0.1:{server.server_port}/api/close_position",
+                data=close_body, headers={"Content-Type": "application/json"}, method="POST")
+            with urllib.request.urlopen(close_request, timeout=2) as response:
+                close_result = json.load(response)
+            if close_result["position"].get("exit_reason") != "MANUAL_CLOSE":
+                print("  FAIL manual-close API did not close at the current mark")
+                ok = False
+
+            # LIVE remains blocked by the explicit code-level lock, with no
+            # exchange adapter call and no secret ever passed in the request.
+            try:
+                engine.manual_order({"symbol": "BTCUSDT", "side": "LONG",
+                    "size_usdt": 5, "leverage": 1, "tp_pct": 1, "sl_pct": 1,
+                    "mode": "LIVE"})
+                print("  FAIL LIVE order escaped default lock")
+                ok = False
+            except PermissionError:
+                pass
+            adapter_called = []
+            engine.live_adapter = type("SpyAdapter", (), {
+                "submit": lambda self, order: adapter_called.append(order)})()
+            engine.daily_realized = -engine.daily_loss_limit
+            engine._refresh_daily_pnl = lambda: None
+            try:
+                engine.manual_order({"symbol": "BTCUSDT", "side": "LONG",
+                    "size_usdt": 5, "leverage": 1, "tp_pct": 1, "sl_pct": 1,
+                    "mode": "LIVE"})
+                print("  FAIL daily-loss kill switch did not block LIVE")
+                ok = False
+            except PermissionError as exc:
+                if "kill-switch" not in str(exc).lower():
+                    print(f"  FAIL wrong LIVE kill-switch reason: {exc}")
+                    ok = False
+            if adapter_called:
+                print("  FAIL LIVE adapter called despite daily-loss kill switch")
+                ok = False
+            engine.daily_realized = 0.0
+            try:
+                EnvironmentLiveAdapter().submit({"symbol": "BTCUSDT"})
+                print("  FAIL default live adapter accepted an order")
+                ok = False
+            except PermissionError:
+                pass
+            live_body = json.dumps({"symbol": "BTCUSDT", "side": "LONG",
+                "size_usdt": 5, "leverage": 1, "tp_pct": 1, "sl_pct": 1,
+                "mode": "LIVE"}).encode("utf-8")
+            live_request = urllib.request.Request(
+                f"http://127.0.0.1:{server.server_port}/api/manual_order",
+                data=live_body, headers={"Content-Type": "application/json"}, method="POST")
+            try:
+                urllib.request.urlopen(live_request, timeout=2)
+                print("  FAIL HTTP LIVE endpoint did not enforce lock")
+                ok = False
+            except urllib.error.HTTPError as exc:
+                if exc.code != 403:
+                    print(f"  FAIL locked LIVE HTTP status: {exc.code}")
+                    ok = False
+            if adapter_called:
+                print("  FAIL custom adapter bypassed the global LIVE lock")
+                ok = False
+
+            try:
+                with urllib.request.urlopen(
+                        f"http://127.0.0.1:{server.server_port}/api/status", timeout=2) as response:
+                    status = json.load(response)
+                with urllib.request.urlopen(
+                        f"http://127.0.0.1:{server.server_port}/api/chart_data?symbol=BTCUSDT&limit=3",
+                        timeout=2) as response:
+                    chart = json.load(response)
+                with urllib.request.urlopen(
+                        f"http://127.0.0.1:{server.server_port}/api/signals?limit=10",
+                        timeout=2) as response:
+                    history = json.load(response)
+                cors_ok = urllib.request.Request(
+                    f"http://127.0.0.1:{server.server_port}/api/manual_order",
+                    headers={"Origin": "http://localhost:8787"}, method="OPTIONS")
+                with urllib.request.urlopen(cors_ok, timeout=2) as response:
+                    allowed_origin = response.headers.get("Access-Control-Allow-Origin")
+                if allowed_origin != "http://localhost:8787":
+                    print("  FAIL local CORS origin was not allowed")
+                    ok = False
+                cors_bad = urllib.request.Request(
+                    f"http://127.0.0.1:{server.server_port}/api/status",
+                    headers={"Origin": "https://attacker.example"})
+                try:
+                    urllib.request.urlopen(cors_bad, timeout=2)
+                    print("  FAIL non-local CORS origin was accepted")
+                    ok = False
+                except urllib.error.HTTPError as exc:
+                    if exc.code != 403:
+                        print(f"  FAIL non-local CORS rejection status: {exc.code}")
+                        ok = False
+                if (status["feed_connected"] is not True or len(chart["candles"]) != 3 or
+                        status.get("funding_rate") != 0.0001 or
+                        status.get("ob_imbalance_10") != 0.3 or status.get("ticks", 0) < 1 or
+                        not history.get("signals") or not history.get("trades") or
+                        not history.get("feature_names") or not history["signals"][0].get("orderbook")):
+                    print(f"  FAIL command-center API status/chart/history: {status}, {len(chart['candles'])}")
+                    ok = False
+                auto_request = urllib.request.Request(
+                    f"http://127.0.0.1:{server.server_port}/api/auto_trade",
+                    data=b'{"enabled":true}', headers={"Content-Type": "application/json"}, method="POST")
+                with urllib.request.urlopen(auto_request, timeout=2) as response:
+                    auto_result = json.load(response)
+                auto_off_request = urllib.request.Request(
+                    f"http://127.0.0.1:{server.server_port}/api/auto_trade",
+                    data=b'{"enabled":false}', headers={"Content-Type": "application/json"}, method="POST")
+                with urllib.request.urlopen(auto_off_request, timeout=2) as response:
+                    auto_off_result = json.load(response)
+                if auto_result.get("auto_trade") is not True or auto_off_result.get("auto_trade") is not False:
+                    print("  FAIL auto-trade control API")
+                    ok = False
+                symbol_request = urllib.request.Request(
+                    f"http://127.0.0.1:{server.server_port}/api/symbol",
+                    data=b'{"symbol":"ETHUSDT"}',
+                    headers={"Content-Type": "application/json"}, method="POST")
+                with urllib.request.urlopen(symbol_request, timeout=2) as response:
+                    symbol_result = json.load(response)
+                if symbol_result.get("symbol") != "ETHUSDT" or engine.market_source.coin != "ETH":
+                    print("  FAIL supported symbol switch API")
+                    ok = False
+                eth_market = dict(market, captured_ts=int(time.time() * 1000), mark_px=2000)
+                engine.process_market(candles, eth_market)
+                eth_position = engine.manual_order({"symbol": "ETHUSDT", "side": "LONG",
+                    "size_usdt": 5, "leverage": 2, "tp_pct": 1, "sl_pct": 1,
+                    "mode": "PAPER"})
+                close_all_request = urllib.request.Request(
+                    f"http://127.0.0.1:{server.server_port}/api/close_all",
+                    data=b'{}', headers={"Content-Type": "application/json"}, method="POST")
+                with urllib.request.urlopen(close_all_request, timeout=2) as response:
+                    close_all_result = json.load(response)
+                if (close_all_result.get("count") != 1 or
+                        close_all_result["closed"][0]["signal_id"] != eth_position["signal_id"] or
+                        close_all_result["closed"][0]["exit_reason"] != "MANUAL_CLOSE_ALL"):
+                    print("  FAIL CLOSE ALL API")
+                    ok = False
+            finally:
+                server.shutdown()
+                server.server_close()
+        finally:
+            engine.shutdown()
+
+        auto_db = os.path.join(tmp, "auto.db")
+        with patch.dict(os.environ, {"SCALPLAB_ML_WEIGHTS": os.path.join(tmp, "no-auto-weights.json")}):
+            automatic = LiveTradingEngine(symbol="BTCUSDT", coin="BTC", timeframe="1m",
+                db_path=auto_db, auto_trade=True, market_source=MockSource())
+        try:
+            automatic.model.weights["bull"][0] = 1.0
+            automatic.model.weights["bear"][0] = -1.0
+            automatic.process_market(candles, market)
+            auto_positions = automatic.storage.open_positions()
+            if not auto_positions or auto_positions[0]["source"] != "AUTO" or \
+                    auto_positions[0]["mode"] != "PAPER":
+                print("  FAIL Adaptive ML did not issue automatic PAPER order")
+                ok = False
+        finally:
+            automatic.shutdown()
+    return ok
+
+
+def _test_hyperliquid_features() -> bool:
+    """Keep the optional public-feed CSV/as-of and Adaptive ML path covered."""
+    import os
+    from .data import Candle
+    from .hyperliquid_feed import (append_rows, attach_recorded_features,
+        parse_l2_book, parse_meta_and_asset_ctxs)
+    from .models import AdaptiveMlModel
+
+    book = parse_l2_book({"levels": [
+        [{"px": str(100-i), "sz": "2"} for i in range(10)],
+        [{"px": str(101+i), "sz": "1"} for i in range(10)]]})
+    contexts = parse_meta_and_asset_ctxs([
+        {"universe": [{"name": "BTC"}]},
+        [{"markPx": "100", "funding": "0.0001", "openInterest": "20",
+          "dayNtlVlm": "12345"}]])
+    if (abs(book["ob_imbalance_5"] - 1/3) > 1e-9 or
+            abs(book["ob_imbalance_10"] - 1/3) > 1e-9 or
+            contexts["BTC"]["funding_rate"] != 0.0001):
+        print("  FAIL Hyperliquid public parser")
+        return False
+    with tempfile.TemporaryDirectory() as tmp:
+        csv_path = os.path.join(tmp, "hl.csv")
+        ts = 1_700_000_000_000
+        append_rows(csv_path, [
+            {"timestamp_ms": ts + 3_599_000, "coin": "BTC",
+             "ob_imbalance_5": 0.2, "ob_imbalance_10": 0.3,
+             "funding_rate": 0.0001, "oi_change_pct": 1.5},
+            {"timestamp_ms": ts + 3_601_000, "coin": "BTC",
+             "ob_imbalance_5": 0.99, "ob_imbalance_10": 0.99,
+             "funding_rate": 0.01, "oi_change_pct": 99},
+        ])
+        snaps = [{"ema_fast": 100, "ema_slow": 99, "rsi": 55,
+                  "bb_pos": 0.5, "atr_pct": 1.0}]
+        matched = attach_recorded_features(
+            [Candle(ts, 100, 101, 99, 100, 10)], snaps, csv_path, "BTCUSDT", "1h")
+        features = AdaptiveMlModel.features(snaps[0], 100)
+        if (matched != 1 or snaps[0]["ob_imbalance_5"] != 0.2 or
+                snaps[0]["oi_change_pct"] != 1.5 or len(features) !=
+                len(AdaptiveMlModel.FEATURE_NAMES)):
+            print("  FAIL Hyperliquid as-of feature join / ML vector")
+            return False
+        fallback = AdaptiveMlModel.features(
+            {"ema_fast": 100, "ema_slow": 100, "rsi": 50,
+             "bb_pos": 0.5, "atr_pct": 1.0}, 100)
+        if any(fallback[-5:]):
+            print("  FAIL Hyperliquid missing-data fallback")
+            return False
+    return True

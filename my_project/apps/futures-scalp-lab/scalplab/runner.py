@@ -14,7 +14,8 @@ from .config import LabConfig
 from .data import Candle, load_candles
 from .indicators import build_snapshot
 from .logger import JsonlWriter, signal_to_record
-from .models import Signal, build_models
+from .models import AdaptiveMlModel, Signal, build_models
+from .progress import ProgressHeartbeat
 from .validation import calibration, metrics, rank_methods
 
 DEFAULT_PARAMS = {
@@ -28,16 +29,26 @@ DEFAULT_PARAMS = {
 def _params(cfg: LabConfig) -> dict:
     p = dict(DEFAULT_PARAMS)
     p["model_version"] = __version__
+    p["ml_horizon"] = max(1, cfg.horizon)
+    p["ml_fee_frac"] = 2 * cfg.fee_bps / 10_000
+    p["ml_weights_path"] = cfg.ml_weights_path
+    p["ml_learning_rate"] = cfg.ml_learning_rate
+    p["ml_min_probability"] = cfg.ml_min_probability
     return p
 
 
 def run_one_seed(cfg: LabConfig, seed: int, signals_w: JsonlWriter,
-                 outcomes_w: JsonlWriter):
+                 outcomes_w: JsonlWriter, load_ml_weights: bool = True,
+                 save_ml_weights: bool = False):
     candles = load_candles(cfg, seed)
     n = len(candles)
     params = _params(cfg)
     snaps = build_snapshot(candles, params)
-    models = build_models(params, seed)
+    from .regimes import attach_regimes
+    attach_regimes(candles, snaps, params)
+    from .hyperliquid_feed import attach_if_available
+    hl_feature_rows = attach_if_available(candles, snaps, cfg)
+    models = build_models(params, seed, load_ml_weights=load_ml_weights)
     real_models = [m for m in models if m.id != "random_control"]
     real_ids = [m.id for m in real_models]
     control = [m for m in models if m.id == "random_control"][0]
@@ -54,6 +65,10 @@ def run_one_seed(cfg: LabConfig, seed: int, signals_w: JsonlWriter,
     signals: List[dict] = []
     per_method_outcomes: Dict[str, List[dict]] = {}
     logged: List[Signal] = []
+    heartbeat = ProgressHeartbeat(every=100, seconds=5.0)
+    source = {"bybit": "Bybit API (loaded)", "binance": "Binance API (loaded)",
+              "csv": "CSV replay", "synthetic": "synthetic/offline"}.get(
+                  cfg.data_mode, cfg.data_mode)
 
     def emit(model_id, family, d, conf, reason, i, snap):
         sig = Signal(i=i, ts=candles[i].ts, model_id=model_id, family=family,
@@ -91,6 +106,7 @@ def run_one_seed(cfg: LabConfig, seed: int, signals_w: JsonlWriter,
         return o
 
     for i in range(n):
+        heartbeat.update(i + 1, n, candles[i].c, len(signals), source)
         # Resolve matured training labels before scoring bar i. Nothing from i+h is
         # visible before that bar has arrived.
         if cfg.adaptive_hunter:
@@ -147,9 +163,23 @@ def run_one_seed(cfg: LabConfig, seed: int, signals_w: JsonlWriter,
         if o:
             per_method_outcomes.setdefault(sig.model_id, []).append(o)
 
+    heartbeat.update(n, n, candles[-1].c if candles else None, len(signals),
+                     source, force=True)
+    ml_model = next((m for m in models if isinstance(m, AdaptiveMlModel)), None)
+    if save_ml_weights and ml_model is not None:
+        try:
+            print(f"💾 Adaptive ML weights saved: {ml_model.save_weights()}")
+        except OSError as exc:
+            print(f"⚠️ ذخیرهٔ وزن‌های Adaptive ML ناموفق بود: {exc}")
     diag = {"enabled": cfg.adaptive_hunter,
+            "hyperliquid_feature_rows_matched": hl_feature_rows,
             "updates": hunter.updates if cfg.adaptive_hunter else [],
-            "final_weights": hunter.weights if cfg.adaptive_hunter else {}}
+            "final_weights": hunter.weights if cfg.adaptive_hunter else {},
+            "adaptive_ml": {"weights_by_regime": {
+                                regime: list(weights)
+                                for regime, weights in ml_model.weights.items()},
+                            "updates": len(ml_model.updates),
+                            "path": ml_model.ml_weights_path} if ml_model else {}}
     return signals, per_method_outcomes, diag
 
 
@@ -164,8 +194,10 @@ def run_lab(cfg: LabConfig) -> dict:
     all_signals_count = 0
     hunter_by_seed = {}
 
-    for seed in cfg.seeds:
-        _, per_method, hunter_diag = run_one_seed(cfg, seed, sw, ow)
+    for seed_index, seed in enumerate(cfg.seeds):
+        _, per_method, hunter_diag = run_one_seed(
+            cfg, seed, sw, ow, load_ml_weights=True,
+            save_ml_weights=(seed_index == len(cfg.seeds) - 1))
         per_seed[seed] = {mid: metrics(ocs) for mid, ocs in per_method.items()}
         hunter_by_seed[seed] = hunter_diag
         for mid, ocs in per_method.items():

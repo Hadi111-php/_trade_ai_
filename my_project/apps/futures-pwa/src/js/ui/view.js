@@ -1,12 +1,14 @@
 import { $, $$, escapeHtml, fmt, pct, toBool } from '../core/utils.js';
 import { PriceChart } from './price-chart.js';
 import { TermuxFilesView } from './termux-files-view.js';
+import { CommandCenterDashboard } from './command-center-dashboard.js';
 
 export class DashboardView {
   constructor(app) {
     this.app = app;
     this.chart = $('#priceChart') ? new PriceChart($('#priceChart')) : null;
     this.termuxFiles = $('#termuxFilesPanel') ? new TermuxFilesView($('#termuxFilesPanel')) : null;
+    this.commandCenter = $('#commandCenter') ? new CommandCenterDashboard() : null;
   }
 
   activateTab(tabName) {
@@ -16,6 +18,7 @@ export class DashboardView {
     if (tab) tab.classList.add('active');
     if (panel) panel.classList.add('active');
     if (tabName === 'dashboard') this.renderChart();
+    this.commandCenter?.onTabChange(tabName);
   }
 
   bind() {
@@ -187,6 +190,7 @@ export class DashboardView {
     };
     $('#clearLogsBtn').onclick = () => this.app.logger.clear();
     this.app.logger.onChange(lines => { $('#logBox').textContent = lines.join('\n'); });
+    this.commandCenter?.bind();
   }
 
   saveSettings(event) {

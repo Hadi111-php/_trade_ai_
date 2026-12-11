@@ -1,4 +1,4 @@
-const CACHE = 'scalp-lab-v8-termux-files';
+const CACHE = 'scalp-lab-v9-command-center';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,8 @@ const ASSETS = [
   './src/js/services/market-client.js',
   './src/js/services/termux-files.js',
   './src/js/ui/termux-files-view.js',
+  './src/js/services/command-center-client.js',
+  './src/js/ui/command-center-dashboard.js',
   './src/js/services/strategy.js',
   './src/js/services/adaptive-hunter.js',
   './src/js/services/paper-broker.js',
