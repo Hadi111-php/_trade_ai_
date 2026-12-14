@@ -280,6 +280,81 @@ test('randomized invariant: no PROFIT_TRAIL_REVERSED or BREAKEVEN_STOP exit belo
   assert.ok(checked.trail > 0, `expected some trail exits, got ${JSON.stringify(checked)}`);
 });
 
+test('regression: SHORT trail with a stale candle low stays above mark and does not close on the same tick', () => {
+  const broker = new PaperBroker(makeSettings(), silentLog);
+  const position = openAt(broker, 300, makeSignal('SHORT', { stop: 103, take: 90 }));
+  const signals = new Map([['BTCUSDT', signalFor('SHORT', { atr: 1 })]]);
+  // Old closed candle with a deep low (95) must not drive the trail.
+  broker.updateStops(new Map([['BTCUSDT', market(98.5, 'BTCUSDT', { high: 98.6, low: 95 })]]), signals, Date.now());
+  assert.equal(broker.state.paperPositions.length, 1, 'must not close on the activation tick');
+  assert.equal(position.stopKind, 'TRAIL');
+  assert.ok(Math.abs(position.stop - 99) < 1e-9, `stop=${position.stop}`);
+  assert.ok(position.stop > 98.5, 'SHORT stop must sit above the mark');
+  // Next tick: ratchets down with the price, still open.
+  broker.updateStops(new Map([['BTCUSDT', market(98.4, 'BTCUSDT', { high: 98.4, low: 98.3 })]]), signals, Date.now());
+  assert.equal(broker.state.paperPositions.length, 1);
+  assert.ok(Math.abs(position.stop - 98.9) < 1e-9, `stop=${position.stop}`);
+});
+
+test('regression: LONG trail with a stale candle high stays below mark and does not close on the same tick', () => {
+  const broker = new PaperBroker(makeSettings(), silentLog);
+  const position = openAt(broker, 300);
+  const signals = new Map([['BTCUSDT', signalFor('LONG', { atr: 1 })]]);
+  broker.updateStops(new Map([['BTCUSDT', market(101, 'BTCUSDT', { high: 110, low: 100.5 })]]), signals, Date.now());
+  assert.equal(broker.state.paperPositions.length, 1);
+  assert.ok(Math.abs(position.stop - 100.5) < 1e-9, `stop=${position.stop}`);
+  assert.ok(position.stop < 101, 'LONG stop must sit below the mark');
+});
+
+test('trail stop is enforced from the next tick, not the tick that set it', () => {
+  const broker = new PaperBroker(makeSettings(), silentLog);
+  const position = openAt(broker, 300);
+  const signals = new Map([['BTCUSDT', signalFor('LONG', { atr: 1 })]]);
+  broker.updateStops(new Map([['BTCUSDT', market(102)]]), signals, Date.now());
+  assert.equal(position.stopKind, 'TRAIL');
+  assert.equal(broker.state.paperPositions.length, 1);
+  broker.updateStops(new Map([['BTCUSDT', market(101.2)]]), signals, Date.now());
+  assert.equal(broker.state.paperTrades[0]?.reason, 'PROFIT_TRAIL_REVERSED');
+});
+
+test('estimatedNetPnl at the lock price equals the minimum net profit', () => {
+  const broker = new PaperBroker(makeSettings(), silentLog);
+  const position = openAt(broker, 0);
+  const lock = broker.lockPrice(position);
+  const est = broker.estimatedNetPnl(position, lock);
+  assert.ok(Math.abs(est - broker.minNetProfitUsd(position)) < 1e-6, `est=${est}`);
+});
+
+test('stale signal is rejected by paper broker (no position opened)', () => {
+  const broker = new PaperBroker(makeSettings(), silentLog);
+  assert.equal(broker.open(makeSignal('LONG', { stale: true }), 'auto'), false);
+  assert.equal(broker.lastRejection, 'STALE_DATA');
+  assert.equal(broker.state.paperPositions.length, 0);
+});
+
+test('strategy stale guard: candle older than 2 timeframes gives WAIT, fresh candle does not', () => {
+  const strategy = new MomentumScalpStrategy(makeSettings({ timeframe: '60', algoMode: 'consensus' }));
+  const build = (lastTs) => {
+    const candles = [];
+    let price = 100;
+    for (let i = 0; i < 40; i += 1) {
+      const ts = lastTs - (39 - i) * 3_600_000;
+      const open = price;
+      price += 0.8;
+      candles.push({ ts, open, high: price + 0.5, low: open - 0.2, close: price, volume: i === 39 ? 900 : 100 });
+    }
+    return candles;
+  };
+  const now = Date.now();
+  const stale = strategy.analyze({ symbol: 'BTCUSDT', price: 130, candles: build(now - 50 * 3_600_000), source: 'BYBIT LIVE' });
+  assert.equal(stale.stale, true);
+  assert.equal(stale.side, 'WAIT');
+  assert.match(stale.why, /DATA STALE/);
+
+  const fresh = strategy.analyze({ symbol: 'BTCUSDT', price: 130, candles: build(now - 30 * 60_000), source: 'BYBIT LIVE' });
+  assert.equal(fresh.stale, false);
+});
+
 test('strategy plan: manual SL/TP percentages override defaults, default plan matches ATR rules', () => {
   const strategy = new MomentumScalpStrategy(makeSettings());
   const custom = strategy.buildPlan({ side: 'LONG', price: 100, atr: 1, slPct: 1, tpPct: 3 });

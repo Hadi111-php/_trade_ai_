@@ -62,7 +62,7 @@ export class DashboardView {
           initialEquity: this.app.settings.value.paperInitialEquity,
           currentEquity: this.app.paper.state.paperEquity,
           feesPaid: this.app.paper.state.feesPaid,
-          openPositions: this.app.paper.state.paperPositions,
+          openPositions: this.livePositions(),
           tradesHistory: this.app.paper.state.paperTrades,
           settings: this.app.settings.value,
           signals: Array.from(this.app.signals.entries()).reduce((acc, [k, v]) => { acc[k] = v; return acc; }, {})
@@ -100,7 +100,7 @@ export class DashboardView {
           initialEquity: this.app.settings.value.paperInitialEquity,
           currentEquity: this.app.paper.state.paperEquity,
           feesPaid: this.app.paper.state.feesPaid,
-          openPositions: this.app.paper.state.paperPositions,
+          openPositions: this.livePositions(),
           tradesHistory: this.app.paper.state.paperTrades,
           settings: this.app.settings.value
         };
@@ -188,6 +188,21 @@ export class DashboardView {
     };
     $('#clearLogsBtn').onclick = () => this.app.logger.clear();
     this.app.logger.onChange(lines => { $('#logBox').textContent = lines.join('\n'); });
+  }
+
+  // Open positions with live mark, floating net PnL and estimated net PnL for JSON export.
+  livePositions() {
+    return this.app.paper.state.paperPositions.map(position => {
+      const mark = this.app.prices.get(position.symbol);
+      const hasMark = Number.isFinite(Number(mark));
+      return {
+        ...position,
+        liveMark: hasMark ? Number(mark) : null,
+        liveNetPnl: hasMark ? this.app.paper.netPnl(position, mark) : null,
+        liveEstimatedNetPnl: hasMark ? this.app.paper.estimatedNetPnl(position, mark) : null,
+        liveTimestamp: new Date().toISOString()
+      };
+    });
   }
 
   bindManualPanel() {

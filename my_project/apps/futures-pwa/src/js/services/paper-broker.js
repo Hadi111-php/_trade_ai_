@@ -14,7 +14,8 @@ const REJECT_MESSAGES = Object.freeze({
   DAILY_LOSS_LIMIT: 'حد ضرر روزانه تمام شده است',
   MAX_POSITIONS: 'حداکثر تعداد پوزیشن همزمان پر است',
   DUPLICATE_SYMBOL: 'این ارز پوزیشن باز دارد؛ پوزیشن دوم روی همان ارز مجاز نیست',
-  COOLDOWN: 'Cooldown این ارز هنوز تمام نشده است'
+  COOLDOWN: 'Cooldown این ارز هنوز تمام نشده است',
+  STALE_DATA: 'دیتای کندل قدیمی است (بیش از ۲ تایم‌فریم)؛ سیگنال صادر نشد'
 });
 
 const finiteOr = (value, fallback) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
@@ -155,13 +156,13 @@ export class PaperBroker {
     return Math.abs(Number(position.notional)) * (finiteOr(this.s.value.slippagePct, 0) / 100);
   }
 
-  // Gross movement a position must exceed before any fee-aware exit
-  // (breakeven or trail) may engage: entry fee + exit fee + slippage + minimum net profit.
-  profitHurdle(position, mark) {
-    return Number(position.openFee || 0)
-      + this.closeFee(position, mark)
-      + this.slippageUsd(position)
-      + this.minNetProfitUsd(position);
+  // Estimated net PnL if the position were closed at `mark`:
+  // gross - entry fee - exit fee - slippage. Breakeven/trail engage only when this is >= minNetProfit.
+  estimatedNetPnl(position, mark) {
+    return this.grossPnl(position, mark)
+      - Number(position.openFee || 0)
+      - this.closeFee(position, mark)
+      - this.slippageUsd(position);
   }
 
   // Price at which a close yields exactly (slippage + minimum net profit) after both fees.
@@ -182,6 +183,7 @@ export class PaperBroker {
   rejectReason(signal) {
     const s = this.s.value;
     if (!signal || signal.side === 'WAIT') return 'WAIT';
+    if (signal.stale) return 'STALE_DATA';
     if (this.dailyLossExceeded()) return 'DAILY_LOSS_LIMIT';
     if (this.state.paperPositions.length >= Number(s.maxOpenPositions)) return 'MAX_POSITIONS';
     // One open position per symbol, manual or automatic.
@@ -350,7 +352,7 @@ export class PaperBroker {
   }
 
   // Called on every tick scan (about every 5s). Stop-loss protection is always active.
-  // Profit exits are gated by the fee-aware hurdle; trailing also needs the min hold.
+  // Breakeven/trail use the live tick only; stale candle extremes never move a stop.
   updateStops(marketMap, signalsMap, now = Date.now()) {
     const s = this.s.value;
     const minHoldSec = Math.max(0, finiteOr(s.trailMinHoldSec, 180));
@@ -362,37 +364,39 @@ export class PaperBroker {
       const mark = Number(market.price);
       if (!Number.isFinite(mark) || mark <= 0) continue;
       const signal = signalsMap ? signalsMap.get(position.symbol) : null;
-      const candle = market.lastCandle || {};
-      const high = finiteOr(candle.high, mark);
-      const low = finiteOr(candle.low, mark);
       const isLong = position.side === 'LONG';
       const entry = Number(position.entry);
 
+      // Candle extremes are used only for the initial SL, and only when the candle is fresh.
+      const candle = market.lastCandle || {};
+      const candleFresh = !!signal && !signal.stale;
+      const high = candleFresh ? finiteOr(candle.high, mark) : mark;
+      const low = candleFresh ? finiteOr(candle.low, mark) : mark;
+
+      // Best live tick (forensics + trail reference). No candle data here.
       if (!Number.isFinite(Number(position.highWater))) position.highWater = entry;
       if (!Number.isFinite(Number(position.lowWater))) position.lowWater = entry;
-      if (isLong) position.highWater = Math.max(Number(position.highWater), mark, high);
-      else position.lowWater = Math.min(Number(position.lowWater), mark, low);
+      position.highWater = Math.max(Number(position.highWater), mark);
+      position.lowWater = Math.min(Number(position.lowWater), mark);
 
-      // Forensics: best floating PnL seen during the life of the trade.
-      const bestPrice = isLong ? position.highWater : position.lowWater;
+      // Forensics: best floating PnL seen during the life of the trade (tick-based).
       const grossAtMark = this.grossPnl(position, mark);
-      const grossAtBest = this.grossPnl(position, bestPrice);
-      const netAtBest = this.netPnl(position, bestPrice);
-      position.maxUnrealizedGross = Math.max(finiteOr(position.maxUnrealizedGross, grossAtMark), grossAtMark, grossAtBest);
-      position.maxUnrealizedPnl = Math.max(finiteOr(position.maxUnrealizedPnl, this.netPnl(position, mark)), this.netPnl(position, mark), netAtBest);
+      const netAtMark = this.netPnl(position, mark);
+      position.maxUnrealizedGross = Math.max(finiteOr(position.maxUnrealizedGross, grossAtMark), grossAtMark);
+      position.maxUnrealizedPnl = Math.max(finiteOr(position.maxUnrealizedPnl, netAtMark), netAtMark);
 
       const atr = signal && Number(signal.atr) > 0
         ? Number(signal.atr)
         : (Number(position.atr) > 0 ? Number(position.atr) : mark * 0.005);
       const holdSec = Math.max(0, (now - Number(position.openedAt)) / 1000);
-      const passedHurdle = grossAtMark > this.profitHurdle(position, mark);
+      // isInProfit: estimated NET pnl (after entry fee, exit fee, slippage) must reach the minimum net profit.
+      const isInProfit = this.estimatedNetPnl(position, mark) >= this.minNetProfitUsd(position);
 
       let exit = null;
       let reason = '';
 
-      // 1. Stop-loss family (always active, independent of hold time).
-      //    INITIAL_SL uses candle extremes too; moved stops use the tick price only,
-      //    so a stale closed candle cannot trigger a trail exit.
+      // 1. Stop-loss family, checked against the stop as it stood at the start of this tick.
+      //    Moved stops (BREAKEVEN / TRAIL) are checked on the tick price only.
       const stop = Number(position.stop);
       const kind = position.stopKind || 'INITIAL_SL';
       const touched = kind === 'INITIAL_SL'
@@ -418,27 +422,23 @@ export class PaperBroker {
         reason = 'TREND_REVERSED_EXIT';
       }
 
-      // 4. Fee-aware breakeven: once the hurdle is passed, the stop moves to the lock price
-      //    (entry + fees + slippage + minimum net profit). It is not a raw entry breakeven.
-      if (!exit && passedHurdle) {
+      // 4. Fee-aware breakeven: once estimated net PnL reaches the minimum, the stop moves
+      //    to the lock price (entry + fees + slippage + minimum net profit).
+      if (!exit && isInProfit) {
         this.raiseStop(position, this.lockPrice(position), 'BREAKEVEN');
       }
 
-      // 5. Trailing: activation needs the fee-aware hurdle AND the minimum hold. Latched once active.
-      if (!exit && passedHurdle && holdSec >= minHoldSec) position.trailActive = true;
+      // 5. Trailing: needs the fee-aware hurdle AND the minimum hold; latched once active.
+      //    The stop follows the live tick: LONG = mark - distance, SHORT = mark + distance.
+      //    It only ratchets toward profit. The new stop is enforced from the NEXT tick.
+      if (!exit && isInProfit && holdSec >= minHoldSec) position.trailActive = true;
       if (!exit && position.trailActive) {
         const distance = atr * trailMult;
-        const candidate = isLong ? Number(position.highWater) - distance : Number(position.lowWater) + distance;
-        this.raiseStop(position, candidate, 'TRAIL');
-        const raised = Number(position.stop);
-        if (isLong ? mark <= raised : mark >= raised) {
-          exit = raised;
-          reason = STOP_REASON[position.stopKind] || STOP_REASON.TRAIL;
-        }
+        this.raiseStop(position, isLong ? mark - distance : mark + distance, 'TRAIL');
       }
 
-      // 6. Profit-only reversal confirmation (RSI / EMA) — only once fee-aware hurdle is passed.
-      if (!exit && passedHurdle && signal) {
+      // 6. Profit-only reversal confirmation (RSI / EMA), only once the fee-aware hurdle is passed.
+      if (!exit && isInProfit && signal) {
         if (isLong) {
           const rsiReversal = signal.rsi && signal.rsi > 68 && signal.movePct < -0.15;
           const emaBearCross = signal.emaFast && signal.emaSlow && (signal.emaFast < signal.emaSlow) && (signal.volX > 1.3);

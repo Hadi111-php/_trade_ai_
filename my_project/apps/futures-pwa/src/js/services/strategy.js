@@ -1,4 +1,4 @@
-import { clamp, mean } from '../core/utils.js';
+import { clamp, mean, timeframeMs } from '../core/utils.js';
 
 export class MomentumScalpStrategy {
   constructor(settings) {
@@ -347,6 +347,17 @@ export class MomentumScalpStrategy {
       why = reasons.join(' ، ') || 'تأیید کافی برای ورود ندارد';
     }
 
+    // Stale-data guard: the last candle must start within 2 timeframes of now.
+    // A ~50h-old candle must never produce a signal or a trade.
+    const tfMs = timeframeMs(s.timeframe || '60');
+    const candleAgeMs = Date.now() - Number(last.ts);
+    const stale = !Number.isFinite(candleAgeMs) || candleAgeMs > 2 * tfMs;
+    if (stale) {
+      side = 'WAIT';
+      score = 0;
+      why = `DATA STALE: آخرین کندل ${Number.isFinite(candleAgeMs) ? Math.round(candleAgeMs / 60000) : '?'} دقیقه قبل است (حد مجاز ${Math.round(2 * tfMs / 60000)} دقیقه)`;
+    }
+
     const plan = this.buildPlan({ side, price, atr });
     const candleTs = Number(last.ts || Date.now());
 
@@ -379,6 +390,8 @@ export class MomentumScalpStrategy {
         emaSlow,
         macdHist: macdRes.histogram
       },
+      stale,
+      candleAgeSec: Number.isFinite(candleAgeMs) ? Math.round(candleAgeMs / 1000) : null,
       candleTs,
       signalId: `${market.symbol}:${candleTs}:${side}`,
       ts: Date.now()

@@ -121,6 +121,9 @@ export class ScalpLabApp {
     if (!market || !analysis || !Number.isFinite(Number(market.price))) {
       return { ok: false, message: 'دیتای معتبر برای این ارز موجود نیست (DATA ERROR)؛ معامله ثبت نشد' };
     }
+    if (analysis.stale) {
+      return { ok: false, message: 'دیتای کندل قدیمی است؛ معامله دستی ثبت نشد' };
+    }
     const sl = slPct === null || slPct === '' ? null : Number(slPct);
     const tp = tpPct === null || tpPct === '' ? null : Number(tpPct);
     if ((sl !== null && !(sl > 0 && sl <= 50)) || (tp !== null && !(tp > 0 && tp <= 200))) {
