@@ -50,3 +50,22 @@ Fee پیش‌فرض قابل تغییر است؛ مقدار واقعی Taker fee
 سه پروفایل ریسک `low / medium / high` برای مقایسه نتیجه‌ها وجود دارد. هر معامله با پروفایل خودش tag می‌شود و گزارش روی پروفایل انتخابی فیلتر می‌شود؛ بنابراین می‌توانی Low را چند روز، سپس Medium و High را جداگانه مقایسه کنی. گزارش Paper شامل Win-rate، Net PnL، Fees، Profit Factor، Expectancy و Max Drawdown است.
 
 کلاس‌های اصلی در `src/js` ماژولار و مستقل هستند: `MarketClient`، `MomentumScalpStrategy`، `PaperBroker`، `PerformanceReport`، `PriceChart`، `RealBroker`، `SettingsStore` و `DashboardView`.
+
+## قوانین خروج و مدیریت پوزیشن (Fee-Aware)
+
+- **Hurdle کارمزدی:** سود ناخالص باید از `feeOpen + feeClose + اسلیپیج + حداقل سود خالص (minNetProfitPct = 0.10%)` عبور کند تا Breakeven یا Trail فعال شود. قیمت Breakeven واقعی (`lockPrice`) همین سطح است، نه ورود خام.
+- **حداقل زمان نگهداری Trail:** `trailMinHoldSec` (پیش‌فرض ۱۸۰ ثانیه). `PROFIT_TRAIL_REVERSED` قبل از این زمان فعال نمی‌شود. `TAKE_PROFIT` کامل این محدودیت را ندارد.
+- **فاصله Trail:** `trailAtrMult × ATR` تایم‌فریم فعال (پیش‌فرض ۰٫۵). تریلینگ فقط با قیمت تیک بالا/پایین می‌رود و کندل قدیمی آن را فعال نمی‌کند.
+- **حد ضرر اضطراری:** همیشه فعال است و در هر اسکن ۵ ثانیه‌ای بررسی می‌شود.
+- **TREND_REVERSED_EXIT:** اگر سیگنال معتبر در جهت مخالف پوزیشن صادر شود، پوزیشن فوراً بسته می‌شود.
+- **یک پوزیشن برای هر ارز:** برای اتوماتیک و دستی. Cooldown از لحظه بسته‌شدن پوزیشن قبلی شروع می‌شود.
+- **معامله دستی مجازی:** پنل «ثبت معامله دستی مجازی» در تب پورتفوی؛ برچسب `source: "MANUAL"` و SL/TP اختیاری (درصد).
+- **Forensics:** هر معامله در `tradesHistory` شامل `entryIndicators` (RSI، ATR، volX، movePct …)، `score`، `entryReason`، `exitReason`، `exitIndicators`، `maxUnrealizedPnl` و `maxUnrealizedGross` است.
+
+## تست
+
+```bash
+npm test
+```
+
+`npm test` تست‌های استراتژی/کارگزار قدیمی و `tests/position-rules.test.js` را اجرا می‌کند (شامل شبیه‌سازی تصادفی که تأیید می‌کند هیچ Trail/Breakeven زیر کارمزد بسته نمی‌شود).

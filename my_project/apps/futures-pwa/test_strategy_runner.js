@@ -1,5 +1,5 @@
-import { MomentumScalpStrategy } from '../src/js/services/strategy.js';
-import { PaperBroker } from '../src/js/services/paper-broker.js';
+import { MomentumScalpStrategy } from './src/js/services/strategy.js';
+import { PaperBroker } from './src/js/services/paper-broker.js';
 
 function createMockCandles(count = 50, trend = 'neutral', volatility = 1.0) {
   const candles = [];
@@ -107,12 +107,12 @@ function runTests() {
     source: 'TEST'
   };
 
-  const openSuccess = paperBroker.open(signal, 'test_auto', true);
+  const openSuccess = paperBroker.open(signal, 'auto');
   assert(openSuccess === true, 'Paper position opened successfully');
   assert(paperBroker.state.paperPositions.length === 1, 'Position stored in state');
 
   const position = paperBroker.state.paperPositions[0];
-  const closeSuccess = paperBroker.close(position, 3050, 'test_take_profit');
+  const closeSuccess = paperBroker.close(position, 3050, 'TAKE_PROFIT');
   assert(closeSuccess === true, 'Paper position closed successfully');
   assert(paperBroker.state.paperPositions.length === 0, 'Position removed after close');
   assert(paperBroker.state.paperTrades.length === 1, 'Trade recorded in trade log');

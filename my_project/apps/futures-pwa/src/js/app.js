@@ -87,10 +87,13 @@ export class ScalpLabApp {
       const paperToggle = $('#paperAutoToggle');
       const paperEnabled = !!paperToggle?.checked || this.real.enabled;
       for (const signal of this.signals.values()) {
+        // paper.open enforces one position per symbol, cooldown, max positions and daily loss.
         if (paperEnabled && signal.side !== 'WAIT') this.paper.open(signal, 'auto');
         // Real is a second, explicit gate. It is never enabled by default and
         // requires BYBIT LIVE data plus a user-configured secure backend.
-        if (this.real.enabled && signal.side !== 'WAIT' && signal.score >= Number(this.settings.value.minScore)) {
+        // A symbol with an open paper position never receives a second real order.
+        if (this.real.enabled && signal.side !== 'WAIT' && signal.score >= Number(this.settings.value.minScore)
+          && !this.paper.hasOpenPosition(signal.symbol)) {
           await this.real.send(signal);
         }
       }
@@ -106,6 +109,40 @@ export class ScalpLabApp {
     } finally {
       this.scanInFlight = false;
     }
+  }
+
+  // Manual paper trade. Uses the same risk engine as automatic signals:
+  // fees, slippage, one-position-per-symbol, cooldown, max positions and daily loss.
+  // slPct / tpPct are optional percentages of price; blank means strategy defaults.
+  openManual(symbol, side, { slPct = null, tpPct = null } = {}) {
+    if (side !== 'LONG' && side !== 'SHORT') return { ok: false, message: 'سمت معامله نامعتبر است' };
+    const market = this.marketData.get(symbol);
+    const analysis = this.signals.get(symbol);
+    if (!market || !analysis || !Number.isFinite(Number(market.price))) {
+      return { ok: false, message: 'دیتای معتبر برای این ارز موجود نیست (DATA ERROR)؛ معامله ثبت نشد' };
+    }
+    const sl = slPct === null || slPct === '' ? null : Number(slPct);
+    const tp = tpPct === null || tpPct === '' ? null : Number(tpPct);
+    if ((sl !== null && !(sl > 0 && sl <= 50)) || (tp !== null && !(tp > 0 && tp <= 200))) {
+      return { ok: false, message: 'SL باید بین 0 تا 50 و TP بین 0 تا 200 درصد باشد' };
+    }
+    const price = Number(market.price);
+    const plan = this.strategy.buildPlan({ side, price, atr: analysis.atr, slPct: sl, tpPct: tp });
+    const custom = sl !== null || tp !== null;
+    const signal = {
+      ...analysis,
+      ...plan,
+      side,
+      signalId: `${symbol}:${Date.now()}:${side}:MANUAL`,
+      candleTs: analysis.candleTs,
+      why: `دستی ${side === 'LONG' ? 'لانگ' : 'شورت'} • ${custom ? `SL ${sl ?? 'پیش‌فرض'}% / TP ${tp ?? 'پیش‌فرض'}%` : 'SL/TP پیش‌فرض استراتژی'}`,
+      source: market.source
+    };
+    if (!this.paper.open(signal, 'manual')) {
+      return { ok: false, message: this.paper.rejectMessage(this.paper.lastRejection) };
+    }
+    this.logger.info('MANUAL PAPER OPEN', { symbol, side, sl, tp });
+    return { ok: true, message: `ثبت شد • Entry ${plan.entry.toFixed(4)} | SL ${plan.stop.toFixed(4)} | TP ${plan.take.toFixed(4)}` };
   }
 
   applyRiskProfile(profile) {
@@ -129,7 +166,7 @@ export class ScalpLabApp {
 
   closeAllPaper() {
     for (const position of [...this.paper.state.paperPositions]) {
-      this.paper.close(position, this.prices.get(position.symbol) || position.entry, 'close-all');
+      this.paper.close(position, this.prices.get(position.symbol) || position.entry, 'CLOSE_ALL');
     }
     this.view.renderAll();
   }

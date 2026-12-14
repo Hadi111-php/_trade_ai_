@@ -168,6 +168,30 @@ export class MomentumScalpStrategy {
     return { side, score, why: reasons.join(' ، ') || 'پامپ و دامپی شناسایی نشد' };
   }
 
+  // Single risk engine shared by auto signals and manual paper trades.
+  // slPct / tpPct (percent of price) override the strategy defaults when given.
+  buildPlan({ side, price, atr, slPct = null, tpPct = null }) {
+    const s = this.s.value;
+    const direction = side === 'LONG' ? 1 : side === 'SHORT' ? -1 : 0;
+    const defaultStopDistance = Math.max(atr * Number(s.atrStopMult), price * 0.0015);
+    const stopDistance = slPct ? price * (Number(slPct) / 100) : defaultStopDistance;
+    const takeDistance = tpPct ? price * (Number(tpPct) / 100) : stopDistance * Number(s.takeProfitR);
+    const entry = price * (1 + direction * (Number(s.slippagePct) / 100));
+    const stop = direction ? entry - direction * stopDistance : null;
+    const take = direction ? entry + direction * takeDistance : null;
+    const notional = Number(s.orderMargin) * Number(s.leverage);
+    const qty = notional / (entry || price);
+    const feeOpen = this.fee(notional, s.feeOpenPct);
+    const feeClose = this.fee(notional, s.feeClosePct);
+    const roundTripFee = feeOpen + feeClose;
+    const risk = stopDistance * qty + roundTripFee;
+    const reward = takeDistance * qty - roundTripFee;
+    return {
+      entry, stop, take, stopDistance, takeDistance, qty, notional,
+      feeOpen, feeClose, fee: roundTripFee, risk, reward
+    };
+  }
+
   // --- Main Analysis Engine ---
 
   analyze(market) {
@@ -323,18 +347,7 @@ export class MomentumScalpStrategy {
       why = reasons.join(' ، ') || 'تأیید کافی برای ورود ندارد';
     }
 
-    const direction = side === 'LONG' ? 1 : side === 'SHORT' ? -1 : 0;
-    const stopDistance = Math.max(atr * Number(s.atrStopMult), price * 0.0015);
-    const entry = price * (1 + direction * (Number(s.slippagePct) / 100));
-    const stop = direction ? entry - direction * stopDistance : null;
-    const take = direction ? entry + direction * stopDistance * Number(s.takeProfitR) : null;
-    const notional = Number(s.orderMargin) * Number(s.leverage);
-    const qty = notional / (entry || price);
-    const feeOpen = this.fee(notional, s.feeOpenPct);
-    const feeClose = this.fee(notional, s.feeClosePct);
-    const roundTripFee = feeOpen + feeClose;
-    const risk = stopDistance * qty + roundTripFee;
-    const reward = stopDistance * Number(s.takeProfitR) * qty - roundTripFee;
+    const plan = this.buildPlan({ side, price, atr });
     const candleTs = Number(last.ts || Date.now());
 
     return {
@@ -352,16 +365,20 @@ export class MomentumScalpStrategy {
       emaFast,
       emaSlow,
       why,
-      entry,
-      stop,
-      take,
-      qty,
-      notional,
-      feeOpen,
-      feeClose,
-      fee: roundTripFee,
-      risk,
-      reward,
+      ...plan,
+      // Indicator snapshot stored with every trade for forensics.
+      indicators: {
+        price,
+        rsi: rsiVal,
+        atr,
+        atrPct,
+        volX: volumeX,
+        movePct,
+        oneCandlePct,
+        emaFast,
+        emaSlow,
+        macdHist: macdRes.histogram
+      },
       candleTs,
       signalId: `${market.symbol}:${candleTs}:${side}`,
       ts: Date.now()

@@ -57,6 +57,7 @@ export class DashboardView {
       saveFullBtn.onclick = () => {
         const fullPayload = {
           exportedAt: new Date().toISOString(),
+          schemaVersion: 'forensics-v2',
           activeAccount: this.app.settings.value.activeAccount || 'hadi',
           initialEquity: this.app.settings.value.paperInitialEquity,
           currentEquity: this.app.paper.state.paperEquity,
@@ -95,6 +96,7 @@ export class DashboardView {
       $('#exportTradesJsonBtn').onclick = async () => {
         const exportData = {
           exportedAt: new Date().toISOString(),
+          schemaVersion: 'forensics-v2',
           initialEquity: this.app.settings.value.paperInitialEquity,
           currentEquity: this.app.paper.state.paperEquity,
           feesPaid: this.app.paper.state.feesPaid,
@@ -111,6 +113,7 @@ export class DashboardView {
         }
       };
     }
+    this.bindManualPanel();
     $('#closeAllPaperBtn').onclick = () => this.app.closeAllPaper();
     $('#resetPaperBtn').onclick = () => {
       if (confirm('ریست کامل حساب مجازی و تاریخچه؟')) this.app.resetPaper();
@@ -185,6 +188,31 @@ export class DashboardView {
     };
     $('#clearLogsBtn').onclick = () => this.app.logger.clear();
     this.app.logger.onChange(lines => { $('#logBox').textContent = lines.join('\n'); });
+  }
+
+  bindManualPanel() {
+    const send = side => {
+      const result = this.app.openManual($('#manualSymbol').value, side, {
+        slPct: $('#manualSl').value,
+        tpPct: $('#manualTp').value
+      });
+      const msg = $('#manualMsg');
+      msg.textContent = result.message;
+      msg.className = `small-note ${result.ok ? 'pnl-pos' : 'pnl-neg'}`;
+      if (result.ok) this.renderAll();
+    };
+    $('#manualLongBtn').onclick = () => send('LONG');
+    $('#manualShortBtn').onclick = () => send('SHORT');
+  }
+
+  renderManualSymbols() {
+    const select = $('#manualSymbol');
+    if (!select) return;
+    const symbols = this.app.settings.value.symbols;
+    const key = symbols.join(',');
+    if (select.dataset.key === key) return;
+    select.innerHTML = symbols.map(symbol => `<option value="${escapeHtml(symbol)}">${escapeHtml(symbol)}</option>`).join('');
+    select.dataset.key = key;
   }
 
   saveSettings(event) {
@@ -459,7 +487,9 @@ export class DashboardView {
         : `Entry ${fmt(signal.entry, decimals)} | SL ${fmt(signal.stop, decimals)} | TP ${fmt(signal.take, decimals)}<br>Notional ${fmt(signal.notional, 2)} | Round fee≈${fmt(signal.fee, 3)} | Risk≈${fmt(signal.risk, 3)} | Reward≈${fmt(signal.reward, 3)}`;
       button.disabled = signal.side === 'WAIT';
       button.onclick = () => {
-        if (this.app.paper.open(signal, 'manual', true)) this.renderAll();
+        const result = this.app.openManual(symbol, signal.side);
+        if (!result.ok) alert(result.message);
+        this.renderAll();
       };
       grid.appendChild(node);
     }
@@ -472,13 +502,14 @@ export class DashboardView {
     const trades = paper.state.paperTrades;
     const realOrders = paper.state.realOrders;
 
+    this.renderManualSymbols();
     $('#paperPositions').innerHTML = positions.map(position => {
       const rawMark = prices.get(position.symbol);
       const hasMark = Number.isFinite(Number(rawMark));
       const pnl = hasMark ? paper.netPnl(position, rawMark) : Number.NaN;
       const fees = hasMark ? Number(position.openFee || 0) + paper.closeFee(position, rawMark) : Number(position.openFee || 0);
       return `<tr>
-        <td>${escapeHtml(position.symbol)}</td>
+        <td>${escapeHtml(position.symbol)} <span class="badge ${position.source === 'MANUAL' ? 'test' : 'live'}">${escapeHtml(position.source)}</span></td>
         <td>${escapeHtml(position.side)}</td>
         <td>${fmt(position.entry)}</td>
         <td>${hasMark ? fmt(rawMark) : '--'}</td>
@@ -493,7 +524,7 @@ export class DashboardView {
     $$('[data-close]').forEach(button => {
       button.onclick = () => {
         const position = positions.find(item => item.id === button.dataset.close);
-        if (position) paper.close(position, prices.get(position.symbol) || position.entry, 'manual');
+        if (position) paper.close(position, prices.get(position.symbol) || position.entry, 'USER_CLOSE');
         this.renderAll();
       };
     });
@@ -507,7 +538,7 @@ export class DashboardView {
       <td>${fmt(trade.grossPnl, 3)}</td>
       <td>${fmt(trade.fees, 3)}</td>
       <td class="${Number(trade.pnl) >= 0 ? 'pnl-pos' : 'pnl-neg'}">${fmt(trade.pnl, 3)}</td>
-      <td>${escapeHtml(trade.reason)} • ${fmt(trade.durationSec, 0)}s</td>
+      <td><span class="badge ${trade.source === 'MANUAL' ? 'test' : 'live'}">${escapeHtml(trade.source || 'AUTO')}</span> ${escapeHtml(trade.exitReason || trade.reason)} • ${fmt(trade.durationSec, 0)}s<br><span class="muted">max ${fmt(trade.maxUnrealizedPnl, 3)}</span></td>
     </tr>`).join('') || '<tr><td colspan="9">هنوز معامله مجازی بسته‌شده‌ای ثبت نشده</td></tr>';
 
     $('#realOrders').innerHTML = realOrders.map(order => `<tr>
