@@ -116,6 +116,20 @@ function runTests() {
   assert(paperBroker.state.paperPositions.length === 1, 'Position stored in state');
 
   const position = paperBroker.state.paperPositions[0];
+  paperBroker.updateStops(new Map([['ETHUSDT', {
+    price: 3001,
+    receivedAt: Date.now(),
+    currentCandleIsOpen: false,
+    lastCandle: { ts: Date.now() - 60000, high: 3002, low: 2999 }
+  }]]), new Map([['ETHUSDT', {
+    side: 'WAIT', score: 0, rsi: 50, emaFast: 3000, emaSlow: 3000, movePct: 0, atr: 20
+  }]]));
+  assert(paperBroker.state.paperDiagnostics.length === 1 &&
+    paperBroker.state.paperDiagnostics[0].positionId === position.id,
+    'Paper stop checks record timestamped position diagnostics');
+  assert(paperBroker.state.paperDiagnostics[0].estimatedNetPnl <
+    paperBroker.state.paperDiagnostics[0].grossPnl,
+    'Paper diagnostics account for opening and estimated closing fees');
   const closeSuccess = paperBroker.close(position, 3050, 'test_take_profit');
   assert(closeSuccess === true, 'Paper position closed successfully');
   assert(paperBroker.state.paperPositions.length === 0, 'Position removed after close');

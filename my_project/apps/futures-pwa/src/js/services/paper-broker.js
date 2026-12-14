@@ -22,6 +22,8 @@ export class PaperBroker {
       profileStarts: {},
       hunterWeights: {},
       hunterUpdates: [],
+      // Per-scan position diagnostics, retained for JSON review (latest 5,000 checks).
+      paperDiagnostics: [],
       feesPaid: 0,
       day: new Date().toDateString(),
       dayStartEquity: equity
@@ -48,6 +50,9 @@ export class PaperBroker {
       paperTrades: trades,
       realOrders: Array.isArray(saved.realOrders) ? saved.realOrders : [],
       lastCooldown: saved.lastCooldown && typeof saved.lastCooldown === 'object' ? saved.lastCooldown : {},
+      paperDiagnostics: Array.isArray(saved.paperDiagnostics)
+        ? saved.paperDiagnostics.slice(-5000)
+        : [],
       profileStarts,
       feesPaid: Number.isFinite(Number(saved.feesPaid)) ? Number(saved.feesPaid) : 0
     };
@@ -188,6 +193,7 @@ export class PaperBroker {
     this.state.paperPositions = this.state.paperPositions.filter(item => item.id !== position.id);
     this.state.paperTrades.unshift({
       time: Date.now(),
+      positionId: position.id,
       symbol: position.symbol,
       side: position.side,
       entry: Number(position.entry),
@@ -223,10 +229,12 @@ export class PaperBroker {
   }
 
   updateStops(marketMap, signalsMap) {
+    let checkedAnyPosition = false;
     for (const position of [...this.state.paperPositions]) {
       const market = marketMap.get(position.symbol);
       const signal = signalsMap ? signalsMap.get(position.symbol) : null;
       if (!market) continue;
+      checkedAnyPosition = true;
 
       const mark = Number(market.price);
       const candle = market.lastCandle || {};
@@ -234,6 +242,7 @@ export class PaperBroker {
       const low = Number.isFinite(Number(candle.low)) ? Number(candle.low) : mark;
       const isLong = position.side === 'LONG';
       const entry = Number(position.entry);
+      const stopBefore = Number(position.stop);
       let exit = null;
       let reason = '';
 
@@ -259,6 +268,8 @@ export class PaperBroker {
       // ۲. سمت سود: سیستم خروج هیبریدی نامتقارن (اجازه رشد نامحدود سود شناور تا زمان تایید برگشت روند)
       const gross = this.grossPnl(position, mark);
       const isInProfit = gross > (Number(position.openFee || 0) * 1.5);
+      const atr = (signal && signal.atr) ? signal.atr : (mark * 0.005);
+      const trailDistance = atr * 1.25;
 
       if (!exit && isInProfit) {
         // الف) انتقال خودکار استاپ به نقطه ورود + کارمزد (Breakeven) برای صفر کردن ریسک
@@ -270,8 +281,6 @@ export class PaperBroker {
         }
 
         // ب) ترلینگ استاپ پویا بر پایه ATR پشت سر بالاترین سقف قیمت
-        const atr = (signal && signal.atr) ? signal.atr : (mark * 0.005);
-        const trailDistance = atr * 1.25;
         if (isLong) {
           const dynamicTrailStop = position.highWater - trailDistance;
           if (dynamicTrailStop > Number(position.stop)) {
@@ -312,7 +321,51 @@ export class PaperBroker {
         }
       }
 
+      const openFee = Number(position.openFee || 0);
+      const estimatedCloseFee = this.closeFee(position, mark);
+      this.state.paperDiagnostics.push({
+        checkedAt: Date.now(),
+        marketReceivedAt: Number(market.receivedAt) || null,
+        positionId: position.id,
+        symbol: position.symbol,
+        side: position.side,
+        openedAt: Number(position.openedAt) || null,
+        candleTs: Number(candle.ts) || null,
+        currentCandleIsOpen: market.currentCandleIsOpen ?? null,
+        entry,
+        mark,
+        stopBefore,
+        stopAfter: Number(position.stop),
+        candleHigh: high,
+        candleLow: low,
+        highWater: Number(position.highWater),
+        lowWater: Number(position.lowWater),
+        grossPnl: gross,
+        openFee,
+        estimatedCloseFee,
+        estimatedNetPnl: gross - openFee - estimatedCloseFee,
+        grossProfitThreshold: openFee * 1.5,
+        isInProfit,
+        atr,
+        trailDistance,
+        signal: signal ? {
+          side: signal.side,
+          score: signal.score,
+          rsi: signal.rsi,
+          emaFast: signal.emaFast,
+          emaSlow: signal.emaSlow,
+          movePct: signal.movePct,
+          atr: signal.atr,
+          candleTs: signal.candleTs
+        } : null,
+        exitReason: exit ? reason : null
+      });
+      if (this.state.paperDiagnostics.length > 5000) {
+        this.state.paperDiagnostics.splice(0, this.state.paperDiagnostics.length - 5000);
+      }
+
       if (exit) this.close(position, exit, reason);
     }
+    if (checkedAnyPosition) this.save();
   }
 }

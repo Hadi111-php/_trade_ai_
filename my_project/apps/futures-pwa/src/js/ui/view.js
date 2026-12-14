@@ -68,8 +68,13 @@ export class DashboardView {
           feesPaid: this.app.paper.state.feesPaid,
           openPositions: this.app.paper.state.paperPositions,
           tradesHistory: this.app.paper.state.paperTrades,
+          paperDiagnostics: this.app.paper.state.paperDiagnostics || [],
           settings: this.app.settings.value,
-          signals: Array.from(this.app.signals.entries()).reduce((acc, [k, v]) => { acc[k] = v; return acc; }, {})
+          // Recent app logs and latest market context make trade exits auditable.
+          logs: [...(this.app.logger?.lines || [])],
+          marketData: Object.fromEntries(this.app.marketData || []),
+          dataErrors: Object.fromEntries(this.app.dataErrors || []),
+          signals: Object.fromEntries(this.app.signals || [])
         };
         const raw = JSON.stringify(fullPayload, null, 2);
         const blob = new Blob([raw], { type: 'application/json' });
@@ -105,7 +110,13 @@ export class DashboardView {
           feesPaid: this.app.paper.state.feesPaid,
           openPositions: this.app.paper.state.paperPositions,
           tradesHistory: this.app.paper.state.paperTrades,
-          settings: this.app.settings.value
+          paperDiagnostics: this.app.paper.state.paperDiagnostics || [],
+          settings: this.app.settings.value,
+          // Include available diagnostics with the trade export as well.
+          logs: [...(this.app.logger?.lines || [])],
+          marketData: Object.fromEntries(this.app.marketData || []),
+          dataErrors: Object.fromEntries(this.app.dataErrors || []),
+          signals: Object.fromEntries(this.app.signals || [])
         };
         const raw = JSON.stringify(exportData, null, 2);
         try {
