@@ -1,5 +1,6 @@
 import { STORAGE_KEYS } from '../core/config.js';
 import { readJson, uid, writeJson } from '../core/utils.js';
+import { learnAdaptiveHunter } from './adaptive-hunter.js';
 
 export class PaperBroker {
   constructor(settings, logger) {
@@ -19,6 +20,10 @@ export class PaperBroker {
       realOrders: [],
       lastCooldown: {},
       profileStarts: {},
+      hunterWeights: {},
+      hunterUpdates: [],
+      // Per-scan position diagnostics, retained for JSON review (latest 5,000 checks).
+      paperDiagnostics: [],
       feesPaid: 0,
       day: new Date().toDateString(),
       dayStartEquity: equity
@@ -45,6 +50,9 @@ export class PaperBroker {
       paperTrades: trades,
       realOrders: Array.isArray(saved.realOrders) ? saved.realOrders : [],
       lastCooldown: saved.lastCooldown && typeof saved.lastCooldown === 'object' ? saved.lastCooldown : {},
+      paperDiagnostics: Array.isArray(saved.paperDiagnostics)
+        ? saved.paperDiagnostics.slice(-5000)
+        : [],
       profileStarts,
       feesPaid: Number.isFinite(Number(saved.feesPaid)) ? Number(saved.feesPaid) : 0
     };
@@ -137,6 +145,11 @@ export class PaperBroker {
       openedAt: Date.now(),
       reason,
       score: signal.score,
+      baseSide: signal.baseSide || signal.side,
+      baseScore: Number(signal.baseScore ?? signal.score),
+      hunterScore: signal.hunterScore,
+      hunterVotes: Array.isArray(signal.hunterVotes) ? signal.hunterVotes : [],
+      scoringMode: signal.scoringMode || 'base',
       riskProfile,
       signalId: signal.signalId,
       source: signal.source,
@@ -159,10 +172,20 @@ export class PaperBroker {
   close(position, mark, reason = 'manual') {
     const exit = Number(mark);
     if (!Number.isFinite(exit) || exit <= 0) return false;
+    // A resolved paper outcome (and its learning update) is applied once only.
+    if (!this.state.paperPositions.some(item => item.id === position.id)) return false;
     const gross = this.grossPnl(position, exit);
     const feeClose = this.closeFee(position, exit);
     const feeOpen = Number(position.openFee || 0);
     const net = gross - feeOpen - feeClose;
+    let hunterUpdates = [];
+    if (position.scoringMode === 'adaptive_hunter' && position.hunterVotes?.length) {
+      const learned = learnAdaptiveHunter(this.state.hunterWeights, position.hunterVotes,
+        position.side, net, position.notional, Date.now());
+      this.state.hunterWeights = learned.weights;
+      hunterUpdates = learned.updates;
+      this.state.hunterUpdates = [...(this.state.hunterUpdates || []), ...hunterUpdates].slice(-1000);
+    }
 
     // openFee has already been charged; here we settle gross PnL and exit fee.
     this.state.paperEquity += gross - feeClose;
@@ -170,6 +193,7 @@ export class PaperBroker {
     this.state.paperPositions = this.state.paperPositions.filter(item => item.id !== position.id);
     this.state.paperTrades.unshift({
       time: Date.now(),
+      positionId: position.id,
       symbol: position.symbol,
       side: position.side,
       entry: Number(position.entry),
@@ -181,6 +205,11 @@ export class PaperBroker {
       pnl: net,
       reason,
       score: position.score,
+      baseSide: position.baseSide || position.side,
+      baseScore: Number(position.baseScore ?? position.score),
+      hunterScore: position.hunterScore ?? null,
+      scoringMode: position.scoringMode || 'base',
+      hunterUpdates,
       riskProfile: position.riskProfile || this.s.value.riskProfile || 'legacy',
       source: position.source,
       durationSec: Math.max(0, Math.round((Date.now() - Number(position.openedAt)) / 1000))
@@ -200,10 +229,12 @@ export class PaperBroker {
   }
 
   updateStops(marketMap, signalsMap) {
+    let checkedAnyPosition = false;
     for (const position of [...this.state.paperPositions]) {
       const market = marketMap.get(position.symbol);
       const signal = signalsMap ? signalsMap.get(position.symbol) : null;
       if (!market) continue;
+      checkedAnyPosition = true;
 
       const mark = Number(market.price);
       const candle = market.lastCandle || {};
@@ -211,6 +242,7 @@ export class PaperBroker {
       const low = Number.isFinite(Number(candle.low)) ? Number(candle.low) : mark;
       const isLong = position.side === 'LONG';
       const entry = Number(position.entry);
+      const stopBefore = Number(position.stop);
       let exit = null;
       let reason = '';
 
@@ -236,6 +268,8 @@ export class PaperBroker {
       // ۲. سمت سود: سیستم خروج هیبریدی نامتقارن (اجازه رشد نامحدود سود شناور تا زمان تایید برگشت روند)
       const gross = this.grossPnl(position, mark);
       const isInProfit = gross > (Number(position.openFee || 0) * 1.5);
+      const atr = (signal && signal.atr) ? signal.atr : (mark * 0.005);
+      const trailDistance = atr * 1.25;
 
       if (!exit && isInProfit) {
         // الف) انتقال خودکار استاپ به نقطه ورود + کارمزد (Breakeven) برای صفر کردن ریسک
@@ -247,8 +281,6 @@ export class PaperBroker {
         }
 
         // ب) ترلینگ استاپ پویا بر پایه ATR پشت سر بالاترین سقف قیمت
-        const atr = (signal && signal.atr) ? signal.atr : (mark * 0.005);
-        const trailDistance = atr * 1.25;
         if (isLong) {
           const dynamicTrailStop = position.highWater - trailDistance;
           if (dynamicTrailStop > Number(position.stop)) {
@@ -289,7 +321,51 @@ export class PaperBroker {
         }
       }
 
+      const openFee = Number(position.openFee || 0);
+      const estimatedCloseFee = this.closeFee(position, mark);
+      this.state.paperDiagnostics.push({
+        checkedAt: Date.now(),
+        marketReceivedAt: Number(market.receivedAt) || null,
+        positionId: position.id,
+        symbol: position.symbol,
+        side: position.side,
+        openedAt: Number(position.openedAt) || null,
+        candleTs: Number(candle.ts) || null,
+        currentCandleIsOpen: market.currentCandleIsOpen ?? null,
+        entry,
+        mark,
+        stopBefore,
+        stopAfter: Number(position.stop),
+        candleHigh: high,
+        candleLow: low,
+        highWater: Number(position.highWater),
+        lowWater: Number(position.lowWater),
+        grossPnl: gross,
+        openFee,
+        estimatedCloseFee,
+        estimatedNetPnl: gross - openFee - estimatedCloseFee,
+        grossProfitThreshold: openFee * 1.5,
+        isInProfit,
+        atr,
+        trailDistance,
+        signal: signal ? {
+          side: signal.side,
+          score: signal.score,
+          rsi: signal.rsi,
+          emaFast: signal.emaFast,
+          emaSlow: signal.emaSlow,
+          movePct: signal.movePct,
+          atr: signal.atr,
+          candleTs: signal.candleTs
+        } : null,
+        exitReason: exit ? reason : null
+      });
+      if (this.state.paperDiagnostics.length > 5000) {
+        this.state.paperDiagnostics.splice(0, this.state.paperDiagnostics.length - 5000);
+      }
+
       if (exit) this.close(position, exit, reason);
     }
+    if (checkedAnyPosition) this.save();
   }
 }

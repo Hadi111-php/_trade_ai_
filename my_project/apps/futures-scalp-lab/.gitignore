@@ -1,5 +1,10 @@
 __pycache__/
 *.pyc
+ml_weights.json
+data/*.db
+
+# Live Hyperliquid snapshots are user-generated research logs, not source data.
+data/hyperliquid_live.csv
 
 # لاگ‌های حجیم بازتولیدپذیر commit نمی‌شوند؛ گزارش‌های کوچک برای داشبورد می‌مانند
 results/signals_*.jsonl

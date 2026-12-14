@@ -1,9 +1,15 @@
 import http from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize, sep } from 'node:path';
+import { copyFile, lstat, mkdir, readFile, readdir, realpath, rm, stat } from 'node:fs/promises';
+import { dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = normalize(fileURLToPath(new URL('.', import.meta.url))).replace(new RegExp(`${sep}$`), '');
+const OS_HOME = process.env.HOME || process.cwd();
+const FILE_ROOTS = {
+  termux: { label: 'Termux Home', path: OS_HOME },
+  shared: { label: 'حافظهٔ مشترک گوشی', path: join(OS_HOME, 'storage', 'shared') },
+  downloads: { label: 'Downloads گوشی', path: join(OS_HOME, 'storage', 'downloads') }
+};
 const PORT = Number(process.env.PORT || 8787);
 const BYBIT_BASE_URL = process.env.BYBIT_API_URL || process.env.BYBIT_BASE_URL || 'https://api.bybit.com';
 const OKX_BASE = 'https://www.okx.com/api/v5';
@@ -400,7 +406,158 @@ function readBody(req, maxBytes = 64 * 1024) {
   });
 }
 
+function isLoopbackRequest(req) {
+  const address = req.socket.remoteAddress || '';
+  const loopback = address === '127.0.0.1' || address === '::1' || address.startsWith('::ffff:127.');
+  if (!loopback) return false;
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  try {
+    const parsed = new URL(origin);
+    const host = (req.headers.host || '').toLowerCase();
+    return parsed.protocol === 'http:' && parsed.host.toLowerCase() === host &&
+      ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+function safeRelative(input = '') {
+  const value = String(input);
+  if (value.includes('\0') || value.includes('\\') || value.startsWith('/')) {
+    throw new Error('مسیر نامعتبر است');
+  }
+  const normalized = normalize(value || '.');
+  if (normalized === '..' || normalized.startsWith(`..${sep}`)) throw new Error('دسترسی به مسیر بیرون از ریشه مجاز نیست');
+  return normalized === '.' ? '' : normalized;
+}
+
+async function resolveFileRoot(id) {
+  const entry = FILE_ROOTS[id];
+  if (!entry) throw new Error('ریشهٔ فایل ناشناخته است');
+  const realRoot = await realpath(entry.path);
+  const rootStat = await stat(realRoot);
+  if (!rootStat.isDirectory()) throw new Error('ریشهٔ فایل در دسترس نیست');
+  return { id, label: entry.label, path: realRoot };
+}
+
+function withinRoot(rootPath, candidate) {
+  return candidate === rootPath || candidate.startsWith(`${rootPath}${sep}`);
+}
+
+async function resolveFilePath(root, relative = '') {
+  const rel = safeRelative(relative);
+  const target = normalize(join(root.path, rel));
+  if (!withinRoot(root.path, target)) throw new Error('مسیر بیرون از ریشهٔ مجاز است');
+  const actual = await realpath(target);
+  if (!withinRoot(root.path, actual)) throw new Error('پیوند نمادین بیرون از ریشهٔ مجاز رد شد');
+  return actual;
+}
+
+async function copyTreeSafe(source, destination) {
+  const info = await lstat(source);
+  if (info.isSymbolicLink()) throw new Error('انتقال symbolic link مجاز نیست');
+  if (info.isDirectory()) {
+    await mkdir(destination);
+    for (const name of await readdir(source)) {
+      await copyTreeSafe(join(source, name), join(destination, name));
+    }
+    return;
+  }
+  if (!info.isFile()) throw new Error('نوع فایل پشتیبانی نمی‌شود');
+  await copyFile(source, destination, 1); // COPYFILE_EXCL: never overwrite.
+}
+
+async function routeFiles(req, res, url) {
+  if (!isLoopbackRequest(req)) return json(res, 403, { ok: false, error: 'پنل فایل فقط از مرورگر همین گوشی و localhost قابل استفاده است' });
+  if (url.pathname === '/api/files/roots' && req.method === 'GET') {
+    const roots = [];
+    for (const [id, entry] of Object.entries(FILE_ROOTS)) {
+      try {
+        const root = await resolveFileRoot(id);
+        roots.push({ id, label: entry.label, available: true });
+      } catch {
+        roots.push({ id, label: entry.label, available: false });
+      }
+    }
+    return json(res, 200, { ok: true, roots });
+  }
+  if (url.pathname === '/api/files/list' && req.method === 'GET') {
+    try {
+      const root = await resolveFileRoot(url.searchParams.get('root'));
+      const relative = safeRelative(url.searchParams.get('path') || '');
+      const directory = await resolveFilePath(root, relative);
+      const info = await stat(directory);
+      if (!info.isDirectory()) return json(res, 400, { ok: false, error: 'مسیر انتخابی پوشه نیست' });
+      const entries = await readdir(directory, { withFileTypes: true });
+      const items = await Promise.all(entries.map(async item => {
+        let size = null;
+        let modified = null;
+        if (!item.isSymbolicLink()) {
+          try {
+            const itemStat = await lstat(join(directory, item.name));
+            size = itemStat.isFile() ? itemStat.size : null;
+            modified = itemStat.mtime.toISOString();
+          } catch { /* entry disappeared between readdir and stat */ }
+        }
+        return { name: item.name, type: item.isSymbolicLink() ? 'link' : item.isDirectory() ? 'directory' : item.isFile() ? 'file' : 'other', size, modified };
+      }));
+      items.sort((a, b) => Number(b.type === 'directory') - Number(a.type === 'directory') || a.name.localeCompare(b.name));
+      return json(res, 200, { ok: true, root: root.id, label: root.label, path: relative, parent: relative ? dirname(relative) === '.' ? '' : dirname(relative) : null, items });
+    } catch (error) {
+      return json(res, 400, { ok: false, error: error.message });
+    }
+  }
+  if (url.pathname === '/api/files/transfer' && req.method === 'POST') {
+    try {
+      const raw = await readBody(req, 32 * 1024);
+      const body = raw ? JSON.parse(raw) : {};
+      const { sourceRoot, destinationRoot, sourcePath = '', destinationPath = '', items, mode = 'copy' } = body;
+      if (!['copy', 'move'].includes(mode)) throw new Error('عملیات باید copy یا move باشد');
+      if (!Array.isArray(items) || !items.length || items.length > 100) throw new Error('یک تا ۱۰۰ مورد را انتخاب کن');
+      const fromRoot = await resolveFileRoot(sourceRoot);
+      const toRoot = await resolveFileRoot(destinationRoot);
+      const fromDir = await resolveFilePath(fromRoot, sourcePath);
+      const toDir = await resolveFilePath(toRoot, destinationPath);
+      if (!(await stat(fromDir)).isDirectory() || !(await stat(toDir)).isDirectory()) throw new Error('مبدأ و مقصد باید پوشه باشند');
+      const sources = [];
+      const destinations = [];
+      for (const name of items) {
+        if (typeof name !== 'string' || !name || name === '.' || name === '..' || name.includes('/') || name.includes('\\') || name.includes('\0') || name.length > 255) throw new Error('نام آیتم نامعتبر است');
+        const source = await resolveFilePath(fromRoot, join(sourcePath || '', name));
+        const sourceInfo = await lstat(source);
+        if (sourceInfo.isSymbolicLink() || (!sourceInfo.isFile() && !sourceInfo.isDirectory())) throw new Error(`نوع آیتم پشتیبانی نمی‌شود: ${name}`);
+        const destination = normalize(join(toDir, name));
+        if (!withinRoot(toRoot.path, destination)) throw new Error('مقصد بیرون از ریشه مجاز است');
+        if (destination === source || destination.startsWith(`${source}${sep}`)) throw new Error('پوشه داخل خودش کپی/منتقل نمی‌شود');
+        try { await lstat(destination); throw new Error(`در مقصد از قبل وجود دارد: ${name}`); }
+        catch (error) { if (error.code !== 'ENOENT') throw error; }
+        destinations.push(destination);
+        sources.push({ source, name, info: sourceInfo });
+      }
+      const completed = [];
+      for (let index = 0; index < sources.length; index += 1) {
+        const { source, name } = sources[index];
+        const destination = destinations[index];
+        try {
+          await copyTreeSafe(source, destination);
+          if (mode === 'move') await rm(source, { recursive: true, force: false });
+          completed.push(name);
+        } catch (error) {
+          await rm(destination, { recursive: true, force: true }).catch(() => {});
+          throw error;
+        }
+      }
+      return json(res, 200, { ok: true, mode, completed });
+    } catch (error) {
+      return json(res, 400, { ok: false, error: error.message });
+    }
+  }
+  return json(res, 404, { ok: false, error: 'API route not found' });
+}
+
 async function routeApi(req, res, url) {
+  if (url.pathname.startsWith('/api/files/')) return routeFiles(req, res, url);
   if (req.method === 'OPTIONS') {
     res.writeHead(204, headers());
     res.end();

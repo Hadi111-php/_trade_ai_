@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import atexit
 import json
 import math
 import os
@@ -22,7 +23,8 @@ from .config import LabConfig
 from .data import Candle, csv_candles
 from .indicators import build_snapshot
 from .logger import JsonlWriter, signal_to_record
-from .models import Signal, build_models
+from .models import AdaptiveMlModel, Signal, build_models
+from .progress import ProgressHeartbeat
 from .runner import DEFAULT_PARAMS
 from .validation import calibration, metrics, rank_methods
 
@@ -79,7 +81,7 @@ def fetch_last_closed(cfg: LabConfig) -> Optional[Candle]:
         from .data import bybit_last_closed
         return bybit_last_closed(cfg)
     url = (f"{cfg.binance_url}?symbol={cfg.symbol}&interval={cfg.timeframe}&limit=3")
-    with _urllib.urlopen(url, timeout=15) as resp:
+    with _urllib.urlopen(url, timeout=10) as resp:
         raw = _json.load(resp)
     if len(raw) < 2:
         return None
@@ -119,8 +121,25 @@ def run_auto(cfg: LabConfig) -> int:
 
     params = dict(DEFAULT_PARAMS)
     params["model_version"] = __version__
+    params["ml_horizon"] = max(1, cfg.horizon)
+    params["ml_fee_frac"] = 2 * cfg.fee_bps / 10_000
+    params["ml_weights_path"] = cfg.ml_weights_path
     seed = cfg.seeds[0] if cfg.seeds else 42
     models = build_models(params, seed)
+    ml_model = next((m for m in models if isinstance(m, AdaptiveMlModel)), None)
+    saved_weights = False
+
+    def persist_ml_weights():
+        nonlocal saved_weights
+        if ml_model is None or saved_weights:
+            return
+        try:
+            print(f"💾 Adaptive ML weights saved: {ml_model.save_weights(cfg.ml_weights_path)}")
+            saved_weights = True
+        except OSError as exc:
+            print(f"⚠️ ذخیرهٔ وزن‌های Adaptive ML ناموفق بود: {exc}")
+
+    atexit.register(persist_ml_weights)
     from collections import defaultdict
     last_fire = defaultdict(lambda: -10**9)
 
@@ -140,8 +159,15 @@ def run_auto(cfg: LabConfig) -> int:
     fee_frac = 2 * cfg.fee_bps / 10_000
     h = cfg.horizon
     tick = 0
+    signal_count = 0
+    heartbeat = ProgressHeartbeat(every=100, seconds=5.0)
+    exchange_status = ("Bybit API waiting" if cfg.data_mode == "bybit" else
+                       "Binance API waiting" if cfg.data_mode == "binance" else
+                       "CSV replay" if cfg.data_mode == "csv" else "synthetic/offline")
 
     def log_signal(sig: Signal):
+        nonlocal signal_count
+        signal_count += 1
         sw.write(signal_to_record(sig, cfg, seed))
         arrow = "🟢LONG " if sig.direction == 1 else "🔴SHORT"
         print(f"[{tick:4d}] SIGNAL {arrow} {sig.model_id:18s} "
@@ -161,9 +187,15 @@ def run_auto(cfg: LabConfig) -> int:
             try:
                 closed = fetch_last_closed(cfg)
             except Exception as e:
-                print(f"خطای شبکه: {e}")
+                exchange_status = f"API ERROR/retrying: {e}"
+                print(f"❌ خطای شبکهٔ صرافی ({cfg.data_mode}): {e}", flush=True)
                 closed = None
+            else:
+                exchange_status = f"{cfg.data_mode.upper()} API OK"
             if closed is None or (buf and closed.ts == buf[-1].ts):
+                heartbeat.update(tick, cfg.max_ticks,
+                                 buf[-1].c if buf else None, signal_count,
+                                 exchange_status)
                 time.sleep(max(cfg.interval, 1.0))
                 continue
             buf.append(closed)
@@ -173,6 +205,10 @@ def run_auto(cfg: LabConfig) -> int:
         tick += 1
 
         snaps = build_snapshot(buf, params)
+        from .regimes import attach_regimes
+        attach_regimes(buf, snaps, params)
+        from .hyperliquid_feed import attach_if_available
+        attach_if_available(buf, snaps, cfg)
         i = len(buf) - 1
         snap = snaps[i]
         if snap is None:
@@ -241,6 +277,14 @@ def run_auto(cfg: LabConfig) -> int:
 
         if engine:
             engine.tick(price, buf[i].ts)
+        if cfg.data_mode in ("synthetic", "csv"):
+            exchange_status = "offline replay"
+        heartbeat.update(tick, cfg.max_ticks, price, signal_count, exchange_status)
+
+    heartbeat.update(tick, cfg.max_ticks, buf[-1].c if buf else None,
+                     signal_count, exchange_status, force=True)
+    persist_ml_weights()
+    atexit.unregister(persist_ml_weights)
 
     sw.close()
     ow.close()

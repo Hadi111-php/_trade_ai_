@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Futures Scalp Lab</string>
+    <string name="title_activity_main">Futures Scalp Lab</string>
+    <string name="package_name">com.tradeai.futures</string>
+    <string name="custom_url_scheme">com.tradeai.futures</string>
+</resources>

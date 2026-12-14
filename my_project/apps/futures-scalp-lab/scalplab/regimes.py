@@ -255,6 +255,18 @@ def compute_regimes(candles: List[Candle], params: dict) -> List[Optional[dict]]
     return out
 
 
+def attach_regimes(candles: List[Candle], snapshots: list, params: dict) -> list:
+    """Add causal bull/bear/range source labels to indicator snapshots."""
+    regimes = compute_regimes(candles, params)
+    for snap, item in zip(snapshots, regimes):
+        if snap is None:
+            continue
+        name = item.get("regime") if item else None
+        snap["regime"] = {"uptrend": "bull", "downtrend": "bear",
+                          "sideways": "range"}.get(name, "range")
+    return snapshots
+
+
 def regime_bias(regime: str) -> int:
     """جهت ترجیحی هر حالت: +1 صعودی، -1 نزولی، 0 رنج."""
     if regime == "uptrend":

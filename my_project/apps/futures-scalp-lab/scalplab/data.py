@@ -5,9 +5,11 @@ import csv as _csv
 import json
 import math
 import random
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
-from typing import List
+from pathlib import Path
+from typing import List, Optional
 
 from .config import LabConfig
 
@@ -115,7 +117,7 @@ def binance_candles(cfg: LabConfig) -> List[Candle]:
     """کندل‌های زندهٔ Binance (فقط روی PC با اینترنت). خطا شفاف گزارش می‌شود."""
     url = f"{cfg.binance_url}?symbol={cfg.symbol}&interval={cfg.timeframe}&limit={cfg.candles}"
     try:
-        with urllib.request.urlopen(url, timeout=15) as resp:
+        with urllib.request.urlopen(url, timeout=10) as resp:
             raw = json.load(resp)
     except Exception as e:  # pragma: no cover - وابسته به شبکه
         raise RuntimeError(
@@ -127,32 +129,106 @@ def binance_candles(cfg: LabConfig) -> List[Candle]:
 
 
 def _bybit_interval(cfg: LabConfig) -> str:
-    return cfg.timeframe.replace("m", "") or "1"
+    """Convert friendly timeframes (15m, 1h) into Bybit V5 intervals."""
+    tf = cfg.timeframe.strip().lower()
+    if tf.endswith("m") and tf[:-1].isdigit():
+        return tf[:-1]
+    if tf.endswith("h") and tf[:-1].isdigit():
+        return str(int(tf[:-1]) * 60)
+    if tf.endswith("d") and tf[:-1].isdigit():
+        return "D" if tf[:-1] == "1" else str(int(tf[:-1]) * 1440)
+    if tf in ("w", "1w"):
+        return "W"
+    if tf in ("mo", "1mo", "1mth", "month"):
+        return "M"
+    if tf.isdigit():
+        return tf
+    raise ValueError(f"تایم‌فریم Bybit پشتیبانی نمی‌شود: {cfg.timeframe}")
+
+
+def _write_candles_csv(candles: List[Candle], output_path: str) -> str:
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = _csv.writer(f)
+        writer.writerow(("ts", "open", "high", "low", "close", "volume"))
+        for candle in candles:
+            writer.writerow((candle.ts, candle.o, candle.h, candle.l,
+                             candle.c, candle.v))
+    return str(path)
+
+
+def fetch_bybit(cfg: LabConfig, count: Optional[int] = None,
+                output_path: Optional[str] = None, opener=None,
+                page_size: int = 1000) -> List[Candle]:
+    """Download chronological Bybit V5 klines using backward pagination.
+
+    Public endpoint, no API key. Bybit returns newest-first pages of at most
+    1000 rows; `end` walks the cursor backwards without overlaps.
+    """
+    target = int(count if count is not None else cfg.candles)
+    if target <= 0:
+        raise ValueError("تعداد کندل باید مثبت باشد")
+    if not 1 <= page_size <= 1000:
+        raise ValueError("اندازهٔ صفحه باید بین 1 تا 1000 باشد")
+    interval = _bybit_interval(cfg)
+    open_url = opener or urllib.request.urlopen
+    by_ts = {}
+    end_ms = None
+    pages = 0
+    while len(by_ts) < target:
+        page_limit = min(page_size, target - len(by_ts))
+        query = {"category": cfg.bybit_category, "symbol": cfg.symbol,
+                 "interval": interval, "limit": page_limit}
+        if end_ms is not None:
+            query["end"] = end_ms
+        url = cfg.bybit_url + "?" + urllib.parse.urlencode(query)
+        try:
+            with open_url(url, timeout=10) as resp:
+                raw = json.load(resp)
+        except Exception as exc:
+            raise RuntimeError(
+                f"دانلود Bybit ناموفق شد؛ صفحهٔ {pages + 1}، timeout=10s: {exc}") from exc
+        if raw.get("retCode") != 0:
+            raise RuntimeError(f"خطای Bybit API: {raw.get('retCode')} {raw.get('retMsg')}")
+        rows = raw.get("result", {}).get("list", [])
+        if not rows:
+            break
+        timestamps = []
+        for row in rows:
+            candle = Candle(int(row[0]), float(row[1]), float(row[2]),
+                            float(row[3]), float(row[4]), float(row[5]))
+            by_ts[candle.ts] = candle
+            timestamps.append(candle.ts)
+        pages += 1
+        oldest = min(timestamps)
+        print(f"Bybit download: {min(len(by_ts), target)}/{target} candles "
+              f"({pages} page(s); oldest ts={oldest})", flush=True)
+        if len(rows) < page_limit or end_ms is not None and oldest >= end_ms:
+            # A short page means the exchange has no more older records.
+            if len(by_ts) < target:
+                break
+        end_ms = oldest - 1
+
+    candles = sorted(by_ts.values(), key=lambda candle: candle.ts)[-target:]
+    if len(candles) < target:
+        raise RuntimeError(f"Bybit فقط {len(candles)} از {target} کندل در دسترس داشت")
+    if output_path:
+        saved = _write_candles_csv(candles, output_path)
+        print(f"Saved {len(candles)} Bybit candles to {saved}", flush=True)
+    return candles
 
 
 def bybit_candles(cfg: LabConfig) -> List[Candle]:
-    """کندل‌های زندهٔ Bybit (v5, عمومی، بدون کلید). جدیدترین اول → برعکس می‌کنیم."""
-    url = (f"{cfg.bybit_url}?category={cfg.bybit_category}&symbol={cfg.symbol}"
-           f"&interval={_bybit_interval(cfg)}&limit={cfg.candles}")
-    try:
-        with urllib.request.urlopen(url, timeout=15) as resp:
-            raw = json.load(resp)
-        rows = raw["result"]["list"]
-    except Exception as e:  # pragma: no cover - وابسته به شبکه
-        raise RuntimeError(
-            f"دسترسی به Bybit ممکن نشد ({e}). فقط روی PC با اینترنت؛ "
-            f"برای بدون شبکه از --data synthetic/csv استفاده کن.") from e
-    out = [Candle(int(r[0]), float(r[1]), float(r[2]), float(r[3]),
-                  float(r[4]), float(r[5])) for r in rows]
-    out.reverse()
-    return out
+    """Fetch requested chronological candles from public Bybit V5 API."""
+    return fetch_bybit(cfg, count=cfg.candles)
 
 
 def bybit_last_closed(cfg: LabConfig):
     """آخر کندلِ بستهٔ Bybit (برای حالت auto)."""
     url = (f"{cfg.bybit_url}?category={cfg.bybit_category}&symbol={cfg.symbol}"
            f"&interval={_bybit_interval(cfg)}&limit=3")
-    with urllib.request.urlopen(url, timeout=15) as resp:
+    with urllib.request.urlopen(url, timeout=10) as resp:
         raw = json.load(resp)
     rows = raw["result"]["list"]
     if len(rows) < 2:

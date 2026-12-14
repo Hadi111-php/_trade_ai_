@@ -1,0 +1,61 @@
+name: Android APK
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'my_project/apps/futures-pwa/**'
+      - '.github/workflows/android-apk.yml'
+  push:
+    branches: [main, 'arena/**']
+    paths:
+      - 'my_project/apps/futures-pwa/**'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  debug-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: my_project/apps/futures-pwa
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: my_project/apps/futures-pwa/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v4
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run android:apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: futures-scalp-lab-debug-apk
+          path: my_project/apps/futures-pwa/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish branch APK download
+        if: github.event_name == 'push' && github.ref == 'refs/heads/arena/cf20abcf-trade-ai'
+        working-directory: my_project/apps/futures-pwa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="apk-debug-${GITHUB_SHA::12}"
+          gh release create "$tag" \
+            android/app/build/outputs/apk/debug/app-debug.apk#futures-scalp-lab-debug.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Futures Scalp Lab Debug APK (${GITHUB_SHA::7})" \
+            --notes "Standalone Android debug APK built from branch arena/cf20abcf-trade-ai. For testing; not a Play Store release." \
+            --prerelease \
+            --target "$GITHUB_SHA"

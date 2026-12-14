@@ -34,6 +34,10 @@ def eval_candles(candles: List[Candle], cfg: LabConfig, horizon: int,
     params = dict(DEFAULT_PARAMS)
     params["model_version"] = __version__
     snaps = build_snapshot(candles, params)
+    from .regimes import attach_regimes
+    attach_regimes(candles, snaps, params)
+    from .hyperliquid_feed import attach_if_available
+    attach_if_available(candles, snaps, cfg)
     models = build_models(params, seed)
     n = len(candles)
     fee_frac = 2 * cfg.fee_bps / 10_000

@@ -18,7 +18,12 @@ cd _trade_ai_/my_project
 ```powershell
 cd _trade_ai_/my_project/apps/futures-scalp-lab
 python -m scalplab selftest
-python -m scalplab trader --data synthetic --symbol BTCUSDT --tf 1m --max-ticks 1500 --run-id trader-demo-1
+```
+
+خودآزمایی فقط از فایل‌های موقت داخلی استفاده می‌کند و داده‌ای در دیتابیس عملیاتی ثبت نمی‌کند. برای اجرای موتور با فید واقعی بازار، پس از پایان selftest آن را در فرمان جداگانه اجرا کن:
+
+```powershell
+python -m scalplab live --symbol BTCUSDT --coin BTC
 ```
 
 ### لینوکس / WSL
