@@ -4,6 +4,8 @@
 """
 from __future__ import annotations
 
+import json
+
 import tempfile
 
 from .config import LabConfig
@@ -61,6 +63,19 @@ def _test_engine() -> bool:
         e.on_signal(1, 100.0, k, f"m{k}", 0.6)
     if len(e.positions) != 4:
         print(f"  FAIL max_concurrent: {len(e.positions)} != 4"); ok = False
+
+    # ۱ب) کارمزد باید روی نوشنال (با اهرم) محاسبه شود، نه روی حجم بدون اهرم
+    e = RiskEngine(RiskConfig(leverage=3.0, adaptive=False, stop_pct=0.5, trail_pct=0.3),
+                   fee_bps=4)
+    e.on_signal(1, 100.0, 0, "lev", 0.7)
+    e.tick(101.0, 1, reversal_detected=True, reversal_reason="test")
+    if not e.closed:
+        print("  FAIL leverage fee: position not closed"); ok = False
+    else:
+        c = e.closed[0]
+        # ناخالص 1%×3 = 3٪ ؛ کارمزد 2×4bps×3 = 0.24٪ ؛ خالص 2.76٪
+        if abs(c["gross_pct"] - 3.0) > 1e-6 or abs(c["fee_pct"] - 0.24) > 1e-6 or abs(c["net_pct"] - 2.76) > 1e-6:
+            print(f"  FAIL leverage fee: {c}"); ok = False
 
     # ۲) trailing stop سود را قفل می‌کند
     e = RiskEngine(RiskConfig(stop_pct=0.005, trail_pct=0.003), fee_bps=0)
@@ -127,6 +142,54 @@ def _test_regimes() -> bool:
     return True
 
 
+def _test_cloud_signals() -> bool:
+    from .cloud_signals import build_signal, BAR_MS
+    from .data import Candle
+    ok = True
+    now_ms = 1_800_000_000_000.0
+    base_ts = int(now_ms // BAR_MS) * BAR_MS - 40 * BAR_MS  # last closed candle ≈ 1h ago
+
+    def series(n, last_ts_offset=0):
+        out, price = [], 100.0
+        for i in range(n):
+            o = price
+            price = price * 1.002 + (0.4 if i % 7 == 0 else 0.0)
+            out.append(Candle(ts=base_ts + i * BAR_MS, o=o, h=price * 1.003, l=o * 0.997,
+                              c=price, v=100.0 + (300 if i == n - 1 else 0)))
+        return out
+
+    # ۱) خطای شبکه → NO_DATA، بدون قیمت ساختگی
+    def broken(_symbol):
+        raise RuntimeError("network down")
+    sig = build_signal("BTCUSDT", now_ms, fetcher=broken)
+    if sig["status"] != "NO_DATA" or sig["price"] is not None or sig["side"] != "WAIT":
+        print(f"  FAIL no-data: {sig}"); ok = False
+
+    # ۲) کندل ~۵۰ ساعت قدیمی → STALE، سیگنال WAIT
+    old = series(40)
+    stale_fetch = lambda _s: ([Candle(ts=c.ts - 50 * BAR_MS, o=c.o, h=c.h, l=c.l, c=c.c, v=c.v) for c in old], "TEST")
+    sig = build_signal("BTCUSDT", now_ms, fetcher=stale_fetch)
+    if sig["status"] != "STALE" or sig["side"] != "WAIT" or sig["price"] is not None:
+        print(f"  FAIL stale: {sig['status']} {sig['side']}"); ok = False
+
+    # ۳) کندل تشکیل‌نشده حذف می‌شود و قیمت = آخرین کندل بسته
+    fresh = series(40)
+    forming = Candle(ts=int(now_ms // BAR_MS) * BAR_MS, o=1, h=1, l=1, c=999.0, v=1)
+    live_fetch = lambda _s: (fresh + [forming], "TEST")
+    sig = build_signal("BTCUSDT", now_ms, fetcher=live_fetch)
+    if sig["status"] != "OK" or abs(sig["price"] - fresh[-1].c) > 1e-6:
+        print(f"  FAIL live/forming: status={sig['status']} price={sig['price']}"); ok = False
+    if "SIMULATED" in json.dumps(sig):
+        print("  FAIL: simulated marker found"); ok = False
+
+    # ۴) کندل کم → INSUFFICIENT
+    short_fetch = lambda _s: (series(5), "TEST")
+    sig = build_signal("BTCUSDT", now_ms, fetcher=short_fetch)
+    if sig["status"] != "INSUFFICIENT" or sig["price"] is not None:
+        print(f"  FAIL insufficient: {sig['status']}"); ok = False
+    return ok
+
+
 def run_selftest() -> int:
     ok1 = _test_causality()
     print("causality (no lookahead):", "PASS" if ok1 else "FAIL")
@@ -136,6 +199,8 @@ def run_selftest() -> int:
     print("risk engine (max4/trail/stop/cb):", "PASS" if ok3 else "FAIL")
     ok4 = _test_regimes()
     print("regimes + trader discipline:", "PASS" if ok4 else "FAIL")
-    all_ok = ok1 and ok2 and ok3 and ok4
+    ok5 = _test_cloud_signals()
+    print("cloud signals (real candles only, no fake price):", "PASS" if ok5 else "FAIL")
+    all_ok = ok1 and ok2 and ok3 and ok4 and ok5
     print("SELFTEST:", "PASS" if all_ok else "FAIL")
     return 0 if all_ok else 1

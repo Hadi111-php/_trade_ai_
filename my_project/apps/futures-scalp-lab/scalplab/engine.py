@@ -46,6 +46,8 @@ class RiskConfig:
 class RiskEngine:
     def __init__(self, rc: RiskConfig, fee_bps: float, writer=None):
         self.rc = rc
+        # کارمزد ورود + خروج به‌صورت کسری از «نوشنال». نوشنال = حجم × اهرم،
+        # پس نسبت به مارجین (همان مبنای سود ناخالص) باید در اهرم ضرب شود.
         self.fee_frac = 2 * fee_bps / 10_000
         self.w = writer
         self.positions: List[Position] = []
@@ -55,6 +57,9 @@ class RiskEngine:
         self.session_losses = 0
         self.consecutive_losses = 0
         self.events: List[dict] = []
+
+    def round_trip_fee_on_margin(self, leverage: float) -> float:
+        return self.fee_frac * leverage
 
     def _log(self, ev: dict):
         self.events.append(ev)
@@ -147,7 +152,8 @@ class RiskEngine:
             return
         self.positions.remove(p)
         gross = p.direction * (price - p.entry) / p.entry * p.leverage
-        net = gross - self.fee_frac
+        fee = self.round_trip_fee_on_margin(p.leverage)
+        net = gross - fee
         is_loss = net < 0
         if is_loss:
             self.session_losses += 1
@@ -158,7 +164,8 @@ class RiskEngine:
         dollar_pnl = net * p.size_quote
         rec = {"type": "close", "ts": ts, "model_id": p.model_id,
                "direction": p.direction, "entry": p.entry, "exit": price,
-               "gross_pct": round(gross * 100, 3), "net_pct": round(net * 100, 3),
+               "gross_pct": round(gross * 100, 3), "fee_pct": round(fee * 100, 4),
+               "net_pct": round(net * 100, 3),
                "pnl_usd": round(dollar_pnl, 3),
                "loss": is_loss, "reason": reason,
                "consecutive_losses": self.consecutive_losses,
