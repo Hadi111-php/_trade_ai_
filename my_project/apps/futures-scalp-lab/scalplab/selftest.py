@@ -190,6 +190,83 @@ def _test_cloud_signals() -> bool:
     return ok
 
 
+def _test_security_and_platform() -> bool:
+    import os
+    import stat
+    import tempfile
+    from .api_auth import bind_host, check_request
+    from .platform_guard import WakeLock, Heartbeat, self_ping
+    ok = True
+
+    def expect(cond, msg):
+        nonlocal ok
+        if not cond:
+            print(f"  FAIL {msg}"); ok = False
+
+    TOKEN = "s3cret-token-123"
+    # ۱) توکن تنظیم‌شده: بدون توکن → 401، توکن غلط → 401
+    d = check_request({}, "203.0.113.9", TOKEN)
+    expect(d is not None and d[0] == 401, f"no token must be 401, got {d}")
+    d = check_request({"X-API-Token": "wrong"}, "127.0.0.1", TOKEN)
+    expect(d is not None and d[0] == 401, f"wrong token must be 401, got {d}")
+    # ۲) توکن صحیح از هر دو راه (X-API-Token و Bearer) → مجاز
+    expect(check_request({"X-API-Token": TOKEN}, "203.0.113.9", TOKEN) is None, "X-API-Token ok must pass")
+    expect(check_request({"Authorization": f"Bearer {TOKEN}"}, "203.0.113.9", TOKEN) is None, "Bearer ok must pass")
+    expect(check_request({"Authorization": f"bearer {TOKEN}  "}, "10.0.0.2", TOKEN) is None, "bearer case/space")
+    d = check_request({"Authorization": "Basic abc"}, "127.0.0.1", TOKEN)
+    expect(d is not None and d[0] == 401, "non-bearer auth must be 401")
+    # ۳) توکن تنظیم‌نشده: فقط loopback؛ بقیه 403
+    expect(check_request({}, "127.0.0.1", "") is None, "unset token + loopback must pass")
+    expect(check_request({}, "::1", "") is None, "unset token + ipv6 loopback must pass")
+    d = check_request({}, "192.168.1.20", "")
+    expect(d is not None and d[0] == 403, f"unset token + LAN must be 403, got {d}")
+    # ۴) آدرس bind
+    expect(bind_host("") == "127.0.0.1", "no token -> loopback bind")
+    expect(bind_host(TOKEN) == "0.0.0.0", "token -> all-interface bind")
+
+    # ۵) Wake-lock: با دستورهای ساختگی termux-wake-lock/unlock روی PATH، باید اجرا و آزاد شوند
+    with tempfile.TemporaryDirectory() as tmp:
+        log = os.path.join(tmp, "calls.log")
+        for name, tag in (("termux-wake-lock", "LOCK"), ("termux-wake-unlock", "UNLOCK")):
+            path = os.path.join(tmp, name)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(f"#!/bin/sh\necho {tag} >> '{log}'\n")
+            os.chmod(path, os.stat(path).st_mode | stat.S_IEXEC)
+        old_path = os.environ.get("PATH", "")
+        os.environ["PATH"] = tmp + os.pathsep + old_path
+        try:
+            msgs = []
+            wl = WakeLock(log=msgs.append)
+            expect(wl.available, "fake termux-wake-lock must be found")
+            expect(wl.acquire() is True and wl.active, "acquire must succeed")
+            expect(wl.acquire() is True, "second acquire is idempotent")
+            wl.release()
+            wl.release()  # idempotent
+            with open(log, encoding="utf-8") as f:
+                calls = f.read().split()
+            expect(calls == ["LOCK", "UNLOCK"], f"expected LOCK then UNLOCK once, got {calls}")
+        finally:
+            os.environ["PATH"] = old_path
+
+    # ۶) بدون Termux: no-op بدون استثنا
+    os.environ["PATH"] = "/nonexistent-dir-for-test"
+    try:
+        wl = WakeLock(log=lambda _m: None)
+        expect(not wl.available and wl.acquire() is False, "no termux -> acquire False, no crash")
+        wl.release()
+    finally:
+        os.environ["PATH"] = old_path
+
+    # ۷) Heartbeat و self_ping
+    beats = []
+    hb = Heartbeat(every_sec=0, log=beats.append)
+    for k in range(3):
+        hb.beat(f"t={k}")
+    expect(hb.beats == 3 and len(beats) == 3, "heartbeat logs every beat when every=0")
+    expect(self_ping("http://127.0.0.1:1/api/ping", timeout=0.5) is False, "unreachable self_ping -> False, no raise")
+    return ok
+
+
 def run_selftest() -> int:
     ok1 = _test_causality()
     print("causality (no lookahead):", "PASS" if ok1 else "FAIL")
@@ -201,6 +278,8 @@ def run_selftest() -> int:
     print("regimes + trader discipline:", "PASS" if ok4 else "FAIL")
     ok5 = _test_cloud_signals()
     print("cloud signals (real candles only, no fake price):", "PASS" if ok5 else "FAIL")
-    all_ok = ok1 and ok2 and ok3 and ok4 and ok5
+    ok6 = _test_security_and_platform()
+    print("API token auth (401/403/bind) + wake-lock + heartbeat:", "PASS" if ok6 else "FAIL")
+    all_ok = ok1 and ok2 and ok3 and ok4 and ok5 and ok6
     print("SELFTEST:", "PASS" if all_ok else "FAIL")
     return 0 if all_ok else 1

@@ -147,6 +147,9 @@ def run_auto(cfg: LabConfig) -> int:
         print(f"[{tick:4d}] SIGNAL {arrow} {sig.model_id:18s} "
               f"conf={sig.confidence:.2f} px={sig.entry_price} ({sig.reason})")
 
+    from .platform_guard import Heartbeat
+    hb = Heartbeat(every_sec=60.0)
+
     while tick < cfg.max_ticks:
         # کندل بعدی
         if cfg.data_mode == "synthetic":
@@ -171,6 +174,7 @@ def run_auto(cfg: LabConfig) -> int:
         if len(buf) > maxbuf:
             buf.pop(0)
         tick += 1
+        hb.beat(f"tick={tick}/{cfg.max_ticks}")
 
         snaps = build_snapshot(buf, params)
         i = len(buf) - 1

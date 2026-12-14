@@ -21,6 +21,13 @@ from flask import Flask, jsonify, request, send_from_directory
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scalplab.cloud_signals import build_signal  # noqa: E402
+from scalplab.api_auth import TOKEN_ENV, bind_host, check_request  # noqa: E402
+from scalplab.platform_guard import WakeLock, self_ping  # noqa: E402
+
+PORT = int(os.environ.get("PORT", 8899))
+API_TOKEN = os.environ.get(TOKEN_ENV, "").strip()
+KEEPALIVE_EVERY_CYCLES = 15   # حلقه هر ~10 ثانیه؛ ۱۵ چرخه ≈ ۲.۵ دقیقه
+LAST_SELF_PING_OK = None
 
 app = Flask(__name__)
 
@@ -38,7 +45,7 @@ SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "BNBUSDT"]
 
 def background_scanner_and_watchdog():
     """ترد پس‌زمینه اسکن دائم و پایش ضد خواب (Anti-Sleep Loop)"""
-    global LATEST_SIGNALS, LAST_PING_TIME, WATCHDOG_CYCLES
+    global LATEST_SIGNALS, LAST_PING_TIME, WATCHDOG_CYCLES, LAST_SELF_PING_OK
     while True:
         try:
             WATCHDOG_CYCLES += 1
@@ -50,9 +57,12 @@ def background_scanner_and_watchdog():
                 LATEST_SIGNALS[sym] = build_signal(sym)
                 time.sleep(0.5)
 
-            # هر ۵ دقیقه یک سلف‌پینگ سبک برای جلوگیری از رفتن به حالت خواب
-            if WATCHDOG_CYCLES % 15 == 0:
-                pass
+            # Keep-Alive: درخواست loopback به خود سرور تا پشتهٔ شبکه و حلقه فعال بماند
+            if WATCHDOG_CYCLES % KEEPALIVE_EVERY_CYCLES == 0:
+                LAST_SELF_PING_OK = self_ping(f"http://127.0.0.1:{PORT}/api/ping")
+                ok_count = sum(1 for v in LATEST_SIGNALS.values() if v.get("status") == "OK")
+                print(f"♥ keep-alive cycle={WATCHDOG_CYCLES} self_ping={LAST_SELF_PING_OK} "
+                      f"ok_signals={ok_count}/{len(LATEST_SIGNALS)}", flush=True)
 
         except Exception as e:
             print(f"⚠️ خطای واچ‌داگ: {e}", file=sys.stderr)
@@ -63,6 +73,24 @@ def background_scanner_and_watchdog():
 # راه‌اندازی ترد در پس‌زمینه
 scanner_thread = threading.Thread(target=background_scanner_and_watchdog, daemon=True)
 scanner_thread.start()
+
+
+# ===================== احراز هویت =====================
+
+PROTECTED_PATHS = ("/api/order", "/api/export")
+PROTECTED_PREFIXES = ("/api/trades/",)
+
+
+@app.before_request
+def require_api_token():
+    path = request.path
+    if path not in PROTECTED_PATHS and not path.startswith(PROTECTED_PREFIXES):
+        return None
+    denied = check_request(request.headers, request.remote_addr, API_TOKEN)
+    if denied:
+        status, message = denied
+        return jsonify({"status": "error", "message": message}), status
+    return None
 
 
 # ===================== اندپوینت‌های API سرور =====================
@@ -129,7 +157,7 @@ def manage_account_trades(account_id):
 
 @app.route("/api/order", methods=["POST"])
 def execute_order():
-    """دریافت درخواست سفارش ترید واقعی از داشبورد و ارسال به صرافی"""
+    """ثبت درخواست سفارش (DRY RUN): فقط در دیتای حساب ثبت می‌شود و به صرافی ارسال نمی‌شود"""
     data = request.get_json() or {}
     account_id = data.get("account_id", "hadi")
     symbol = data.get("symbol", "BTCUSDT")
@@ -171,6 +199,16 @@ def export_all():
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 8899))
-    print(f"🚀 Cloud Signal Server running on port {port}...")
-    app.run(host="0.0.0.0", port=port, debug=False)
+    host = bind_host(API_TOKEN)
+    wake = WakeLock()
+    wake.install_exit_hooks()
+    wake.acquire()
+    if API_TOKEN:
+        print(f"🔐 احراز هویت فعال است ({TOKEN_ENV}). bind روی {host}:{PORT}")
+    else:
+        print(f"⚠️  {TOKEN_ENV} تنظیم نشده؛ فقط loopback مجاز است. bind روی {host}:{PORT}")
+    print(f"🚀 Cloud Signal Server running on {host}:{PORT}...")
+    try:
+        app.run(host=host, port=PORT, debug=False)
+    finally:
+        wake.release()

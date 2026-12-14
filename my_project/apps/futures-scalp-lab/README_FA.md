@@ -166,3 +166,24 @@ bash deploy/install-vps.sh
 1. اجرای `--data binance` یا CSV واقعی برای out-of-sample.
 2. افزودن مدل خارجی (Ollama/LLM sentiment) به registry به‌عنوان یک خانوادهٔ دیگر.
 3. meta-learner کوچک: ورودی = اسنپ‌شات ثبت‌شده، خروجی = احتمال hit (از jsonlها).
+
+## ۷) اجرا روی گوشی (Termux) و امنیت سرور ابری
+
+```bash
+pkg update && pkg install python git termux-api   # termux-api برای wake-lock (+ اپ Termux:API)
+pip install -r requirements-cloud.txt              # فقط برای cloud_signal_server (Flask)
+
+# سرور ابری — با توکن (دسترسی از شبکه) یا بدون توکن (فقط 127.0.0.1)
+export SCALPLAB_API_TOKEN="$(python3 -c 'import secrets;print(secrets.token_hex(24))')"
+python3 cloud_signal_server.py
+
+# موتور PAPER با نگه‌داشتن پردازنده (wake-lock خودکار در Termux)
+python3 -m scalplab auto --data binance --symbol BTCUSDT --tf 1m --interval 5 --forever
+```
+
+- `SCALPLAB_API_TOKEN` را تنظیم کن و درخواست‌ها را با `X-API-Token: <token>` یا `Authorization: Bearer <token>` بفرست. بدون توکن معتبر، `/api/order`، `/api/trades/*` و `/api/export` کد **401** می‌گیرند.
+- اگر توکن تنظیم نشده باشد، سرور فقط روی `127.0.0.1` bind می‌شود و درخواست از بیرون با **403** رد می‌شود.
+- `/api/health`، `/api/ping` و `/api/signals` عمومی هستند (فقط خواندنی).
+- Keep-Alive: هر ~۲.۵ دقیقه یک ping به خود سرور و هر ۶۰ ثانیه heartbeat در حلقه `auto` چاپ می‌شود.
+- Wake-lock هنگام شروع گرفته و هنگام خروج (Ctrl-C، SIGTERM یا پایان برنامه) با `termux-wake-unlock` آزاد می‌شود. خارج از Termux هیچ کاری نمی‌کند.
+- برای جلوگیری از قطع شدن در اندروید، بهینه‌سازی باتری را برای Termux خاموش کن.
