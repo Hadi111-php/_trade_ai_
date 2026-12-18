@@ -1,0 +1,31 @@
+{
+  "status": "UNVERIFIED",
+  "status_reason": "manifest ندارد؛ منشأ Futures تأیید نشده است",
+  "note": "UNVERIFIED: منشأ Futures این فایل تأیید نشده است. فقط برای آماده‌سازی و تحقیق؛ نتیجه نباید به‌عنوان داده Bybit/Bitunix Futures گزارش شود.",
+  "source_file": "BTC_OHLCV_15m.csv",
+  "sha256": "33839c721e4b42caa3670f7a4cb783689cf7d75c417b37a989a0c4324db13f77",
+  "timeframe": "15m",
+  "rows_total": 227143,
+  "candles": 227143,
+  "rejected": 0,
+  "gap_segments": 21,
+  "missing_bars": 1049,
+  "split_method": "chronological by candle index, 70/15/15, no shuffling, gaps not filled",
+  "splits": {
+    "train": {
+      "from": "2020-01-01T00:00:00Z",
+      "to": "2024-07-15T22:30:00Z",
+      "candles": 159000
+    },
+    "validation": {
+      "from": "2024-07-15T22:45:00Z",
+      "to": "2025-07-14T21:00:00Z",
+      "candles": 34071
+    },
+    "test": {
+      "from": "2025-07-14T21:15:00Z",
+      "to": "2026-07-04T23:45:00Z",
+      "candles": 34072
+    }
+  }
+}
