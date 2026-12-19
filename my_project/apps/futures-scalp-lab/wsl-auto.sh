@@ -42,6 +42,6 @@ fi
 # ۳) اجرا
 cd "$LAB" || exit 1
 echo "== اجرای AUTO (PAPER) — بدون سفارش واقعی =="
-exec python3 -m scalplab auto --data binance --symbol BTCUSDT --tf 1m --interval 5 \
-    --forever --trade --size 100 --leverage 3 --max-concurrent 4 --cb-losses 2 \
+exec python3 -m scalplab auto --data bybit --symbol BTCUSDT --tf 1m --interval 5 \
+    --forever --trade --size 100 --leverage 5 --max-concurrent 4 --cb-losses 2 \
     --stop-pct 0.005 --trail-pct 0.003

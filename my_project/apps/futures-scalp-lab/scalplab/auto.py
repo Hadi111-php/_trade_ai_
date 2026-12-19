@@ -29,63 +29,10 @@ from .validation import calibration, metrics, rank_methods
 MAXBUF = 800
 
 
-class SyntheticStream:
-    """تولید جریانی کندل با رژیم متغیر (همان منطق synthetic_candles)."""
-
-    def __init__(self, seed: int, start: float = 30000.0):
-        self.rng = random.Random(seed)
-        self.price = start
-        self.ts = 1_700_000_000_000
-        self.remain = 0
-        self.drift = 0.0
-        self.mr = 0.0
-        self.anchor = start
-        self.regime = "chop"
-
-    def next(self) -> Candle:
-        rng = self.rng
-        if self.remain <= 0:
-            self.regime = rng.choice(["trend", "trend", "meanrev", "chop", "chop"])
-            self.remain = rng.randint(80, 300)
-            self.anchor = self.price
-            if self.regime == "trend":
-                self.drift = rng.choice([-1, 1]) * rng.uniform(0.00004, 0.0002)
-                self.mr = 0.0
-            elif self.regime == "meanrev":
-                self.drift, self.mr = 0.0, rng.uniform(0.05, 0.15)
-            else:
-                self.drift, self.mr = 0.0, 0.0
-        self.remain -= 1
-        vol = 0.0006 * rng.uniform(0.6, 1.8)
-        shock = rng.gauss(0, 8 * vol) if rng.random() < 0.01 else 0.0
-        ret = self.drift + rng.gauss(0, vol) + shock
-        if self.regime == "meanrev":
-            ret -= self.mr * (self.price - self.anchor) / self.price
-        o = self.price
-        c = o * math.exp(ret)
-        hi = max(o, c) * (1 + abs(rng.gauss(0, vol)) * 0.5)
-        lo = min(o, c) * (1 - abs(rng.gauss(0, vol)) * 0.5)
-        v = rng.uniform(50, 200)
-        self.ts += 60_000
-        candle = Candle(self.ts, round(o, 2), round(hi, 2), round(lo, 2),
-                        round(c, 2), round(v, 2))
-        self.price = c
-        return candle
-
-
 def fetch_last_closed(cfg: LabConfig) -> Optional[Candle]:
-    """آخر کندلِ «بسته» (Binance یا Bybit). فقط خواندنی."""
-    if cfg.data_mode == "bybit":
-        from .data import bybit_last_closed
-        return bybit_last_closed(cfg)
-    url = (f"{cfg.binance_url}?symbol={cfg.symbol}&interval={cfg.timeframe}&limit=3")
-    with _urllib.urlopen(url, timeout=15) as resp:
-        raw = _json.load(resp)
-    if len(raw) < 2:
-        return None
-    r = raw[-2]
-    return Candle(int(r[0]), float(r[1]), float(r[2]), float(r[3]),
-                  float(r[4]), float(r[5]))
+    """آخر کندلِ «بسته» از Bybit. فقط خواندنی."""
+    from .data import bybit_last_closed
+    return bybit_last_closed(cfg)
 
 
 def run_auto(cfg: LabConfig) -> int:
@@ -130,11 +77,8 @@ def run_auto(cfg: LabConfig) -> int:
     per_model = defaultdict(list)
 
     # منبع جریان
-    stream = None
     csv_rows = None
-    if cfg.data_mode == "synthetic":
-        stream = SyntheticStream(seed)
-    elif cfg.data_mode == "csv":
+    if cfg.data_mode == "csv":
         csv_rows = iter(csv_candles(cfg))
 
     fee_frac = 2 * cfg.fee_bps / 10_000
@@ -152,15 +96,13 @@ def run_auto(cfg: LabConfig) -> int:
 
     while tick < cfg.max_ticks:
         # کندل بعدی
-        if cfg.data_mode == "synthetic":
-            buf.append(stream.next())
-        elif cfg.data_mode == "csv":
+        if cfg.data_mode == "csv":
             try:
                 buf.append(next(csv_rows))
             except StopIteration:
                 print("پایان فایل CSV.")
                 break
-        else:  # binance: فقط کندل بسته؛ درخواست سبک
+        else:  # bybit: فقط کندل بسته؛ درخواست سبک
             try:
                 closed = fetch_last_closed(cfg)
             except Exception as e:
@@ -261,13 +203,11 @@ def run_auto(cfg: LabConfig) -> int:
 
 
 def _label(cfg: LabConfig) -> str:
-    if cfg.data_mode == "binance":
-        return ("دادهٔ واقعی Binance (فقط خواندنی) — PAPER؛ هنوز سود واقعی نیست")
     if cfg.data_mode == "bybit":
         return ("دادهٔ واقعی Bybit (فقط خواندنی) — PAPER؛ هنوز سود واقعی نیست")
     if cfg.data_mode == "csv":
         return "بازپخش دادهٔ CSV واقعی — PAPER؛ هنوز سود واقعی نیست"
-    return "دادهٔ مصنوعی — فقط اعتبارسنجی مکانیزم؛ NOT real market"
+    return "دادهٔ واقعی CSV — PAPER؛ هنوز سود واقعی نیست"
 
 
 def write_auto_report(cfg: LabConfig, per_method: dict) -> str:

@@ -26,7 +26,7 @@ my_project/
     │   ├── TRADER_ROLE.md       ← نقش معامله‌گر فیوچرز (تفصیلی)
     │   └── README_FA.md          ← راهنمای کامل سکالپ‌لب
     └── futures-pwa/             ← 📱 PWA جاوااسکریپت: داشبورد زنده + پوکسی چند صرافی
-        ├── server.js            ← سرور پوکسی Bybit/OKX/Binance/CoinGecko
+        ├── server.js            ← سرور پوکسی Bybit (فقط Bybit)
         ├── src/js/              ← استراتژی، broker، view، chart …
         └── README.md
 ```
@@ -43,7 +43,7 @@ cd _trade_ai_/my_project
 # ۲. موتور پایتون (سکالپ‌لب) — نیازی به pip/numpy ندارد
 cd apps/futures-scalp-lab
 python3 -m scalplab selftest                       # خودآزمایی (باید PASS باشد)
-python3 -m scalplab trader --data synthetic \
+python3 -m scalplab trader --data csv --csv data/btcusdt_1h_bybit.csv \
     --symbol BTCUSDT --tf 1m --max-ticks 1500 --run-id trader-demo-1
 
 # ۳. PWA جاوااسکریپت (از Microsoft/Windows/PC)
@@ -63,7 +63,7 @@ npm install && npm start                           # http://localhost:8787
 **[`apps/futures-scalp-lab/TRADER_ROLE.md`](apps/futures-scalp-lab/TRADER_ROLE.md)**.
 
 ```bash
-python3 -m scalplab trader --data binance --symbol BTCUSDT --tf 1m --interval 5 --forever
+python3 -m scalplab trader --data bybit --symbol BTCUSDT --tf 1m --interval 5 --forever
 ```
 
 ---
@@ -73,7 +73,7 @@ python3 -m scalplab trader --data binance --symbol BTCUSDT --tf 1m --interval 5 
 | اپلیکیشن | کار |
 |---|---|
 | **`futures-scalp-lab`** | موتور پایتون: پنج خانواده‌ی مدل سیگنال + توافق ensemble + اعتبارسنجی walk-forward + موتور ریسک PAPER + **TraderBrain** (تشخیص ۳ روند). |
-| **`futures-pwa`** | وب‌اپلیکیشن PWA: پوکسی چند صرافی (Bybit → OKX → Binance → CoinGecko)، استراتژی momentum، broker کاغذی، kill-switch، پروفایل ریسک low/medium/high. |
+| **`futures-pwa`** | وب‌اپلیکیشن PWA: پوکسی Bybit (فقط Bybit؛ بدون صرافی یا منبع دیگر)، استراتژی momentum، broker کاغذی، kill-switch، پروفایل ریسک low/medium/high. |
 
 ---
 
@@ -83,5 +83,4 @@ python3 -m scalplab trader --data binance --symbol BTCUSDT --tf 1m --interval 5 
 - لایه‌ی `live_adapter` جداست و فقط روی PC تو با کلیدهای API **لوکال** (هرگز در
   git/چت) ساخته می‌شود — و بعد از عبور از دروازه‌ی اعتبارسنجی.
 - PWA هرگز به کیف‌پول یا API Secret وصل نمی‌شود؛ بمبندِ امن تو محل اتصال است.
-- داده‌ی مصنوعی فقط در حالت آشکار (`mock-local`/`mock-server` یا `--data synthetic`)
-  استفاده می‌شود و در گزارش‌ها صریحاً برچسب می‌خورد.
+- فقط داده‌ی واقعی: `csv` (فایل محلی) و `bybit` (کندل عمومی Bybit). داده‌ی مصنوعی در مسیرهای اجرایی وجود ندارد.

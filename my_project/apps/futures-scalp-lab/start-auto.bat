@@ -27,7 +27,7 @@ echo ============================================================
 echo   Futures Scalp Lab - AUTO   [PAPER only - NO real orders]
 echo   Python: %PY%
 echo ============================================================
-%PY% -m scalplab auto --data binance --symbol BTCUSDT --tf 1m --interval 5 --forever
+%PY% -m scalplab auto --data bybit --symbol BTCUSDT --tf 1m --interval 5 --forever
 echo.
 echo Lab stopped. Press any key to close.
 pause >nul

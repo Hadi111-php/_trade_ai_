@@ -77,14 +77,14 @@ cd apps/futures-scalp-lab
 python3 -m scalplab selftest
 
 # اجرای مصنوعی (اعتبارسنجی مکانیزم)
-python3 -m scalplab trader --data synthetic --symbol BTCUSDT --tf 1m \
+python3 -m scalplab trader --data csv --csv data/btcusdt_1h_bybit.csv --symbol BTCUSDT --tf 1m \
     --max-ticks 1500 --run-id trader-demo-1 --risk 1.0 --rr 2.0 --entry-mode both
 
 # بازپخش CSV واقعی
 python3 -m scalplab trader --data csv --csv data/btc_1m.csv --run-id btc-replay-1
 
 # زنده (فقط روی PC با اینترنت؛ فقط کندل بسته)
-python3 -m scalplab trader --data binance --symbol BTCUSDT --tf 1m --interval 5 --forever
+python3 -m scalplab trader --data bybit --symbol BTCUSDT --tf 1m --interval 5 --forever
 python3 -m scalplab trader --data bybit --symbol BTCUSDT --tf 1m --interval 5 --forever
 ```
 
@@ -144,7 +144,7 @@ PC، WSL، و همین سندباکس اجرا می‌شود.
 
 ## ۶) مسیر بعدی (قبل از LIVE)
 
-1. اجرای `--data binance` / `--data bybit` / CSV واقعی برای out-of-sample.
+1. اجرای `--data bybit` / `--data bybit` / CSV واقعی برای out-of-sample.
 2. اگر در داده واقعی و پس از کارمزد، و در برابر خطِ پایه، برتری معنی‌دار
    رود — استاپ/RR/`--risk` بهینه می‌شود.
 3. لایه‌ی `live_adapter` روی PC تو (کلیدهای API لوکال) + دروازه‌ی اعتبارسنجی.

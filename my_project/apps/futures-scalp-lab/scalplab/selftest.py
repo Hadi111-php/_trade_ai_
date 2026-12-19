@@ -5,11 +5,12 @@
 from __future__ import annotations
 
 import json
+import os
 
 import tempfile
 
 from .config import LabConfig
-from .data import synthetic_candles
+from ._test_fixtures import synthetic_candles
 from .indicators import build_snapshot
 from .logger import JsonlWriter
 from .runner import DEFAULT_PARAMS, run_one_seed
@@ -40,7 +41,11 @@ def _test_causality() -> bool:
 
 
 def _test_control() -> bool:
-    cfg = LabConfig(candles=2000, seeds=[1], horizon=6, out_dir=tempfile.mkdtemp())
+    # دادهٔ واقعی (Bybit 1h، فایل محلی) — نه داده‌ی ساختگی
+    real_csv = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "data", "btcusdt_1h_bybit.csv")
+    cfg = LabConfig(candles=2000, seeds=[1], horizon=6, out_dir=tempfile.mkdtemp(),
+                    data_mode="csv", csv_path=real_csv)
     with tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False) as s, \
          tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False) as o:
         sw, ow = JsonlWriter(s.name), JsonlWriter(o.name)
@@ -120,7 +125,7 @@ def _test_regimes() -> bool:
             return False
 
     # تریدر هرگز برخلاف روند معامله نمی‌کند
-    tc = TraderConfig(symbol="BTCUSDT", data_mode="synthetic")
+    tc = TraderConfig(symbol="BTCUSDT", data_mode="csv")
     brain = TraderBrain(tc)
     from .runner import DEFAULT_PARAMS
     from .indicators import build_snapshot

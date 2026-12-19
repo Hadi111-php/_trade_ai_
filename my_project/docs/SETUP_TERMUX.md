@@ -26,13 +26,13 @@ cd _trade_ai_/my_project/apps/futures-scalp-lab
 
 ```bash
 python3 -m scalplab selftest
-python3 -m scalplab trader --data synthetic --symbol BTCUSDT --tf 1m --max-ticks 1500 --run-id trader-demo-1
+python3 -m scalplab trader --data csv --csv data/btcusdt_1h_bybit.csv --symbol BTCUSDT --tf 1m --max-ticks 1500 --run-id trader-demo-1
 ```
 
-## ۵. اجرای زنده (فقط اگر اینترنت گوشی دسترسی به Binance/Bybit دارد)
+## ۵. اجرای زنده (فقط اگر اینترنت گوشی دسترسی به Bybit/Bybit دارد)
 
 ```bash
-python3 -m scalplab trader --data binance --symbol BTCUSDT --tf 1m --interval 5 --forever
+python3 -m scalplab trader --data bybit --symbol BTCUSDT --tf 1m --interval 5 --forever
 ```
 
 ## ۶. اگر شدند نیاز به npm/PWA روی Termux
@@ -51,7 +51,7 @@ npm install && npm start
 برای اجرای بلندمدت در پس‌زمینه:
 
 ```bash
-nohup python3 -m scalplab trader --data binance --symbol BTCUSDT --tf 1m --interval 5 --forever > scalp.log 2>&1 &
+nohup python3 -m scalplab trader --data bybit --symbol BTCUSDT --tf 1m --interval 5 --forever > scalp.log 2>&1 &
 ```
 
 Stop: `kill %1` یا `pkill -f scalplab`.

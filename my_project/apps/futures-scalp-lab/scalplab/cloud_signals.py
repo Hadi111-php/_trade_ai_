@@ -1,7 +1,7 @@
 """سیگنال زنده برای سرور ابری — فقط از کندل‌های واقعی بسته‌شده.
 
 اصول:
-- هیچ قیمت یا اندیکاتور ساختگی تولید نمی‌شود. اگر دیتای واقعی نرسد، وضعیت
+- هیچ قیمت یا اندیکاتور ساختگی تولید نمی‌شود. فقط Bybit (بدون صرافی یا منبع دیگر). اگر دیتای واقعی نرسد، وضعیت
   `NO_DATA` است، قیمت `None` است و سیگنال `WAIT` است.
 - کندل‌های تشکیل‌نشده (هنوز بسته نشده) حذف می‌شوند.
 - کندل بسته‌شده‌ای که از ۲ برابر تایم‌فریم قدیمی‌تر باشد، `STALE` است و سیگنال نمی‌دهد.
@@ -21,6 +21,7 @@ from .data import Candle
 from .indicators import atr, rsi
 
 BAR = "1H"
+BYBIT_INTERVAL = "60"  # Bybit v5 interval for 1h
 BAR_MS = 3_600_000
 TIMEFRAME_LABEL = "1h"
 CANDLE_LIMIT = 100
@@ -40,36 +41,21 @@ def _base_asset(symbol: str) -> str:
     return symbol[:-4] if symbol.endswith("USDT") else symbol
 
 
-def fetch_okx_candles(symbol: str) -> List[Candle]:
-    url = (f"https://www.okx.com/api/v5/market/candles"
-           f"?instId={_base_asset(symbol)}-USDT&bar={BAR}&limit={CANDLE_LIMIT}")
+def fetch_bybit_candles(symbol: str) -> List[Candle]:
+    """کندل‌های Bybit v5 linear (عمومی). جدیدترین اول → مرتب‌سازی صعودی."""
+    url = (f"https://api.bybit.com/v5/market/kline"
+           f"?category=linear&symbol={symbol}&interval={BYBIT_INTERVAL}&limit={CANDLE_LIMIT}")
     data = _get_json(url)
-    if str(data.get("code")) != "0" or not data.get("data"):
-        raise RuntimeError(f"OKX: {data.get('msg') or 'empty response'}")
-    rows = sorted(data["data"], key=lambda r: int(r[0]))  # OKX returns newest first
-    return [Candle(ts=int(r[0]), o=float(r[1]), h=float(r[2]), l=float(r[3]),
-                   c=float(r[4]), v=float(r[5])) for r in rows]
-
-
-def fetch_binance_candles(symbol: str) -> List[Candle]:
-    url = (f"https://api.binance.com/api/v3/klines"
-           f"?symbol={symbol}&interval={TIMEFRAME_LABEL}&limit={CANDLE_LIMIT}")
-    rows = _get_json(url)
-    if not isinstance(rows, list) or not rows:
-        raise RuntimeError("Binance: empty response")
+    if str(data.get("retCode")) != "0" or not (data.get("result") or {}).get("list"):
+        raise RuntimeError(f"Bybit: {data.get('retMsg') or 'empty response'}")
+    rows = sorted(data["result"]["list"], key=lambda r: int(r[0]))
     return [Candle(ts=int(r[0]), o=float(r[1]), h=float(r[2]), l=float(r[3]),
                    c=float(r[4]), v=float(r[5])) for r in rows]
 
 
 def fetch_candles(symbol: str) -> Tuple[List[Candle], str]:
-    """OKX سپس Binance. اگر هر دو خطا بدهند، استثنا می‌دهد (هیچ fallback ساختگی نیست)."""
-    errors = []
-    for name, fn in (("OKX", fetch_okx_candles), ("BINANCE", fetch_binance_candles)):
-        try:
-            return fn(symbol), name
-        except Exception as exc:  # network / parse / region block
-            errors.append(f"{name}: {exc}")
-    raise RuntimeError("; ".join(errors))
+    """فقط Bybit. اگر خطا بدهد، استثنا می‌دهد (هیچ fallback ساختگی یا صرافی دیگری نیست)."""
+    return fetch_bybit_candles(symbol), "BYBIT"
 
 
 def drop_forming(candles: List[Candle], now_ms: float) -> List[Candle]:

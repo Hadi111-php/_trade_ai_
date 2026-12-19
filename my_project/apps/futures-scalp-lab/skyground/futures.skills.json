@@ -14,11 +14,11 @@
   },
   "futures-scalp-lab.auto-paper": {
     "name": "futures-scalp-lab.auto-paper",
-    "description": "اجرای AUTO روی دادهٔ واقعی Binance + موتور ریسک، فقط PAPER (بدون سفارش). سبک با --light.",
+    "description": "اجرای AUTO روی دادهٔ واقعی Bybit + موتور ریسک، فقط PAPER (بدون سفارش). سبک با --light.",
     "parameters": {"symbol": "BTCUSDT", "tf": "1m"},
     "steps": [
       "cd /mnt/c/Users/Iliya/Desktop/DSA/Main_Arena_conn/apps/futures-scalp-lab",
-      "python3 -m scalplab auto --data binance --symbol BTCUSDT --tf 1m --light --trade --size 100 --leverage 3 --max-concurrent 4 --cb-losses 2"
+      "python3 -m scalplab auto --data bybit --symbol BTCUSDT --tf 1m --light --trade --size 100 --leverage 5 --max-concurrent 4 --cb-losses 2"
     ],
     "requires_approval": true,
     "safety_level": "approval",
@@ -31,7 +31,7 @@
     "parameters": {"tfs": "1,5,15", "horizons": "4,8,16"},
     "steps": [
       "cd /mnt/c/Users/Iliya/Desktop/DSA/Main_Arena_conn/apps/futures-scalp-lab",
-      "python3 -m scalplab sweep --data binance --tfs 1,5,15 --horizons 4,8,16"
+      "python3 -m scalplab sweep --data bybit --tfs 1,5,15 --horizons 4,8,16"
     ],
     "requires_approval": true,
     "safety_level": "approval",
