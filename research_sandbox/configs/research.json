@@ -96,7 +96,7 @@
     "slippage_bps": 5.0,
     "slippage_status": "ASSUMPTION (not measured from order book)",
     "apply_funding": false,
-    "funding_status": "NOT_IMPLEMENTED: funding history not fetched; results exclude funding"
+    "funding_status": "NOT_APPLIED: Bitunix funding endpoint responds (first page real, 200 rows max); Bybit funding endpoint fetch failed from sandbox; full history not downloaded from sandbox (needs Termux run). Keep false until ingested and verified."
   },
   "patterns": {
     "ema_cross": {
