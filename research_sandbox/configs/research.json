@@ -152,5 +152,9 @@
     "error_corr_max": 0.7,
     "order_book_features": "phase2_live_recording_only",
     "bitunix_funding_features": "pending_verified_history"
+  },
+  "validation": {
+    "ohlc_tolerance_pct": 0.06,
+    "note": "نقض OHLC تا این درصد (نسبت به min(open,close)) پذیرفته می‌شود و مقدار کندل دست‌نخورده می‌ماند. نقض بزرگ‌تر قرنطینه می‌شود. تعیین شده پس از بررسی ۸۸ ردیف Bitunix (حداکثر ۰٫۰۵۰٪)."
   }
 }

@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "exchange": "bitunix",
+  "market": "futures",
+  "role": "target",
+  "symbol": "BTCUSDT",
+  "interval": "1h",
+  "provenance": "UNVERIFIED",
+  "provenance_note": "Termux 20261219T091917Z; tolerance 0.06% per configs validation",
+  "source_kind": "csv",
+  "source_file": "data/raw/termux/20261219T091917Z/bitunix_btcusdt_1h_closed_1750204800000_1797548400000.csv",
+  "source_sha256": "5f37819c173dd7fc0c8b2c82c8987ffea1e2d26bb15a663eb890d369764e9ae8",
+  "fetched_at": "2026-12-19T09:19:35.586719+00:00",
+  "requested_window": {
+    "start": null,
+    "end": null
+  },
+  "validated_file": "validated/bitunix/BTCUSDT/1htermux_20261219_tol.csv",
+  "validated_sha256": "904840bc913e7bc7e714806fa86f29dbf35b393ff1b42c990457f3e6542330e2",
+  "quarantine_file": "quarantine/bitunix/BTCUSDT/1htermux_20261219_tol.rejected.jsonl",
+  "rows_source": 13152,
+  "rows_accepted": 13152,
+  "rows_rejected": 0,
+  "ohlc_tolerance_pct": 0.06,
+  "rows_tolerated": 88,
+  "tolerated_first_20": [
+    {
+      "ts": 1750654800000,
+      "violation_pct": 0.001088
+    },
+    {
+      "ts": 1751356800000,
+      "violation_pct": 9.4e-05
+    },
+    {
+      "ts": 1751619600000,
+      "violation_pct": 9.2e-05
+    },
+    {
+      "ts": 1751900400000,
+      "violation_pct": 9.2e-05
+    },
+    {
+      "ts": 1753441200000,
+      "violation_pct": 0.005418
+    },
+    {
+      "ts": 1753758000000,
+      "violation_pct": 0.007369
+    },
+    {
+      "ts": 1754982000000,
+      "violation_pct": 8.4e-05
+    },
+    {
+      "ts": 1755252000000,
+      "violation_pct": 8.4e-05
+    },
+    {
+      "ts": 1757080800000,
+      "violation_pct": 9e-05
+    },
+    {
+      "ts": 1757624400000,
+      "violation_pct": 0.000962
+    },
+    {
+      "ts": 1758456000000,
+      "violation_pct": 8.7e-05
+    },
+    {
+      "ts": 1759100400000,
+      "violation_pct": 0.001698
+    },
+    {
+      "ts": 1759532400000,
+      "violation_pct": 8.2e-05
+    },
+    {
+      "ts": 1761084000000,
+      "violation_pct": 9.2e-05
+    },
+    {
+      "ts": 1761508800000,
+      "violation_pct": 8.8e-05
+    },
+    {
+      "ts": 1761516000000,
+      "violation_pct": 0.001675
+    },
+    {
+      "ts": 1761595200000,
+      "violation_pct": 0.002098
+    },
+    {
+      "ts": 1761706800000,
+      "violation_pct": 0.009692
+    },
+    {
+      "ts": 1761796800000,
+      "violation_pct": 0.005068
+    },
+    {
+      "ts": 1761984000000,
+      "violation_pct": 0.00309
+    }
+  ],
+  "rejected_reasons": {},
+  "first_ts": 1750204800000,
+  "last_ts": 1797548400000,
+  "first_iso": "2025-06-18T00:00:00Z",
+  "last_iso": "2026-12-17T23:00:00Z",
+  "gap_count": 0,
+  "gaps_first_20": [],
+  "created_at": "2026-12-19T09:29:37Z",
+  "live_trading": false
+}

@@ -303,8 +303,8 @@ def main() -> int:
     fee = fee_rate_from_config(cfg)
     base = os.path.join(ROOT, "validated")
     data = {
-        "bybit": load_validated(os.path.join(base, "bybit", "BTCUSDT", "1htermux_20261219.csv")),
-        "bitunix": load_validated(os.path.join(base, "bitunix", "BTCUSDT", "1htermux_20261219.csv")),
+        "bybit": load_validated(os.path.join(base, "bybit", "BTCUSDT", "1htermux_20261219_tol.csv")),
+        "bitunix": load_validated(os.path.join(base, "bitunix", "BTCUSDT", "1htermux_20261219_tol.csv")),
     }
     reports = os.path.join(ROOT, "reports")
     os.makedirs(reports, exist_ok=True)

@@ -4,44 +4,44 @@
   "status": "PROPOSED",
   "controls_brain2": false,
   "note": "احتمال‌ها فقط توصیف‌اند؛ تصمیم یا وزن مغز ۲ را تغییر نمی‌دهند.",
-  "common_bars": 13064,
+  "common_bars": 13152,
   "lead_lag_corr_bybit_return_vs_bitunix_return": {
-    "-2": 0.0029,
-    "-1": -0.0002,
-    "0": 0.991,
-    "1": 0.0004,
-    "2": 0.0062
+    "-2": 0.0014,
+    "-1": 0.0014,
+    "0": 0.9998,
+    "1": 0.0017,
+    "2": 0.0015
   },
   "relationship_table": {
     "agree_long": {
-      "train_n": 213,
-      "p_profit_after_fee_train": 0.4,
-      "oos_n": 59,
-      "oos_win_rate": 0.322,
-      "oos_mean_net_pct": -0.4668
+      "train_n": 290,
+      "p_profit_after_fee_train": 0.387,
+      "oos_n": 98,
+      "oos_win_rate": 0.3878,
+      "oos_mean_net_pct": -0.3866
     },
     "agree_short": {
-      "train_n": 213,
-      "p_profit_after_fee_train": 0.414,
-      "oos_n": 61,
-      "oos_win_rate": 0.4754,
-      "oos_mean_net_pct": -0.1623
+      "train_n": 291,
+      "p_profit_after_fee_train": 0.3993,
+      "oos_n": 101,
+      "oos_win_rate": 0.4158,
+      "oos_mean_net_pct": -0.1459
     },
     "bitunix_long_only": {
-      "train_n": 20,
-      "p_profit_after_fee_train": 0.4091,
-      "oos_n": 7,
-      "oos_win_rate": 0.1429,
-      "oos_mean_net_pct": -0.6931
+      "train_n": 7,
+      "p_profit_after_fee_train": 0.4444,
+      "oos_n": 3,
+      "oos_win_rate": 0.3333,
+      "oos_mean_net_pct": -0.3197
     },
     "bitunix_short_only": {
-      "train_n": 24,
-      "p_profit_after_fee_train": 0.4615,
-      "oos_n": 11,
-      "oos_win_rate": 0.5455,
-      "oos_mean_net_pct": -0.3217
+      "train_n": 7,
+      "p_profit_after_fee_train": 0.5556,
+      "oos_n": 0,
+      "oos_win_rate": null,
+      "oos_mean_net_pct": null
     }
   },
-  "oos_brier_score": 0.238,
-  "baseline_oos_win_rate": 0.3986
+  "oos_brier_score": 0.2403,
+  "baseline_oos_win_rate": 0.401
 }

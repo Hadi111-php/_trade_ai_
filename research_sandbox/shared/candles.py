@@ -37,6 +37,13 @@ class Candle:
         return asdict(self)
 
 
+def ohlc_violation_pct(c: Candle) -> float:
+    """بزرگ‌ترین فاصله‌ی نقض OHLC به‌صورت درصدی از کمترین close/open (۰ اگر سازگار باشد). مقدار داده را تغییر نمی‌دهد."""
+    base = min(c.open, c.close)
+    viol = max(0.0, max(c.open, c.close, c.low) - c.high, c.low - min(c.open, c.close, c.high))
+    return viol / base * 100.0 if base > 0 else float("inf")
+
+
 def ohlc_problem(c: Candle) -> Optional[str]:
     vals = (c.open, c.high, c.low, c.close, c.volume, c.turnover)
     if any(v != v or v in (float("inf"), float("-inf")) for v in vals):
@@ -51,7 +58,8 @@ def ohlc_problem(c: Candle) -> Optional[str]:
 
 
 def check_candles(rows: Iterable[Candle], interval_ms: int,
-                  fetched_at_ms: Optional[int]) -> Tuple[List[Candle], List[dict]]:
+                  fetched_at_ms: Optional[int], ohlc_tol_pct: float = 0.0,
+                  tolerated: Optional[List[dict]] = None) -> Tuple[List[Candle], List[dict]]:
     """برمی‌گرداند (پذیرفته‌شده‌های مرتب، قرنطینه‌شده‌ها با دلیل).
 
     fetched_at_ms=None یعنی زمان دریافت ثبت نشده؛ در این حالت هیچ کندلی
@@ -69,6 +77,11 @@ def check_candles(rows: Iterable[Candle], interval_ms: int,
             continue
         seen.add(c.ts)
         problem = ohlc_problem(c)
+        if problem == REASON_OHLC and ohlc_tol_pct > 0 and ohlc_violation_pct(c) <= ohlc_tol_pct:
+            # نقض کوچک در حد تلورانس پذیرفته می‌شود؛ مقدار کندل دست‌نخورده می‌ماند و در گزارش ثبت می‌شود.
+            if tolerated is not None:
+                tolerated.append({"ts": c.ts, "violation_pct": round(ohlc_violation_pct(c), 6)})
+            problem = None
         if problem:
             rejected.append({"ts": c.ts, "reason": problem})
             continue

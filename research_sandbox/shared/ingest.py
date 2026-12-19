@@ -91,7 +91,9 @@ def run(kind: str, exchange: str, symbol: str, interval: str, input_path: str,
         e_ms = _iso_to_ms(end)
         rows = [r for r in rows if r.ts < e_ms]
 
-    accepted, rejected = C.check_candles(rows, interval_ms, fetched_ms)
+    tol = float((cfg.get("validation") or {}).get("ohlc_tolerance_pct", 0.0))
+    tolerated: list = []
+    accepted, rejected = C.check_candles(rows, interval_ms, fetched_ms, ohlc_tol_pct=tol, tolerated=tolerated)
     gaps = C.find_gaps(accepted, interval_ms)
 
     base = os.path.join(out_root, "validated", exchange, symbol)
@@ -129,6 +131,9 @@ def run(kind: str, exchange: str, symbol: str, interval: str, input_path: str,
         "rows_source": rows_raw,
         "rows_accepted": len(accepted),
         "rows_rejected": len(rejected),
+        "ohlc_tolerance_pct": tol,
+        "rows_tolerated": len(tolerated),
+        "tolerated_first_20": tolerated[:20],
         "rejected_reasons": dict(Counter(r["reason"] for r in rejected)),
         "first_ts": accepted[0].ts if accepted else None,
         "last_ts": accepted[-1].ts if accepted else None,
