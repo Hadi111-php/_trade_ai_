@@ -4,6 +4,9 @@ import { clone, readJson, writeJson } from '../core/utils.js';
 export class SettingsStore {
   constructor() {
     this.value = { ...clone(DEFAULT_SETTINGS), ...readJson(STORAGE_KEYS.settings, {}) };
+    // Mock modes were removed: any stored mock mode is forced back to live.
+    this.value.dataMode = 'live';
+    delete this.value.mockBaseUrl;
   }
 
   save(next = this.value) {

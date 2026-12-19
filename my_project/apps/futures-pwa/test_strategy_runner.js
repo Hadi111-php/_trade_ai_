@@ -1,20 +1,23 @@
 import { MomentumScalpStrategy } from './src/js/services/strategy.js';
 import { PaperBroker } from './src/js/services/paper-broker.js';
 
-function createMockCandles(count = 50, trend = 'neutral', volatility = 1.0) {
+// TEST FIXTURE ONLY. Deterministic (seeded) synthetic candles for unit tests; never market data, never shown in the app.
+function createFixtureCandles(count = 50, trend = 'neutral', volatility = 1.0) {
+  let seed = 42;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const candles = [];
   let price = 50000;
   const now = Date.now();
   for (let i = 0; i < count; i++) {
     const ts = now - (count - i) * 60000;
-    let change = (Math.random() - 0.5) * 50 * volatility;
+    let change = (rand() - 0.5) * 50 * volatility;
     if (trend === 'up') change += 20 * volatility;
     if (trend === 'down') change -= 20 * volatility;
     const open = price;
     price = open + change;
-    const high = Math.max(open, price) + Math.random() * 15 * volatility;
-    const low = Math.min(open, price) - Math.random() * 15 * volatility;
-    const volume = 100 + Math.random() * 50;
+    const high = Math.max(open, price) + rand() * 15 * volatility;
+    const low = Math.min(open, price) - rand() * 15 * volatility;
+    const volume = 100 + rand() * 50;
     candles.push({ ts, open, high, low, close: price, volume });
   }
   return candles;
@@ -60,7 +63,7 @@ function runTests() {
 
   // Test 1: Strategy Indicator Calculations
   const strategy = new MomentumScalpStrategy(mockSettings);
-  const candles = createMockCandles(50, 'up');
+  const candles = createFixtureCandles(50, 'up');
   const atr = strategy.atr(candles);
   const rsi = strategy.rsi(candles);
   const ema = strategy.ema(candles, 20);
@@ -72,7 +75,7 @@ function runTests() {
   assert(bb.upper >= bb.middle && bb.middle >= bb.lower, 'Bollinger Bands structure valid');
 
   // Test 2: Pump & Dump Algorithm Detection
-  const pumpCandles = createMockCandles(50, 'neutral');
+  const pumpCandles = createFixtureCandles(50, 'neutral');
   // Inject massive volume spike and price surge into last candle
   const lastC = pumpCandles.at(-1);
   lastC.close = lastC.open * 1.05;

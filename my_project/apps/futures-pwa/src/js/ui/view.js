@@ -27,18 +27,6 @@ export class DashboardView {
     $('#refreshBtn').onclick = () => void this.app.scan();
     $('#autoScanToggle').onchange = () => this.app.schedule();
 
-    // Quick toggle between LIVE Bybit and MOCK Offline
-    const modeBtn = $('#modeToggleBtn');
-    if (modeBtn) {
-      modeBtn.onclick = () => {
-        const cur = this.app.settings.value.dataMode;
-        const next = cur === 'live' ? 'mock-local' : 'live';
-        this.app.settings.save({ ...this.app.settings.value, dataMode: next });
-        this.app.rebuildServices();
-        this.renderAll();
-        void this.app.scan();
-      };
-    }
     // Quick Account Selector (حساب هادی / حساب پسر)
     const accountSelect = $('#accountSelector');
     if (accountSelect) {
@@ -343,12 +331,10 @@ export class DashboardView {
     const mode = this.app.modeLabel();
     const badge = $('#dataSourceBadge');
     const modeBtn = $('#modeToggleBtn');
-    const isLive = this.app.settings.value.dataMode === 'live';
-
     if (modeBtn) {
-      modeBtn.textContent = isLive ? '🟢 دیتای زنده Bybit' : '🟠 شبیه‌ساز آفلاین (Mock)';
-      modeBtn.style.borderColor = isLive ? '#10b981' : '#f59e0b';
-      modeBtn.style.color = isLive ? '#10b981' : '#f59e0b';
+      modeBtn.textContent = '🟢 دیتای زنده Bybit';
+      modeBtn.style.borderColor = '#10b981';
+      modeBtn.style.color = '#10b981';
     }
 
     const expected = this.app.settings.value.symbols.length;

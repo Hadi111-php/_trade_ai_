@@ -36,9 +36,6 @@ export class ScalpLabApp {
   }
 
   modeLabel() {
-    const mode = this.settings.value.dataMode;
-    if (mode === 'mock-local') return 'MOCK LOCAL';
-    if (mode === 'mock-server') return 'MOCK SERVER';
     return 'BYBIT LIVE';
   }
 

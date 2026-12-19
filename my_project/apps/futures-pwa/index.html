@@ -22,7 +22,6 @@
           <option value="son">👤 حساب آقا پسر</option>
         </select>
         <button id="saveFullJsonBtn" class="btn" style="background:#0284c7; color:#fff; font-weight:bold; font-size:0.85rem; padding:0.4rem 0.8rem;">💾 دانلود JSON</button>
-        <button id="modeToggleBtn" class="ghost" style="font-weight:bold; border:1px solid #38bdf8; color:#38bdf8;">🌐 حالت: Bybit LIVE</button>
         <button id="installBtn" class="ghost hidden">نصب</button>
         <button id="panicBtn" class="danger" title="قطع اضطراری (Kill Switch) — توقف فوری تمام معاملات و لغو سفارشات">Kill (قطع اضطراری)</button>
       </div>
@@ -217,7 +216,7 @@
           <h2>اتوترید واقعی فیوچرز</h2>
           <p>این تب همیشه OFF شروع می‌شود و فعال‌سازی آن فقط با اقدام صریح تو و عبارت تأیید انجام می‌شود. مقصد قابل انتخاب LBank Futures یا Bitunix Futures است؛ فعلاً PWA فقط payload استاندارد را به Backend می‌فرستد. کلید API/Secret نباید داخل Browser/PWA ذخیره شود؛ Backend باید امضا و دسترسی Trade را مدیریت کند.</p>
           <ul>
-            <li>داده Mock هرگز اجازه ارسال واقعی ندارد؛ Real فقط با برچسب BYBIT LIVE مجاز است.</li>
+            <li>Real فقط با داده BYBIT LIVE مجاز است؛ هیچ داده ساختگی یا Mock وجود ندارد.</li>
             <li>اتصال مستقیم LBank/Bitunix داخل Browser نیست؛ Adapter و امضای API باید روی Backend امن تو باشد.</li>
             <li>API Key فقط دسترسی Trade داشته باشد و Withdraw خاموش باشد.</li>
             <li>Kill Switch ارسال‌های بعدی را متوقف می‌کند؛ Backend باید سمت خودش هم Kill Switch و سقف ریسک داشته باشد.</li>
@@ -236,10 +235,9 @@
         <form id="settingsForm" class="settings-grid">
           <fieldset>
             <legend>منبع بازار — Bybit V5</legend>
-            <label>حالت دیتا<select name="dataMode"><option value="live">BYBIT LIVE — بدون fallback ساختگی</option><option value="mock-server">Mock Server — فقط تست UI/استراتژی</option><option value="mock-local">Mock Local — فقط تست UI/استراتژی</option></select></label>
+            <label>حالت دیتا<select name="dataMode"><option value="live">BYBIT LIVE — بدون fallback</option></select></label>
             <label>دسته فیوچرز<select name="bybitCategory"><option value="linear">linear / USDT Perpetual</option><option value="inverse">inverse</option></select></label>
             <label>Base URL پروکسی/Bybit<input name="dataBaseUrl" /></label>
-            <label>Base URL Mock صریح<input name="mockBaseUrl" /></label>
             <label>مسیر ticker<input name="tickerPath" /></label>
             <label>مسیر kline<input name="klinePath" /></label>
             <label>نمادها، با کاما<textarea name="symbols" rows="4"></textarea></label>

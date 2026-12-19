@@ -6,7 +6,6 @@
 - endpointهای بازار: `v5/market/tickers` و `v5/market/kline` با `category=linear`
 - کندل در حال تشکیل به‌صورت پیش‌فرض از امتیازدهی حذف می‌شود تا validation روی کندل بسته‌شده انجام شود.
 - در خطای شبکه/محدودیت منطقه‌ای، قیمت قدیمی یا مصنوعی جایگزین نمی‌شود؛ نماد `DATA ERROR` نشان می‌دهد و سفارش Paper جدید ساخته نمی‌شود.
-- `Mock Local` و `Mock Server` فقط با انتخاب صریح در Settings برای تست UI هستند.
 
 ## اجرا
 
@@ -39,7 +38,7 @@ Fee پیش‌فرض قابل تغییر است؛ مقدار واقعی Taker fee
 
 - `Real` همیشه با `OFF` شروع می‌شود.
 - فعال‌سازی به عبارت `I ACCEPT RISK` نیاز دارد.
-- داده Mock اجازه ارسال واقعی ندارد.
+- فقط داده BYBIT LIVE اجازه ارسال واقعی دارد؛ حالت Mock حذف شده است.
 - مقصد payload از Settings قابل انتخاب است: `lbank-futures` یا `bitunix-futures`.
 - مسیر داخلی `/api/lbank/order` فقط `DRY_RUN_ONLY` است.
 - برای سفارش واقعی باید `realWebhookUrl` را به Backend امن خودت بدهی؛ API Key/Secret و منطق امضای LBank/Bitunix باید فقط روی Backend بماند و Withdraw خاموش باشد.

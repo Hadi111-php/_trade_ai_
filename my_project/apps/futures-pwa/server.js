@@ -36,31 +36,6 @@ function json(res, status, body, extra = {}) {
   res.end(JSON.stringify(body));
 }
 
-function mockCandles(symbol, interval = '60', limit = 90) {
-  const bases = { BTCUSDT: 64500, ETHUSDT: 3450, SOLUSDT: 145, XRPUSDT: 0.52, BNBUSDT: 585, DOGEUSDT: 0.12, ADAUSDT: 0.41, AVAXUSDT: 28, LINKUSDT: 14, TONUSDT: 7 };
-  const base = bases[symbol] || 100;
-  const seed = [...symbol].reduce((sum, char) => sum + char.charCodeAt(0), 0);
-  let price = base * (1 + Math.sin(Date.now() / 160000 + seed) / 80);
-  const out = [];
-  const minutes = Number(interval) || 60;
-  const safeLimit = Math.max(30, Math.min(200, Number(limit) || 90));
-
-  for (let index = 0; index < safeLimit; index += 1) {
-    const hot = index > safeLimit - 6;
-    const open = price;
-    price = Math.max(0.0001, price * (
-      1 + Math.sin((Date.now() / 60000 + index + seed) / 9) * 0.001
-      + (hot ? (Math.random() - 0.38) * 0.012 : (Math.random() - 0.5) * 0.004)
-    ));
-    const high = Math.max(open, price) * (1 + Math.random() * 0.0025);
-    const low = Math.min(open, price) * (1 - Math.random() * 0.0025);
-    const volume = (900 + Math.random() * 900) * (hot ? 1.7 + Math.random() * 2.5 : 1);
-    const timestamp = Date.now() - (safeLimit - index) * minutes * 60_000;
-    out.push([String(timestamp), String(open), String(high), String(low), String(price), String(volume), String(volume * price)]);
-  }
-  return out;
-}
-
 // Bybit-only LIVE proxy. هیچ صرافی یا منبع دیگری استفاده نمی‌شود؛ خطا صریح برگردانده می‌شود.
 async function proxyBybit(req, res, url) {
   if (req.method !== 'GET') return json(res, 405, { retCode: -1, retMsg: 'GET only' });
@@ -92,44 +67,6 @@ async function proxyBybit(req, res, url) {
       error: `No live Bybit connection: ${bybitErr.message}`
     });
   }
-}
-
-// Explicit MOCK mode (only used when user chooses Mock Local/Server)
-function mockBybit(url, res) {
-  if (url.pathname.endsWith('/v5/market/tickers')) {
-    const symbol = (url.searchParams.get('symbol') || 'BTCUSDT').toUpperCase();
-    const last = Number(mockCandles(symbol, '60', 2).at(-1)[4]);
-    return json(res, 200, {
-      retCode: 0,
-      retMsg: 'OK (EXPLICIT MOCK)',
-      result: {
-        category: 'linear',
-        list: [{
-          symbol,
-          lastPrice: String(last),
-          markPrice: String(last),
-          indexPrice: String(last),
-          volume24h: String(1_000_000 + Math.random() * 5_000_000),
-          turnover24h: String(last * 1_000_000)
-        }]
-      }
-    }, { 'x-data-source': 'MOCK SERVER EXPLICIT' });
-  }
-  if (url.pathname.endsWith('/v5/market/kline')) {
-    const symbol = (url.searchParams.get('symbol') || 'BTCUSDT').toUpperCase();
-    const interval = url.searchParams.get('interval') || '60';
-    const limit = url.searchParams.get('limit') || '90';
-    return json(res, 200, {
-      retCode: 0,
-      retMsg: 'OK (EXPLICIT MOCK)',
-      result: {
-        symbol,
-        category: 'linear',
-        list: mockCandles(symbol, interval, limit).reverse()
-      }
-    }, { 'x-data-source': 'MOCK SERVER EXPLICIT' });
-  }
-  return json(res, 404, { retCode: -1, retMsg: 'Unknown mock market route' });
 }
 
 function readBody(req, maxBytes = 64 * 1024) {
@@ -166,9 +103,6 @@ async function routeApi(req, res, url) {
   }
   if (url.pathname.startsWith('/api/bybit/v5/market/')) {
     return proxyBybit(req, res, url);
-  }
-  if (url.pathname.startsWith('/api/mock/bybit/v5/market/')) {
-    return mockBybit(url, res);
   }
   if (url.pathname === '/api/lbank/order' && req.method === 'POST') {
     try {

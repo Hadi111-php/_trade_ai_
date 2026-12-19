@@ -1,8 +1,7 @@
 export const DEFAULT_SETTINGS = Object.freeze({
-  // LIVE is intentional: the app never silently falls back to synthetic candles.
+  // LIVE is the only data mode: no synthetic fallback exists.
   dataMode: 'live',
   dataBaseUrl: '/api/bybit',
-  mockBaseUrl: '/api/mock/bybit',
   bybitCategory: 'linear',
   tickerPath: '/v5/market/tickers?category={category}&symbol={symbol}',
   klinePath: '/v5/market/kline?category={category}&symbol={symbol}&interval={timeframe}&limit=200',
@@ -102,7 +101,5 @@ export const STORAGE_KEYS = Object.freeze({
 });
 
 export const DATA_MODES = Object.freeze({
-  LIVE: 'live',
-  MOCK_SERVER: 'mock-server',
-  MOCK_LOCAL: 'mock-local'
+  LIVE: 'live'
 });
