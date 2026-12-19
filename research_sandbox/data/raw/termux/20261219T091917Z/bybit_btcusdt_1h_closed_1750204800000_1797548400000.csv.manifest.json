@@ -1,0 +1,19 @@
+{
+  "exchange": "bybit",
+  "market_type": "futures",
+  "symbol": "BTCUSDT",
+  "timeframe": "1h",
+  "endpoint": "https://api.bybit.com/v5/market/kline",
+  "fetched_at": "2026-12-19T09:19:18.259028+00:00",
+  "requested_start_ms": 1750204800000,
+  "requested_end_ms": 1797548400000,
+  "candles": 13152,
+  "first_ts": 1750204800000,
+  "last_ts": 1797548400000,
+  "pages": 14,
+  "raw_file": "raw/bybit/BTCUSDT_1h_1750204800000_1797548400000.json",
+  "raw_sha256": "e091674667cada9188b067f44c93bf4d98d3279288a0b67080676e5fbffbc594",
+  "sha256": "9d203ebd73651cfb2bbc12f7269af6e308d8af3d79f17a2e680865c735e4264f",
+  "warnings": [],
+  "note": "manifest توسط اجرای fetch_futures ساخته شده؛ منشأ = endpoint فیوچرز ثبت‌شده + hash."
+}

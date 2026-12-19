@@ -1,0 +1,19 @@
+{
+  "exchange": "bitunix",
+  "market_type": "futures",
+  "symbol": "BTCUSDT",
+  "timeframe": "1h",
+  "endpoint": "https://fapi.bitunix.com/api/v1/futures/market/kline",
+  "fetched_at": "2026-12-19T09:19:35.586719+00:00",
+  "requested_start_ms": 1750204800000,
+  "requested_end_ms": 1797548400000,
+  "candles": 13152,
+  "first_ts": 1750204800000,
+  "last_ts": 1797548400000,
+  "pages": 66,
+  "raw_file": "raw/bitunix/BTCUSDT_1h_1750204800000_1797548400000.json",
+  "raw_sha256": "d9995b350a0460a302461695bc56143c115acc7b770d046f0ad842e62fef2ae7",
+  "sha256": "5f37819c173dd7fc0c8b2c82c8987ffea1e2d26bb15a663eb890d369764e9ae8",
+  "warnings": [],
+  "note": "manifest توسط اجرای fetch_futures ساخته شده؛ منشأ = endpoint فیوچرز ثبت‌شده + hash."
+}
