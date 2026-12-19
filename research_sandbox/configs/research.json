@@ -28,18 +28,42 @@
     }
   },
   "projects": {
-    "B": {"auxiliary": "bybit", "target": "bitunix"}
+    "B": {
+      "auxiliary": "bybit",
+      "target": "bitunix"
+    }
   },
   "assets": {
-    "BTCUSDT": {"enabled": true},
-    "ETHUSDT": {"enabled": true},
-    "SOLUSDT": {"enabled": false, "bitunix_history_verified": false}
+    "BTCUSDT": {
+      "enabled": true
+    },
+    "ETHUSDT": {
+      "enabled": true
+    },
+    "SOLUSDT": {
+      "enabled": false,
+      "bitunix_history_verified": false
+    }
   },
   "timeframes": {
-    "1h": {"enabled": true, "minutes": 60},
-    "4h": {"enabled": true, "minutes": 240},
-    "15m": {"enabled": false, "minutes": 15, "phase": 2},
-    "5m": {"enabled": false, "minutes": 5, "phase": 2}
+    "1h": {
+      "enabled": true,
+      "minutes": 60
+    },
+    "4h": {
+      "enabled": true,
+      "minutes": 240
+    },
+    "15m": {
+      "enabled": false,
+      "minutes": 15,
+      "phase": 2
+    },
+    "5m": {
+      "enabled": false,
+      "minutes": 5,
+      "phase": 2
+    }
   },
   "window": {
     "start": "2025-06-18T00:00:00Z",
@@ -51,21 +75,45 @@
     "leverage": 5,
     "max_allowed_leverage": 20,
     "margin_mode": "isolated",
-    "allowed_margin_modes": ["isolated", "cross"],
+    "allowed_margin_modes": [
+      "isolated",
+      "cross"
+    ],
     "max_risk_per_trade_pct": 1.0,
     "max_daily_loss_pct": 3.0
   },
   "costs": {
     "slippage_bps": 5.0,
-    "apply_funding": true
+    "apply_funding": true,
+    "taker_fee_bps": 4.0,
+    "taker_fee_status": "UNVERIFIED_ASSUMPTION (از scalp-lab؛ باید با کارمزد رسمی حساب صرافی تأیید شود)"
   },
   "patterns": {
-    "ema_cross": {"ema_fast": 9, "ema_slow": 21},
-    "rsi_reversion": {"rsi_period": 14, "rsi_low": 32, "rsi_high": 68},
-    "donchian_breakout": {"donchian_window": 20},
-    "bb_squeeze": {"bb_window": 20, "bb_lookback": 100, "rank_max": 0.25},
-    "macd_flip": {"macd_fast": 12, "macd_slow": 26, "macd_signal": 9},
-    "random_control": {"control_rate": 0.05}
+    "ema_cross": {
+      "ema_fast": 9,
+      "ema_slow": 21
+    },
+    "rsi_reversion": {
+      "rsi_period": 14,
+      "rsi_low": 32,
+      "rsi_high": 68
+    },
+    "donchian_breakout": {
+      "donchian_window": 20
+    },
+    "bb_squeeze": {
+      "bb_window": 20,
+      "bb_lookback": 100,
+      "rank_max": 0.25
+    },
+    "macd_flip": {
+      "macd_fast": 12,
+      "macd_slow": 26,
+      "macd_signal": 9
+    },
+    "random_control": {
+      "control_rate": 0.05
+    }
   },
   "regime": {
     "adx_period": 14,
@@ -90,7 +138,11 @@
   },
   "learning": {
     "folds": 5,
-    "split": {"train": 0.6, "validation": 0.2, "test": 0.2},
+    "split": {
+      "train": 0.6,
+      "validation": 0.2,
+      "test": 0.2
+    },
     "calibration": "platt",
     "min_trades_per_fold": 100,
     "sharpe_min": 1.0,

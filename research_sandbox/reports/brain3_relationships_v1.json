@@ -1,0 +1,47 @@
+{
+  "schema": "brain3_relationships_v1",
+  "version": 1,
+  "status": "PROPOSED",
+  "controls_brain2": false,
+  "note": "احتمال‌ها فقط توصیف‌اند؛ تصمیم یا وزن مغز ۲ را تغییر نمی‌دهند.",
+  "common_bars": 13064,
+  "lead_lag_corr_bybit_return_vs_bitunix_return": {
+    "-2": 0.0029,
+    "-1": -0.0002,
+    "0": 0.991,
+    "1": 0.0004,
+    "2": 0.0062
+  },
+  "relationship_table": {
+    "agree_long": {
+      "train_n": 213,
+      "p_profit_after_fee_train": 0.4,
+      "oos_n": 59,
+      "oos_win_rate": 0.322,
+      "oos_mean_net_pct": -0.4668
+    },
+    "agree_short": {
+      "train_n": 213,
+      "p_profit_after_fee_train": 0.414,
+      "oos_n": 61,
+      "oos_win_rate": 0.4754,
+      "oos_mean_net_pct": -0.1623
+    },
+    "bitunix_long_only": {
+      "train_n": 20,
+      "p_profit_after_fee_train": 0.4091,
+      "oos_n": 7,
+      "oos_win_rate": 0.1429,
+      "oos_mean_net_pct": -0.6931
+    },
+    "bitunix_short_only": {
+      "train_n": 24,
+      "p_profit_after_fee_train": 0.4615,
+      "oos_n": 11,
+      "oos_win_rate": 0.5455,
+      "oos_mean_net_pct": -0.3217
+    }
+  },
+  "oos_brier_score": 0.238,
+  "baseline_oos_win_rate": 0.3986
+}
