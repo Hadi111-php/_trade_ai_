@@ -12,7 +12,7 @@
     "first_ts": 1750204800000,
     "last_ts": 1797548400000
   },
-  "fee_rate_all_in_per_side": 0.0009,
+  "fee_rate_all_in_per_side": 0.0011,
   "features": [
     "macd_hist_norm",
     "ema_gap_norm",
@@ -55,120 +55,120 @@
   "models": {
     "LONG": {
       "w": [
-        -0.11761097666635638,
-        -0.12907785313806988,
-        0.04243260625506459,
-        0.11686940223981102,
-        -0.0588874980989982,
-        0.0723142875455366,
-        0.08755864494815581,
-        0.07498229282134915,
-        0.037885011247173354,
-        -0.112863479184028
+        -0.1170917457396796,
+        -0.13737507848965577,
+        0.057651003479238884,
+        0.13475223045115184,
+        -0.0698205312990628,
+        0.07835135156212658,
+        0.06215965882895588,
+        0.08895105986037148,
+        0.03705544750431073,
+        -0.0966390232009495
       ],
-      "b": -0.5503708055292147,
+      "b": -0.6668399296677023,
       "train_n": 7838,
-      "train_pos_rate": 0.3669
+      "train_pos_rate": 0.3408
     },
     "SHORT": {
       "w": [
-        0.10308079345694958,
-        0.14772237278301906,
-        -0.02144777222411497,
-        0.19159104145537015,
-        0.03786268099067133,
-        -0.024859220407113705,
-        -0.04956203210415543,
-        0.07061026981795859,
-        -0.023694790240232605,
-        0.01731589971264489
+        0.09634573566688023,
+        0.17307362782917984,
+        -0.024110188836344575,
+        0.22238519044344393,
+        0.038347704258586614,
+        -0.009927275183610189,
+        -0.07639359063297786,
+        0.0858826361670562,
+        -0.028478243954745106,
+        0.005284724548441977
       ],
-      "b": -0.5739024054895804,
+      "b": -0.6920368792780949,
       "train_n": 7838,
-      "train_pos_rate": 0.3616
+      "train_pos_rate": 0.3354
     }
   },
-  "threshold": 0.56,
+  "threshold": 0.55,
   "threshold_search": [
     {
       "threshold": 0.5,
-      "val_trades": 108,
-      "val_mean_net_pct": -0.5011
+      "val_trades": 83,
+      "val_mean_net_pct": -0.2837
     },
     {
       "threshold": 0.51,
-      "val_trades": 85,
-      "val_mean_net_pct": -0.5001
+      "val_trades": 63,
+      "val_mean_net_pct": -0.3023
     },
     {
       "threshold": 0.52,
-      "val_trades": 68,
-      "val_mean_net_pct": -0.305
+      "val_trades": 54,
+      "val_mean_net_pct": -0.2303
     },
     {
       "threshold": 0.53,
-      "val_trades": 52,
-      "val_mean_net_pct": -0.3423
+      "val_trades": 50,
+      "val_mean_net_pct": -0.166
     },
     {
       "threshold": 0.54,
-      "val_trades": 49,
-      "val_mean_net_pct": -0.2351
+      "val_trades": 40,
+      "val_mean_net_pct": -0.116
     },
     {
       "threshold": 0.55,
-      "val_trades": 41,
-      "val_mean_net_pct": -0.1471
+      "val_trades": 32,
+      "val_mean_net_pct": -0.0101
     },
     {
       "threshold": 0.56,
-      "val_trades": 36,
-      "val_mean_net_pct": -0.0094
+      "val_trades": 27,
+      "val_mean_net_pct": -0.042
     },
     {
       "threshold": 0.57,
-      "val_trades": 29,
-      "val_mean_net_pct": 0.0393
+      "val_trades": 22,
+      "val_mean_net_pct": -0.0141
     },
     {
       "threshold": 0.58,
-      "val_trades": 18,
-      "val_mean_net_pct": 0.1742
+      "val_trades": 16,
+      "val_mean_net_pct": 0.1241
     },
     {
       "threshold": 0.59,
-      "val_trades": 13,
-      "val_mean_net_pct": 0.395
+      "val_trades": 12,
+      "val_mean_net_pct": 0.4037
     },
     {
       "threshold": 0.6,
       "val_trades": 12,
-      "val_mean_net_pct": 0.4437
+      "val_mean_net_pct": 0.4037
     },
     {
       "threshold": 0.61,
       "val_trades": 8,
-      "val_mean_net_pct": 0.6824
+      "val_mean_net_pct": 0.6424
     },
     {
       "threshold": 0.62,
       "val_trades": 8,
-      "val_mean_net_pct": 0.6824
+      "val_mean_net_pct": 0.6424
     },
     {
       "threshold": 0.63,
       "val_trades": 8,
-      "val_mean_net_pct": 0.6824
+      "val_mean_net_pct": 0.6424
     },
     {
       "threshold": 0.64,
-      "val_trades": 8,
-      "val_mean_net_pct": 0.6824
+      "val_trades": 7,
+      "val_mean_net_pct": 0.7139
     },
     {
       "threshold": 0.65,
-      "val_trades": 4,
-      "val_mean_net_pct": 1.2685
+      "val_trades": 5,
+      "val_mean_net_pct": 0.8141
     }
   ],
   "splits": {
@@ -202,17 +202,15 @@
   "wallet_sim": {
     "wallet": "brain2_bitunix",
     "initial_equity": 1000.0,
-    "final_equity": 931.036641,
-    "net_pnl": -68.963359,
-    "return_pct": -6.8963,
-    "trades": 78,
-    "win_rate": 0.4615,
-    "profit_factor": 0.7387,
-    "fees_total": 52.170803,
-    "max_drawdown_pct": 9.4749,
-    "rejected": {
-      "daily_loss_limit": 4
-    },
+    "final_equity": 941.175684,
+    "net_pnl": -58.824316,
+    "return_pct": -5.8824,
+    "trades": 77,
+    "win_rate": 0.4805,
+    "profit_factor": 0.7699,
+    "fees_total": 62.718011,
+    "max_drawdown_pct": 8.7816,
+    "rejected": {},
     "open_position": false,
     "leverage": 5.0,
     "margin_mode": "isolated",
@@ -221,30 +219,30 @@
   },
   "wallet_sim_splits": {
     "train": {
-      "trades": 30,
-      "win_rate": 0.4667,
-      "net_pnl_sum": -45.2424,
-      "net_pct_of_initial_sum": -4.5242
+      "trades": 29,
+      "win_rate": 0.4828,
+      "net_pnl_sum": -33.9177,
+      "net_pct_of_initial_sum": -3.3918
     },
     "validation": {
       "trades": 13,
-      "win_rate": 0.4615,
-      "net_pnl_sum": -0.2537,
-      "net_pct_of_initial_sum": -0.0254
+      "win_rate": 0.5385,
+      "net_pnl_sum": 3.3012,
+      "net_pct_of_initial_sum": 0.3301
     },
     "oos": {
       "trades": 35,
       "win_rate": 0.4571,
-      "net_pnl_sum": -23.4673,
-      "net_pct_of_initial_sum": -2.3467
+      "net_pnl_sum": -28.2078,
+      "net_pct_of_initial_sum": -2.8208
     }
   },
   "oos_decision_metrics": {
-    "trades": 90,
-    "win_rate": 0.5,
-    "mean_net_pct": -0.3927,
-    "baseline_always_long_mean_net_pct": -0.2545
+    "trades": 92,
+    "win_rate": 0.5217,
+    "mean_net_pct": -0.3939,
+    "baseline_always_long_mean_net_pct": -0.2945
   },
-  "created_at": "2026-12-19T09:30:34Z",
+  "created_at": "2026-12-19T09:32:10Z",
   "reuse_rule": "فقط با همین hash داده و کانفیگ بارگذاری می‌شود؛ هر تغییر → بازآموزی"
 }

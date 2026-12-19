@@ -1,82 +1,83 @@
 {
   "schema": "brains_learned_v1",
-  "fee_rate_all_in_per_side": 0.0009,
   "brains": {
     "brain1_bybit": {
+      "fee_rate_all_in_per_side": 0.00105,
       "checkpoint": "checkpoints/brain1_bybit_v1.json",
-      "threshold": 0.55,
+      "threshold": 0.53,
       "oos_decision_metrics": {
-        "trades": 105,
-        "win_rate": 0.5238,
-        "mean_net_pct": -0.2896,
-        "baseline_always_long_mean_net_pct": -0.2545
+        "trades": 120,
+        "win_rate": 0.55,
+        "mean_net_pct": -0.2175,
+        "baseline_always_long_mean_net_pct": -0.2845
       },
       "wallet_sim": {
-        "trades": 97,
-        "win_rate": 0.4433,
-        "net_pnl": -125.404269,
-        "return_pct": -12.5404,
-        "profit_factor": 0.6403,
-        "fees_total": 71.428781,
-        "max_drawdown_pct": 14.9393
+        "trades": 118,
+        "win_rate": 0.4831,
+        "net_pnl": -92.737443,
+        "return_pct": -9.2737,
+        "profit_factor": 0.7697,
+        "fees_total": 105.285292,
+        "max_drawdown_pct": 12.4551
       },
       "wallet_sim_splits": {
         "train": {
-          "trades": 40,
-          "win_rate": 0.45,
-          "net_pnl_sum": -67.9278,
-          "net_pct_of_initial_sum": -6.7928
+          "trades": 50,
+          "win_rate": 0.52,
+          "net_pnl_sum": -57.2084,
+          "net_pct_of_initial_sum": -5.7208
         },
         "validation": {
-          "trades": 15,
+          "trades": 20,
           "win_rate": 0.4,
-          "net_pnl_sum": -19.8786,
-          "net_pct_of_initial_sum": -1.9879
+          "net_pnl_sum": -13.9774,
+          "net_pct_of_initial_sum": -1.3977
         },
         "oos": {
-          "trades": 42,
-          "win_rate": 0.4524,
-          "net_pnl_sum": -37.5978,
-          "net_pct_of_initial_sum": -3.7598
+          "trades": 48,
+          "win_rate": 0.4792,
+          "net_pnl_sum": -21.5516,
+          "net_pct_of_initial_sum": -2.1552
         }
       }
     },
     "brain2_bitunix": {
+      "fee_rate_all_in_per_side": 0.0011,
       "checkpoint": "checkpoints/brain2_bitunix_v1.json",
-      "threshold": 0.56,
+      "threshold": 0.55,
       "oos_decision_metrics": {
-        "trades": 90,
-        "win_rate": 0.5,
-        "mean_net_pct": -0.3927,
-        "baseline_always_long_mean_net_pct": -0.2545
+        "trades": 92,
+        "win_rate": 0.5217,
+        "mean_net_pct": -0.3939,
+        "baseline_always_long_mean_net_pct": -0.2945
       },
       "wallet_sim": {
-        "trades": 78,
-        "win_rate": 0.4615,
-        "net_pnl": -68.963359,
-        "return_pct": -6.8963,
-        "profit_factor": 0.7387,
-        "fees_total": 52.170803,
-        "max_drawdown_pct": 9.4749
+        "trades": 77,
+        "win_rate": 0.4805,
+        "net_pnl": -58.824316,
+        "return_pct": -5.8824,
+        "profit_factor": 0.7699,
+        "fees_total": 62.718011,
+        "max_drawdown_pct": 8.7816
       },
       "wallet_sim_splits": {
         "train": {
-          "trades": 30,
-          "win_rate": 0.4667,
-          "net_pnl_sum": -45.2424,
-          "net_pct_of_initial_sum": -4.5242
+          "trades": 29,
+          "win_rate": 0.4828,
+          "net_pnl_sum": -33.9177,
+          "net_pct_of_initial_sum": -3.3918
         },
         "validation": {
           "trades": 13,
-          "win_rate": 0.4615,
-          "net_pnl_sum": -0.2537,
-          "net_pct_of_initial_sum": -0.0254
+          "win_rate": 0.5385,
+          "net_pnl_sum": 3.3012,
+          "net_pct_of_initial_sum": 0.3301
         },
         "oos": {
           "trades": 35,
           "win_rate": 0.4571,
-          "net_pnl_sum": -23.4673,
-          "net_pct_of_initial_sum": -2.3467
+          "net_pnl_sum": -28.2078,
+          "net_pct_of_initial_sum": -2.8208
         }
       }
     }

@@ -52,8 +52,10 @@ class LearningTests(unittest.TestCase):
 
     def test_fee_from_config_includes_slippage(self):
         c = rb.load_config()
-        self.assertAlmostEqual(rb.fee_rate_from_config(c),
-                               (c["costs"]["taker_fee_bps"] + c["costs"]["slippage_bps"]) / 1e4)
+        self.assertAlmostEqual(rb.fee_rate_from_config(c, "bybit"), (5.5 + 5.0) / 1e4)
+        self.assertAlmostEqual(rb.fee_rate_from_config(c, "bitunix"), (6.0 + 5.0) / 1e4)
+        with self.assertRaises(SystemExit):
+            rb.fee_rate_from_config(c, "binance")
 
 
 if __name__ == "__main__":

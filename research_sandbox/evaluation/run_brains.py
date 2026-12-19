@@ -35,14 +35,14 @@ def load_config() -> dict:
         return json.load(f)
 
 
-def fee_rate_from_config(cfg: dict) -> float:
+def fee_rate_from_config(cfg: dict, exchange: str) -> float:
+    """هزینه‌ی کل هر طرف برای یک صرافی = کارمزد taker همان صرافی + لغزش (هر دو از config)."""
     costs = cfg.get("costs") or {}
-    fee_bps = costs.get("taker_fee_bps")
+    fee_map = costs.get("taker_fee_bps") or {}
     slip_bps = costs.get("slippage_bps")
-    if fee_bps is None or slip_bps is None:
-        raise SystemExit("configs/research.json: costs.taker_fee_bps یا slippage_bps موجود نیست؛ اجرا متوقف شد")
-    # هزینه‌ی کل هر طرف = کارمزد + لغزش (هر دو از config)
-    return (float(fee_bps) + float(slip_bps)) / 10000.0
+    if exchange not in fee_map or slip_bps is None:
+        raise SystemExit(f"configs/research.json: taker_fee_bps[{exchange}] یا slippage_bps موجود نیست؛ اجرا متوقف شد")
+    return (float(fee_map[exchange]) + float(slip_bps)) / 10000.0
 
 
 def load_validated(path: str) -> List[dict]:
@@ -171,19 +171,21 @@ def split_stats(trades, bounds: Dict[str, range], initial: float) -> dict:
     return res
 
 
-def brain_wallets(cfg: dict, data: Dict[str, List[dict]], fee: float) -> dict:
-    out = {"schema": "brain_wallets_v1", "provenance": "UNVERIFIED", "fee_rate": fee,
+def brain_wallets(cfg: dict, data: Dict[str, List[dict]]) -> dict:
+    out = {"schema": "brain_wallets_v1", "provenance": "UNVERIFIED",
            "horizon_bars": HORIZON_BARS, "stop_atr_mult": STOP_ATR_MULT, "tp_r": TP_R,
            "splits": {k: [lo, hi] for k, lo, hi in SPLITS}, "brains": {}}
     brains = {"brain1_bybit": "bybit", "brain2_bitunix": "bitunix"}
     for bname, ex in brains.items():
         rows = data[ex]
+        fee = fee_rate_from_config(cfg, ex)
         wcfg = WalletConfig.from_research_config(bname, cfg["wallet"], fee)
         wallet = PaperWallet(wcfg)
         run_wallet(rows, macd_flip_signals(rows), wallet, atr_arrays(rows))
         s = wallet.summary()
         s["splits"] = split_stats(wallet.trades, split_bounds(len(rows)), wcfg.initial_equity)
         s["exchange"] = ex
+        s["fee_rate_all_in_per_side"] = fee
         s["bars"] = len(rows)
         s["segments"] = [[rows[seg.start]["ts"], rows[seg.stop - 1]["ts"], len(seg)] for seg in segments(rows)]
         s["first_ts"] = rows[0]["ts"]
@@ -192,8 +194,9 @@ def brain_wallets(cfg: dict, data: Dict[str, List[dict]], fee: float) -> dict:
     return out
 
 
-def brain3(data: Dict[str, List[dict]], fee: float) -> dict:
+def brain3(data: Dict[str, List[dict]], cfg: dict) -> dict:
     """رابطه‌ی سیگنال مغز ۱ و ۲ با نتیجه‌ی خالص (بعد از کارمزد) — فقط احتمال خروجی می‌دهد و کنترلی ندارد."""
+    fee = fee_rate_from_config(cfg, "bitunix")  # نتیجه‌ی مغز ۳ بر اساس خالص Bitunix (هدف)
     by = {r["ts"]: (i, r) for i, r in enumerate(data["bybit"])}
     bx_rows = data["bitunix"]
     sig_b = macd_flip_signals(data["bybit"])
@@ -300,7 +303,6 @@ def _corr(xs, ys):
 
 def main() -> int:
     cfg = load_config()
-    fee = fee_rate_from_config(cfg)
     base = os.path.join(ROOT, "validated")
     data = {
         "bybit": load_validated(os.path.join(base, "bybit", "BTCUSDT", "1htermux_20261219_tol.csv")),
@@ -308,8 +310,8 @@ def main() -> int:
     }
     reports = os.path.join(ROOT, "reports")
     os.makedirs(reports, exist_ok=True)
-    w = brain_wallets(cfg, data, fee)
-    r3 = brain3(data, fee)
+    w = brain_wallets(cfg, data)
+    r3 = brain3(data, cfg)
     with open(os.path.join(reports, "brain_wallets_v1.json"), "w", encoding="utf-8") as f:
         json.dump(w, f, ensure_ascii=False, indent=2)
     with open(os.path.join(reports, "brain3_relationships_v1.json"), "w", encoding="utf-8") as f:

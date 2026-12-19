@@ -312,7 +312,6 @@ def verify_checkpoint(path: str, data_file: str, fee: float) -> None:
 
 def main() -> int:
     cfg = rb.load_config()
-    fee = rb.fee_rate_from_config(cfg)
     base = os.path.join(ROOT, "validated")
     files = {
         "bybit": os.path.join(base, "bybit", "BTCUSDT", "1htermux_20261219_tol.csv"),
@@ -321,8 +320,9 @@ def main() -> int:
     brains = {"brain1_bybit": "bybit", "brain2_bitunix": "bitunix"}
     ck_dir = os.path.join(ROOT, "checkpoints")
     os.makedirs(ck_dir, exist_ok=True)
-    report = {"schema": "brains_learned_v1", "fee_rate_all_in_per_side": fee, "brains": {}}
+    report = {"schema": "brains_learned_v1", "brains": {}}
     for name, ex in brains.items():
+        fee = rb.fee_rate_from_config(cfg, ex)
         path = files[ex]
         rows = load_rows(path)
         sha = sha256_file(path)
@@ -332,6 +332,7 @@ def main() -> int:
             json.dump(ck, f, ensure_ascii=False, indent=2)
         verify_checkpoint(out, path, fee)  # بررسی بارگذاری امن
         report["brains"][name] = {
+            "fee_rate_all_in_per_side": fee,
             "checkpoint": os.path.relpath(out, ROOT),
             "threshold": ck["threshold"],
             "oos_decision_metrics": ck["oos_decision_metrics"],

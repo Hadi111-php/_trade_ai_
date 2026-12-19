@@ -15,33 +15,33 @@
   "relationship_table": {
     "agree_long": {
       "train_n": 290,
-      "p_profit_after_fee_train": 0.387,
+      "p_profit_after_fee_train": 0.3527,
       "oos_n": 98,
-      "oos_win_rate": 0.3878,
-      "oos_mean_net_pct": -0.3866
+      "oos_win_rate": 0.3673,
+      "oos_mean_net_pct": -0.4266
     },
     "agree_short": {
       "train_n": 291,
-      "p_profit_after_fee_train": 0.3993,
+      "p_profit_after_fee_train": 0.3686,
       "oos_n": 101,
-      "oos_win_rate": 0.4158,
-      "oos_mean_net_pct": -0.1459
+      "oos_win_rate": 0.3663,
+      "oos_mean_net_pct": -0.1859
     },
     "bitunix_long_only": {
       "train_n": 7,
       "p_profit_after_fee_train": 0.4444,
       "oos_n": 3,
       "oos_win_rate": 0.3333,
-      "oos_mean_net_pct": -0.3197
+      "oos_mean_net_pct": -0.3597
     },
     "bitunix_short_only": {
       "train_n": 7,
-      "p_profit_after_fee_train": 0.5556,
+      "p_profit_after_fee_train": 0.4444,
       "oos_n": 0,
       "oos_win_rate": null,
       "oos_mean_net_pct": null
     }
   },
-  "oos_brier_score": 0.2403,
-  "baseline_oos_win_rate": 0.401
+  "oos_brier_score": 0.2324,
+  "baseline_oos_win_rate": 0.3663
 }

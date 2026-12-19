@@ -1,7 +1,6 @@
 {
   "schema": "brain_wallets_v1",
   "provenance": "UNVERIFIED",
-  "fee_rate": 0.0009,
   "horizon_bars": 4,
   "stop_atr_mult": 1.5,
   "tp_r": 2.0,
@@ -23,16 +22,16 @@
     "brain1_bybit": {
       "wallet": "brain1_bybit",
       "initial_equity": 1000.0,
-      "final_equity": 205.546906,
-      "net_pnl": -794.453094,
-      "return_pct": -79.4453,
-      "trades": 866,
-      "win_rate": 0.3788,
-      "profit_factor": 0.6239,
-      "fees_total": 1199.443661,
-      "max_drawdown_pct": 80.1867,
+      "final_equity": 145.555414,
+      "net_pnl": -854.444586,
+      "return_pct": -85.4445,
+      "trades": 865,
+      "win_rate": 0.3607,
+      "profit_factor": 0.562,
+      "fees_total": 1232.53651,
+      "max_drawdown_pct": 85.919,
       "rejected": {
-        "daily_loss_limit": 5
+        "daily_loss_limit": 6
       },
       "open_position": false,
       "leverage": 5.0,
@@ -41,25 +40,26 @@
       "daily_loss_limit_pct": 3.0,
       "splits": {
         "train": {
-          "trades": 527,
-          "win_rate": 0.3871,
-          "net_pnl_sum": -505.273,
-          "net_pct_of_initial_sum": -50.5273
+          "trades": 526,
+          "win_rate": 0.365,
+          "net_pnl_sum": -597.8867,
+          "net_pct_of_initial_sum": -59.7887
         },
         "validation": {
           "trades": 164,
-          "win_rate": 0.3232,
-          "net_pnl_sum": -195.3906,
-          "net_pct_of_initial_sum": -19.5391
+          "win_rate": 0.3171,
+          "net_pnl_sum": -175.104,
+          "net_pct_of_initial_sum": -17.5104
         },
         "oos": {
           "trades": 175,
-          "win_rate": 0.4057,
-          "net_pnl_sum": -93.7895,
-          "net_pct_of_initial_sum": -9.3789
+          "win_rate": 0.3886,
+          "net_pnl_sum": -81.4538,
+          "net_pct_of_initial_sum": -8.1454
         }
       },
       "exchange": "bybit",
+      "fee_rate_all_in_per_side": 0.00105,
       "bars": 13152,
       "segments": [
         [
@@ -74,16 +74,16 @@
     "brain2_bitunix": {
       "wallet": "brain2_bitunix",
       "initial_equity": 1000.0,
-      "final_equity": 207.583954,
-      "net_pnl": -792.416046,
-      "return_pct": -79.2416,
-      "trades": 866,
-      "win_rate": 0.3834,
-      "profit_factor": 0.6329,
-      "fees_total": 1236.935658,
-      "max_drawdown_pct": 79.9963,
+      "final_equity": 129.749093,
+      "net_pnl": -870.250907,
+      "return_pct": -87.0251,
+      "trades": 865,
+      "win_rate": 0.3538,
+      "profit_factor": 0.5502,
+      "fees_total": 1272.973734,
+      "max_drawdown_pct": 87.4382,
       "rejected": {
-        "daily_loss_limit": 5
+        "daily_loss_limit": 6
       },
       "open_position": false,
       "leverage": 5.0,
@@ -92,25 +92,26 @@
       "daily_loss_limit_pct": 3.0,
       "splits": {
         "train": {
-          "trades": 527,
-          "win_rate": 0.3947,
-          "net_pnl_sum": -492.65,
-          "net_pct_of_initial_sum": -49.265
+          "trades": 526,
+          "win_rate": 0.3574,
+          "net_pnl_sum": -617.7361,
+          "net_pct_of_initial_sum": -61.7736
         },
         "validation": {
           "trades": 164,
-          "win_rate": 0.3232,
-          "net_pnl_sum": -203.2097,
-          "net_pct_of_initial_sum": -20.321
+          "win_rate": 0.3171,
+          "net_pnl_sum": -173.6155,
+          "net_pct_of_initial_sum": -17.3615
         },
         "oos": {
           "trades": 175,
-          "win_rate": 0.4057,
-          "net_pnl_sum": -96.5564,
-          "net_pct_of_initial_sum": -9.6556
+          "win_rate": 0.3771,
+          "net_pnl_sum": -78.8994,
+          "net_pct_of_initial_sum": -7.8899
         }
       },
       "exchange": "bitunix",
+      "fee_rate_all_in_per_side": 0.0011,
       "bars": 13152,
       "segments": [
         [

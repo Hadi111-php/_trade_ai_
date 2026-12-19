@@ -27,7 +27,7 @@ class WalletTests(unittest.TestCase):
 
     def test_defaults_from_research_config(self):
         c = rb.load_config()
-        fee = rb.fee_rate_from_config(c)
+        fee = rb.fee_rate_from_config(c, "bitunix")
         w = WalletConfig.from_research_config("b", c["wallet"], fee)
         self.assertEqual((w.initial_equity, w.leverage, w.margin_mode), (1000.0, 5.0, "isolated"))
         self.assertEqual((w.max_risk_pct, w.max_daily_loss_pct), (1.0, 3.0))

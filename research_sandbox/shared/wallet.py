@@ -147,7 +147,7 @@ class PaperWallet:
         qty_by_lev = (self.equity * self.cfg.leverage) / price
         qty = min(qty_by_risk, qty_by_lev)
         margin = qty * price / self.cfg.leverage
-        if margin > self.equity:
+        if margin > self.equity * (1 + 1e-9):  # خطای ممیز شناور روی مرز اهرم
             self.rejected.append("insufficient_margin")
             return None
         open_fee = qty * price * self.cfg.fee_rate

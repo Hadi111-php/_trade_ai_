@@ -83,10 +83,20 @@
     "max_daily_loss_pct": 3.0
   },
   "costs": {
+    "taker_fee_bps": {
+      "bybit": 5.5,
+      "bitunix": 6.0
+    },
+    "fee_basis": "public VIP0 USDT-perpetual taker schedule (no VIP/MNT/rebate discount)",
+    "fee_sources": [
+      "https://www.bybit.com/en/help-center/article/Trading-Fee-Structure (VIP0 perpetual taker 0.0550%, maker 0.0200%)",
+      "https://www.bitunix.com/service/handling-fee (VIP0 futures maker 0.0200%, taker 0.0600%)"
+    ],
+    "fee_status": "OFFICIAL_PUBLIC_SCHEDULE; NOT_VERIFIED_FOR_THIS_ACCOUNT (My Fee Rate / VIP level unknown)",
     "slippage_bps": 5.0,
-    "apply_funding": true,
-    "taker_fee_bps": 4.0,
-    "taker_fee_status": "UNVERIFIED_ASSUMPTION (از scalp-lab؛ باید با کارمزد رسمی حساب صرافی تأیید شود)"
+    "slippage_status": "ASSUMPTION (not measured from order book)",
+    "apply_funding": false,
+    "funding_status": "NOT_IMPLEMENTED: funding history not fetched; results exclude funding"
   },
   "patterns": {
     "ema_cross": {
