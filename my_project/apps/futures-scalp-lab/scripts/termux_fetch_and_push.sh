@@ -3,6 +3,7 @@
 # و ارسال به گیت برای بررسی. فقط داده‌ی عمومی؛ هیچ کلید API و هیچ سفارشی لازم نیست.
 #
 # استفاده (داخل پوشهٔ مخزن کلون‌شده):
+#   (داده روی گوشی: Download/TradeAI_Data/<زمان اجرا>/)
 #   bash my_project/apps/futures-scalp-lab/scripts/termux_fetch_and_push.sh
 # گزینه‌ها:
 #   --no-push     فقط دانلود و کپی روی گوشی؛ commit/push انجام نمی‌شود
@@ -30,7 +31,7 @@ APP_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 REPO_ROOT="$(git -C "$APP_DIR" rev-parse --show-toplevel)"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 RAW_OUT="$REPO_ROOT/research_sandbox/data/raw/termux/$RUN_ID"
-PHONE_DIR="$HOME/storage/shared/TradeAI_Data/$RUN_ID"
+PHONE_DIR="$HOME/storage/downloads/TradeAI_Data/$RUN_ID"   # = پوشه‌ی Download گوشی (/sdcard/Download)
 
 START="2025-06-18T00:00:00Z"
 END="2026-12-17T23:00:00Z"
@@ -81,12 +82,12 @@ PY
 echo "   OK"
 
 echo "== ۴) کپی روی حافظه‌ی گوشی"
-if [[ -d "$HOME/storage/shared" ]]; then
+if [[ -d "$HOME/storage/downloads" ]]; then
   mkdir -p "$PHONE_DIR"
   cp -r "$RAW_OUT"/. "$PHONE_DIR"/
   echo "   کپی شد: $PHONE_DIR"
 else
-  echo "   ⚠️ دسترسی حافظه تنظیم نشده. یک بار اجرا کنید: termux-setup-storage"
+  echo "   ⚠️ دسترسی حافظه تنظیم نشده. یک بار اجرا کنید: termux-setup-storage (و Allow را بزنید)"
   echo "      داده فقط در مخزن ذخیره شد: $RAW_OUT"
 fi
 
