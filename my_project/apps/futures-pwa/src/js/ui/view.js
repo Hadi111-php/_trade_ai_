@@ -71,14 +71,6 @@ export class DashboardView {
 
     $('#quickRiskProfile').onchange = event => this.app.applyRiskProfile(event.target.value);
     $('#chartSymbolSelect').onchange = () => this.renderChart();
-    if ($('#netFishingSymbolSelect')) $('#netFishingSymbolSelect').onchange = () => this.renderNetFishing();
-    if ($('#netFishingLayersSelect')) $('#netFishingLayersSelect').onchange = () => this.renderNetFishing();
-    if ($('#redeployNetBtn')) {
-      $('#redeployNetBtn').onclick = () => {
-        this.renderNetFishing();
-        alert('🕸️ تور ماهیگیری با موفقیت در قیمت فعلی مارکت پهن و به‌روزرسانی شد!');
-      };
-    }
     $('#paperAutoToggle').checked = toBool(this.app.settings.value.paperAutoDefault);
     if ($('#exportTradesJsonBtn')) {
       $('#exportTradesJsonBtn').onclick = async () => {
@@ -551,68 +543,6 @@ export class DashboardView {
     </tr>`).join('') || '<tr><td colspan="5">ارسال واقعی نداریم؛ Real به‌صورت پیش‌فرض OFF است</td></tr>';
   }
 
-  renderNetFishing() {
-    const symbolSelect = $('#netFishingSymbolSelect');
-    const layersSelect = $('#netFishingLayersSelect');
-    const symbol = symbolSelect ? symbolSelect.value : 'BTCUSDT';
-    const layers = layersSelect ? parseInt(layersSelect.value) : 5;
-
-    const signal = this.app.signals.get(symbol);
-    const price = signal ? signal.price : (this.app.prices.get(symbol) || 64000);
-    const atr = signal ? signal.atr : (price * 0.004);
-
-    $('#netCenterPrice').textContent = `${fmt(price, price > 10 ? 2 : 6)} USDT`;
-    $('#netHarvestedCount').textContent = `${this.app.paper.state.paperTrades.filter(t => t.symbol === symbol).length} صید`;
-
-    const sentiment = (signal && signal.rsi < 35) ? '🟢 تله شورت / فنر صعودی' : (signal && signal.rsi > 65) ? '🔴 تله لانگ / ریزشی' : '⚪ تعادل (NEUTRAL)';
-    $('#netWhaleSentiment').textContent = sentiment;
-    $('#netNodesRatio').textContent = `${layers} خرید / ${layers} فروش`;
-
-    const stepDist = atr * 0.8;
-    const capitalPerNode = (Number(this.app.settings.value.paperInitialEquity || 1000) * 0.8) / layers;
-    const leverage = Number(this.app.settings.value.leverage || 5);
-
-    let rows = '';
-    // لایه‌های فروش (بالای قیمت)
-    for (let i = layers; i >= 1; i--) {
-      const targetP = price + (i * stepDist);
-      const tp = targetP - (stepDist * 1.35);
-      const sl = targetP + (stepDist * 2.0);
-      rows += `<tr style="background:rgba(239, 68, 68, 0.08);">
-        <td style="color:#ef4444; font-weight:bold;">🔴 SELL_NET_${i}</td>
-        <td><span class="badge" style="background:#ef4444; color:#fff;">SHORT</span></td>
-        <td style="font-weight:bold;">${fmt(targetP, price > 10 ? 2 : 6)}</td>
-        <td>${fmt(capitalPerNode * leverage, 1)}$</td>
-        <td style="color:#10b981;">${fmt(tp, price > 10 ? 2 : 6)}</td>
-        <td style="color:#ef4444;">${fmt(sl, price > 10 ? 2 : 6)}</td>
-        <td><span class="muted">در انتظار تیک</span></td>
-      </tr>`;
-    }
-    // خط قیمت مبنا
-    rows += `<tr style="background:rgba(56, 189, 248, 0.18); border-top:2px solid #38bdf8; border-bottom:2px solid #38bdf8;">
-      <td colspan="2" style="color:#38bdf8; font-weight:bold;">📍 قیمت فعلی مارکت</td>
-      <td colspan="5" style="color:#38bdf8; font-weight:bold; font-size:1.05rem;">${fmt(price, price > 10 ? 2 : 6)} USDT (مرکز تور)</td>
-    </tr>`;
-    // لایه‌های خرید (زیر قیمت)
-    for (let i = 1; i <= layers; i++) {
-      const targetP = price - (i * stepDist);
-      const tp = targetP + (stepDist * 1.35);
-      const sl = targetP - (stepDist * 2.0);
-      rows += `<tr style="background:rgba(16, 185, 129, 0.08);">
-        <td style="color:#10b981; font-weight:bold;">🟢 BUY_NET_${i}</td>
-        <td><span class="badge" style="background:#10b981; color:#fff;">LONG</span></td>
-        <td style="font-weight:bold;">${fmt(targetP, price > 10 ? 2 : 6)}</td>
-        <td>${fmt(capitalPerNode * leverage, 1)}$</td>
-        <td style="color:#10b981;">${fmt(tp, price > 10 ? 2 : 6)}</td>
-        <td style="color:#ef4444;">${fmt(sl, price > 10 ? 2 : 6)}</td>
-        <td><span class="muted">در انتظار تیک</span></td>
-      </tr>`;
-    }
-
-    const container = $('#netFishingNodesRows');
-    if (container) container.innerHTML = rows;
-  }
-
   renderAll() {
     this.renderStats();
     this.renderDataFeed();
@@ -620,6 +550,5 @@ export class DashboardView {
     this.renderDashboardPositions();
     this.renderMarkets();
     this.renderTables();
-    this.renderNetFishing();
   }
 }

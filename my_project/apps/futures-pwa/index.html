@@ -60,7 +60,6 @@
 
     <nav class="tabs" aria-label="tabs">
       <button class="tab active" data-tab="dashboard">📊 بازار و سیگنال‌ها</button>
-      <button class="tab" data-tab="netfishing">🎣 تور ماهیگیری</button>
       <button class="tab" data-tab="paper">💼 پورتفوی مجازی</button>
       <button class="tab" data-tab="feeds">📡 دیتای صرافی‌ها</button>
       <button class="tab" data-tab="real">⚡ واقعی</button>
@@ -115,48 +114,6 @@
             <div><span>Closed</span><b id="dashReportCount">--</b></div>
           </div>
         </section>
-      </section>
-
-      <!-- ۲. تب اختصاصی اتوترید تور ماهیگیری (Net Fishing) -->
-      <section id="netfishing" class="panel">
-        <div class="notice" style="border-right-color:#38bdf8; background:rgba(56, 189, 248, 0.08);">
-          <b>🎣 استراتژی تور ماهیگیری (Net Fishing Strategy):</b>
-          پهن کردن شبکه گره‌های پلکانی (Ladder Grid) در بالا و پایین مارکت بر مبنای ATR؛ صید امواج نوسانی با اولین بازگشت قیمت و درو کردن خودکار سود.
-        </div>
-        <div class="toolbar wrap">
-          <label class="inline-select">نماد فعال تور
-            <select id="netFishingSymbolSelect">
-              <option value="BTCUSDT">BTCUSDT (بیت‌کوین)</option>
-              <option value="ETHUSDT">ETHUSDT (اتریوم)</option>
-              <option value="SOLUSDT">SOLUSDT (سولانا)</option>
-              <option value="XRPUSDT">XRPUSDT (ریپل)</option>
-              <option value="DOGEUSDT">DOGEUSDT (دوج‌کوین)</option>
-            </select>
-          </label>
-          <label class="inline-select">تعداد لایه‌های تور
-            <select id="netFishingLayersSelect"><option value="3">۳ لایه</option><option value="5" selected>۵ لایه (پیشنهادی)</option><option value="7">۷ لایه</option></select>
-          </label>
-          <button id="redeployNetBtn" class="btn" style="background:#10b981; color:#fff; font-weight:bold;">🕸️ پهن کردن مجدد تور در قیمت فعلی</button>
-        </div>
-
-        <div class="report-grid" style="margin:1rem 0;">
-          <div><span>وضعیت حسگر نهنگ</span><b id="netWhaleSentiment" style="color:#38bdf8;">NEUTRAL</b></div>
-          <div><span>قیمت مبنای تور</span><b id="netCenterPrice">--</b></div>
-          <div><span>گره‌های فعال/در انتظار</span><b id="netNodesRatio">--</b></div>
-          <div><span>کل صیدهای موفق (TP)</span><b id="netHarvestedCount" style="color:#10b981;">--</b></div>
-        </div>
-
-        <h2>گره‌های پلکانی تور ماهیگیری (Ladder Net Nodes)</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>شناسه گره</th><th>جهت</th><th>قیمت هدف</th><th>حجم</th><th>حد سود (TP)</th><th>حد ضرر (SL)</th><th>وضعیت</th></tr>
-            </thead>
-            <tbody id="netFishingNodesRows">
-              <tr><td colspan="7" style="padding:1.5rem; color:var(--text-muted);">در حال دریافت و ساخت گره‌های تور...</td></tr>
-            </tbody>
-          </table>
-        </div>
       </section>
 
       <!-- ۳. تب اختصاصی مانیتورینگ دیتای صرافی‌ها -->
