@@ -145,9 +145,24 @@ def run_dataset(symbol, ex, brain, rel_path, cfg):
     }
 
 
-def main() -> int:
+def _eth_paths(argv):
+    """مسیر فایل‌های validated ETH را از خط فرمان می‌گیرد (پیش‌ثبت تغییر نمی‌کند)."""
+    import argparse
+    p = argparse.ArgumentParser()
+    p.add_argument("--eth-bybit", default=None, help="مسیر validated ETHUSDT بای‌بیت (نسبی به research_sandbox)")
+    p.add_argument("--eth-bitunix", default=None, help="مسیر validated ETHUSDT بیت‌یونیکس")
+    return p.parse_args(argv)
+
+
+def main(argv=None) -> int:
     cfg = rb.load_config()
-    results = [run_dataset(*d, cfg) for d in DATASETS]
+    ea = _eth_paths(argv if argv is not None else sys.argv[1:])
+    datasets = []
+    for sym, ex, brain, rel in DATASETS:
+        if sym == "ETHUSDT":
+            rel = ea.eth_bybit if ex == "bybit" else ea.eth_bitunix
+        datasets.append((sym, ex, brain, rel))
+    results = [run_dataset(*d, cfg) for d in datasets]
     report = {
         "schema": "edge_filter_experiment_v1",
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
