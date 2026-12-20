@@ -106,7 +106,7 @@
   "notes": [
     "Bybit Termux (official API) and the third-party GitHub mirror agree exactly on all overlapping bars: the 2026-12-02 to 2026-12-05 drop is in both sources.",
     "Bybit and Bitunix Termux closes agree within 0.09% max on the same timestamps: no sign of a single-source corruption.",
-    "Termux candles run to 2026-12-17 23:00Z. The system date given for this session is 2026-12-14, but the sandbox clock reads 2026-12-20 and the fetch manifest is dated 2026-12-19. Clock/date discrepancy must be confirmed by the user.",
+    "Date confirmed by user: today is 2026-12-20 (UTC). Termux candles run to 2026-12-17 23:00Z (last closed bar); the earlier 2026-12-14 date was wrong. No discrepancy remains.",
     "No independent approved reference price exists in this project to confirm the move against the market; the move is therefore consistent across sources but NOT independently verified."
   ]
 }
