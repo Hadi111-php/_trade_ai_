@@ -14,3 +14,8 @@ Not valid as performance evidence. Kept only for audit.
 - `data/*.csv` and `data/splits/`: referenced by configs/scripts; provenance is UNVERIFIED and tracked in the Phase 0 audit.
 - `results/` (other files): unaudited; see PHASE0_AUDIT.md.
 - `research_sandbox/data/`: new validated/quarantined data layer.
+
+## results_pre_redesign_unverified/ (added in phase 2A cleanup)
+144 result files (trader_report_*, trader_signals_*, csv-mode runs) produced by the pre-redesign pipeline on local
+UNVERIFIED CSV data. Kept for audit only; not performance evidence for the Bybit/Bitunix three-brain system.
+`apps/futures-scalp-lab/results/` is kept empty (`.gitkeep`) so CI report output still has a target.

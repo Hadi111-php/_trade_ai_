@@ -1,0 +1,112 @@
+{
+  "schema": "price_anomaly_check_v1",
+  "coverage": {
+    "bybit_termux": {
+      "bars": 13152,
+      "first": "2025-06-18T00:00Z",
+      "last": "2026-12-17T23:00Z"
+    },
+    "bitunix_termux": {
+      "bars": 13064,
+      "first": "2025-06-18T00:00Z",
+      "last": "2026-12-17T23:00Z"
+    },
+    "bybit_mirror_github_UNVERIFIED": {
+      "bars": 43834,
+      "first": "2021-12-02T00:00Z",
+      "last": "2026-12-02T09:00Z"
+    },
+    "bybit_user_paste": {
+      "bars": 199,
+      "first": "2026-12-10T14:00Z",
+      "last": "2026-12-18T20:00Z"
+    },
+    "bitunix_user_paste": {
+      "bars": 199,
+      "first": "2026-12-10T13:00Z",
+      "last": "2026-12-18T20:00Z"
+    }
+  },
+  "overlap": [
+    {
+      "a": "bybit_termux",
+      "b": "bybit_mirror_github_UNVERIFIED",
+      "common_bars": 12778,
+      "max_close_diff_pct": 0.0,
+      "median_close_diff_pct": 0.0
+    },
+    {
+      "a": "bybit_termux",
+      "b": "bybit_user_paste",
+      "common_bars": 178,
+      "max_close_diff_pct": 0.0,
+      "median_close_diff_pct": 0.0
+    },
+    {
+      "a": "bitunix_termux",
+      "b": "bitunix_user_paste",
+      "common_bars": 178,
+      "max_close_diff_pct": 0.0,
+      "median_close_diff_pct": 0.0
+    },
+    {
+      "a": "bybit_termux",
+      "b": "bitunix_termux",
+      "common_bars": 13064,
+      "max_close_diff_pct": 0.086435,
+      "median_close_diff_pct": 0.006301
+    }
+  ],
+  "window_2026_12_01_12_12": {
+    "2026-12-01T00:00Z": 59500.0,
+    "2026-12-01T12:00Z": 61189.7,
+    "2026-12-02T00:00Z": 59834.7,
+    "2026-12-02T12:00Z": 60005.8,
+    "2026-12-03T00:00Z": 59235.4,
+    "2026-12-03T12:00Z": 51409.6,
+    "2026-12-04T00:00Z": 52857.0,
+    "2026-12-04T12:00Z": 51961.3,
+    "2026-12-05T00:00Z": 43970.7,
+    "2026-12-05T12:00Z": 41299.9,
+    "2026-12-06T00:00Z": 43101.0,
+    "2026-12-06T12:00Z": 46471.0,
+    "2026-12-07T00:00Z": 46173.8,
+    "2026-12-07T12:00Z": 46863.8,
+    "2026-12-08T00:00Z": 46936.1,
+    "2026-12-08T12:00Z": 47608.1,
+    "2026-12-09T00:00Z": 47344.0,
+    "2026-12-09T12:00Z": 49600.0,
+    "2026-12-10T00:00Z": 49709.2,
+    "2026-12-10T12:00Z": 48218.2,
+    "2026-12-11T00:00Z": 47332.9,
+    "2026-12-11T12:00Z": 46738.7
+  },
+  "largest_hourly_moves_bybit_termux": [
+    {
+      "abs_move_pct": 5.148,
+      "at": "2026-12-03T09:00Z"
+    },
+    {
+      "abs_move_pct": 4.924,
+      "at": "2026-12-05T12:00Z"
+    },
+    {
+      "abs_move_pct": 4.81,
+      "at": "2026-06-25T13:00Z"
+    },
+    {
+      "abs_move_pct": 4.293,
+      "at": "2026-12-04T22:00Z"
+    },
+    {
+      "abs_move_pct": 4.156,
+      "at": "2026-11-23T13:00Z"
+    }
+  ],
+  "notes": [
+    "Bybit Termux (official API) and the third-party GitHub mirror agree exactly on all overlapping bars: the 2026-12-02 to 2026-12-05 drop is in both sources.",
+    "Bybit and Bitunix Termux closes agree within 0.09% max on the same timestamps: no sign of a single-source corruption.",
+    "Termux candles run to 2026-12-17 23:00Z. The system date given for this session is 2026-12-14, but the sandbox clock reads 2026-12-20 and the fetch manifest is dated 2026-12-19. Clock/date discrepancy must be confirmed by the user.",
+    "No independent approved reference price exists in this project to confirm the move against the market; the move is therefore consistent across sources but NOT independently verified."
+  ]
+}

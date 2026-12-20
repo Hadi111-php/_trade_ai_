@@ -10,16 +10,26 @@ import os
 import tempfile
 
 from .config import LabConfig
-from ._test_fixtures import synthetic_candles
+from .data import csv_candles
 from .indicators import build_snapshot
 from .logger import JsonlWriter
 from .runner import DEFAULT_PARAMS, run_one_seed
 from .validation import metrics
 
+FIXTURE_CSV = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                           "tests", "fixtures", "btcusdt_1h_bybit_real_first2000.csv")
+
+
+def _real_candles(n: int):
+    """کندل‌های واقعی ضبط‌شده (Bybit 1h، ۲۰۰۰ کندل اول، بدون تغییر). هرگز داده‌ی ساختگی نیست."""
+    cs = csv_candles(LabConfig(csv_path=FIXTURE_CSV))
+    if len(cs) < n:
+        raise RuntimeError(f"fixture کوتاه‌تر از {n} کندل است: {len(cs)}")
+    return cs[:n]
+
 
 def _test_causality() -> bool:
-    cfg = LabConfig(candles=600)
-    candles = synthetic_candles(cfg, seed=1)
+    candles = _real_candles(600)
     full = build_snapshot(candles, dict(DEFAULT_PARAMS))
     prefix = build_snapshot(candles[:400], dict(DEFAULT_PARAMS))
     for i in range(400):
@@ -41,9 +51,8 @@ def _test_causality() -> bool:
 
 
 def _test_control() -> bool:
-    # دادهٔ واقعی (Bybit 1h، فایل محلی) — نه داده‌ی ساختگی
-    real_csv = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                            "data", "btcusdt_1h_bybit.csv")
+    # دادهٔ واقعی ضبط‌شده (fixture با manifest) — نه داده‌ی ساختگی
+    real_csv = FIXTURE_CSV
     cfg = LabConfig(candles=2000, seeds=[1], horizon=6, out_dir=tempfile.mkdtemp(),
                     data_mode="csv", csv_path=real_csv)
     with tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False) as s, \
@@ -112,11 +121,10 @@ def _test_engine() -> bool:
 
 
 def _test_regimes() -> bool:
-    """تشخیص ۳ حالت روند روی داده مصنوعی، و اینکه تریدر با روند موافق معامله کند."""
+    """تشخیص ۳ حالت روند روی کندل‌های واقعی ضبط‌شده، و اینکه تریدر با روند موافق معامله کند."""
     from .regimes import compute_regimes
     from .trader_brain import TraderBrain, TraderConfig
-    cfg = LabConfig(candles=2000)
-    candles = synthetic_candles(cfg, seed=5)
+    candles = _real_candles(2000)
     regs = compute_regimes(candles, {})
     names = {r["regime"] for r in regs if r}
     for want in ("uptrend", "downtrend", "sideways"):
