@@ -1,6 +1,7 @@
 """دریافت کندل «فیوچرز» عمومی از Bybit (v5، category=linear) و Bitunix (futures) با manifest.
 
 - فقط endpoint فیوچرز؛ اسپات وجود ندارد.
+- تایم‌فریم‌ها: 1m، 15m، 1h. Bybit v5 interval="1" (حداکثر limit=1000)؛ Bitunix interval="1m" (حداکثر limit=200)، هر دو طبق مستندات رسمی.
 - فقط داده عمومی؛ کلید API لازم نیست و هیچ سفارشی ارسال نمی‌شود.
 - هر درخواست با زمان دریافت ثبت می‌شود؛ کندل‌های هنوز بسته‌نشده کنار گذاشته می‌شوند.
 - خطای صرافی (retCode/code غیر صفر) بی‌صدا نادیده گرفته نمی‌شود و FetchError می‌دهد.
@@ -27,8 +28,8 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 BYBIT_BASE = "https://api.bybit.com/v5/market/kline"
 BITUNIX_BASE = "https://fapi.bitunix.com/api/v1/futures/market/kline"
-INTERVAL_MS = {"15m": 15 * 60_000, "1h": 60 * 60_000}
-BYBIT_INTERVAL = {"15m": "15", "1h": "60"}
+INTERVAL_MS = {"1m": 60_000, "15m": 15 * 60_000, "1h": 60 * 60_000}
+BYBIT_INTERVAL = {"1m": "1", "15m": "15", "1h": "60"}  # Bybit v5 docs: 1,3,5,15,30,60,...
 BYBIT_LIMIT = 1000
 BITUNIX_LIMIT = 200
 REQUEST_PAUSE_SEC = 0.3

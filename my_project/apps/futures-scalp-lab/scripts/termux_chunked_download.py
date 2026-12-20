@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """دانلود قابل‌ادامه‌ی کندل ۱ساعته‌ی فیوچرز (فقط داده‌ی عمومی، بدون کلید API) در تکه‌های ۳ماهه.
 
+- تایم‌فریم: 1m، 15m یا 1h (پیش‌فرض 1h؛ برای یک دقیقه: --interval 1m).
 - خروجی مستقیم روی حافظه‌ی گوشی: Download/TradeAI_Data/<پوشه‌ی اجرا>/
 - هر تکه (۳ ماه) جداگانه ذخیره می‌شود + raw JSON + manifest با sha256.
 - state.json وضعیت هر تکه را نگه می‌دارد. اگر قطع شد، دوباره همان دستور را بزنید؛
@@ -11,6 +12,7 @@
 استفاده (در پوشهٔ ریشهٔ مخزن، بعد از git pull):
   python3 my_project/apps/futures-scalp-lab/scripts/termux_chunked_download.py --exchange bybit
   python3 my_project/apps/futures-scalp-lab/scripts/termux_chunked_download.py --exchange bitunix
+  برای یک دقیقه: همان دستورها با --interval 1m (حجم: حدود ۷۹۰ هزار کندل در هر صرافی؛ مدت: چند ساعت)
 پیش‌نیاز یک‌بار: termux-setup-storage  (تا پوشهٔ Download قابل نوشتن شود)
 """
 from __future__ import annotations
@@ -146,37 +148,48 @@ def run(exchange: str, symbol: str, interval: str, start_ms: int, end_ms: int, r
 
 
 def merge(exchange, symbol, interval, start_ms, end_ms, run_dir, st, state_path) -> dict:
+    """ادغام جریانی (بدون نگه‌داشتن همه‌ی کندل‌ها در RAM؛ مهم برای گوشی).
+
+    تکه‌ها بدون همپوشانی و به ترتیب زمان هستند؛ پس هر تکه را پشت سر هم می‌نویسیم
+    و شکاف را از ts قبلی حساب می‌کنیم. ترتیب یا تکرار ناسازگار → خطا.
+    """
     H = ff.INTERVAL_MS[interval]
-    rows: Dict[int, List[str]] = {}
-    dup = 0
-    for key in sorted(k for k in st["chunks"] if k.startswith(exchange + ":")):
-        rec = st["chunks"][key]
-        with open(rec["csv"], encoding="utf-8", newline="") as f:
-            for r in csv.DictReader(f):
-                ts = int(r["timestamp"])
-                if ts in rows:
-                    dup += 1
-                    continue
-                rows[ts] = [r["timestamp"], r["open"], r["high"], r["low"], r["close"], r["volume"], r["turnover"]]
-    ts_sorted = sorted(rows)
-    gaps = find_gaps(ts_sorted, start_ms, end_ms, H)
+    keys = sorted((k for k in st["chunks"] if k.startswith(exchange + ":")),
+                  key=lambda k: st["chunks"][k]["start_ms"])
     merged = os.path.join(run_dir, f"{symbol}_{interval}_{exchange}_merged.csv")
-    with open(merged, "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
+    gaps: List[dict] = []
+    total = 0
+    prev = start_ms - H
+    with open(merged, "w", encoding="utf-8", newline="") as out:
+        w = csv.writer(out)
         w.writerow(["timestamp", "open", "high", "low", "close", "volume", "turnover"])
-        for t in ts_sorted:
-            w.writerow(rows[t])
+        for key in keys:
+            rec = st["chunks"][key]
+            with open(rec["csv"], encoding="utf-8", newline="") as f:
+                for r in csv.DictReader(f):
+                    ts = int(r["timestamp"])
+                    if ts <= prev:
+                        raise RuntimeError(f"{exchange}: ترتیب یا تکرار زمان ناسازگار در {ts}")
+                    if ts - prev > H:
+                        gaps.append({"from": _iso(prev + H), "to": _iso(ts - H),
+                                     "missing_bars": (ts - prev) // H - 1})
+                    w.writerow([r["timestamp"], r["open"], r["high"], r["low"], r["close"],
+                                r["volume"], r["turnover"]])
+                    prev = ts
+                    total += 1
+    if end_ms - prev >= H:
+        gaps.append({"from": _iso(prev + H), "to": _iso(end_ms), "missing_bars": (end_ms - prev) // H})
     report = {
         "exchange": exchange, "symbol": symbol, "interval": interval,
         "requested": [_iso(start_ms), _iso(end_ms)],
-        "candles": len(ts_sorted), "duplicates_dropped": dup,
+        "candles": total, "duplicates_dropped": 0,
         "gap_count": len(gaps), "gaps": gaps,
         "merged_csv": os.path.basename(merged),
         "note": "شکاف‌ها پر نشده‌اند. داده‌ی شکاف‌دار باید قبل از آموزش بررسی شود.",
     }
     with open(os.path.join(run_dir, f"gap_report_{exchange}.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
-    print(f"[{exchange}] کل کندل: {len(ts_sorted)}  شکاف: {len(gaps)}  -> {merged}")
+    print(f"[{exchange}] کل کندل: {total}  شکاف: {len(gaps)}  -> {merged}")
     return report
 
 

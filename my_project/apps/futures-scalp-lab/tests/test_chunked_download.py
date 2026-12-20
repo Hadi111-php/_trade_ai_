@@ -127,6 +127,28 @@ class ChunkedDownloadTests(unittest.TestCase):
         self.assertEqual(rep["candles"], len(rows))
         self.assertEqual(rep["gap_count"], 0)
 
+    def test_one_minute_request_contract(self):
+        """قرارداد درخواست 1m: Bybit interval=1، Bitunix interval=1m. هیچ کندلی ساختگی نیست:
+        پاسخ خالی برمی‌گرداند و اجرا باید با خطای صریح متوقف شود (نه فایل خالی بی‌صدا)."""
+        seen = []
+        def empty_bybit(url):
+            seen.append(url)
+            return {"retCode": 0, "retMsg": "OK", "result": {"category": "linear", "symbol": "ETHUSDT", "list": []}}
+        def empty_bitunix(url):
+            seen.append(url)
+            return {"code": 0, "msg": "success", "data": []}
+        s, e = 1750204800000, 1750204800000 + 59 * 60_000
+        with self.assertRaises(RuntimeError):
+            tcd.run("bybit", "ETHUSDT", "1m", s, e, os.path.join(self.tmp, "b"), months=3,
+                    get=empty_bybit, clock=lambda: 10**13, pause=0)
+        self.assertIn("interval=1&", seen[0])
+        self.assertIn("limit=1000", seen[0])
+        with self.assertRaises(RuntimeError):
+            tcd.run("bitunix", "ETHUSDT", "1m", s, e, os.path.join(self.tmp, "x"), months=3,
+                    get=empty_bitunix, clock=lambda: 10**13, pause=0)
+        self.assertIn("interval=1m", seen[1])
+        self.assertIn("limit=200", seen[1])
+
 
 if __name__ == "__main__":
     unittest.main()
