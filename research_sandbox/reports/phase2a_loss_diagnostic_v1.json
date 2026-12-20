@@ -1,0 +1,88 @@
+{
+  "schema": "phase2a_loss_diagnostic_v1",
+  "note": "تشخیص منشأ زیان؛ بدون تغییر پارامتر. گروه OOS جداگانه در فایل‌های قبلی است.",
+  "brain1_bybit": {
+    "learned": {
+      "trades": 118,
+      "gross_pnl": 12.547849,
+      "fees_total": 105.285292,
+      "net_pnl": -92.737443,
+      "gross_per_trade": 0.106338,
+      "fees_per_trade": 0.892248,
+      "fees_to_gross_ratio": 8.3907,
+      "exit_reasons": {
+        "STOP": 32,
+        "TAKE_PROFIT": 7,
+        "TIME_EXIT": 79
+      },
+      "exit_reason_net": {
+        "STOP": -329.502823,
+        "TAKE_PROFIT": 120.580826,
+        "TIME_EXIT": 116.184555
+      }
+    },
+    "macd_fixed": {
+      "trades": 865,
+      "gross_pnl": 378.091923,
+      "fees_total": 1232.53651,
+      "net_pnl": -854.444586,
+      "gross_per_trade": 0.4371,
+      "fees_per_trade": 1.424898,
+      "fees_to_gross_ratio": 3.2599,
+      "exit_reasons": {
+        "STOP": 187,
+        "TAKE_PROFIT": 74,
+        "TIME_EXIT": 604
+      },
+      "exit_reason_net": {
+        "STOP": -1158.330036,
+        "TAKE_PROFIT": 635.081143,
+        "TIME_EXIT": -331.195693
+      }
+    },
+    "fee_rate_all_in_per_side": 0.00105,
+    "exchange": "bybit"
+  },
+  "brain2_bitunix": {
+    "learned": {
+      "trades": 77,
+      "gross_pnl": 3.893695,
+      "fees_total": 62.718011,
+      "net_pnl": -58.824316,
+      "gross_per_trade": 0.050567,
+      "fees_per_trade": 0.81452,
+      "fees_to_gross_ratio": 16.1076,
+      "exit_reasons": {
+        "STOP": 18,
+        "TAKE_PROFIT": 4,
+        "TIME_EXIT": 55
+      },
+      "exit_reason_net": {
+        "STOP": -187.852995,
+        "TAKE_PROFIT": 73.372775,
+        "TIME_EXIT": 55.655904
+      }
+    },
+    "macd_fixed": {
+      "trades": 865,
+      "gross_pnl": 402.722827,
+      "fees_total": 1272.973734,
+      "net_pnl": -870.250907,
+      "gross_per_trade": 0.465576,
+      "fees_per_trade": 1.471646,
+      "fees_to_gross_ratio": 3.1609,
+      "exit_reasons": {
+        "STOP": 190,
+        "TAKE_PROFIT": 76,
+        "TIME_EXIT": 599
+      },
+      "exit_reason_net": {
+        "STOP": -1149.54007,
+        "TAKE_PROFIT": 624.071541,
+        "TIME_EXIT": -344.782378
+      }
+    },
+    "fee_rate_all_in_per_side": 0.0011,
+    "exchange": "bitunix"
+  }
+}

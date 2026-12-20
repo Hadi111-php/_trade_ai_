@@ -209,6 +209,17 @@
     "win_rate": 0.4831,
     "profit_factor": 0.7697,
     "fees_total": 105.285292,
+    "gross_pnl_total": 12.547849,
+    "exit_reasons": {
+      "STOP": 32,
+      "TAKE_PROFIT": 7,
+      "TIME_EXIT": 79
+    },
+    "exit_reason_net": {
+      "STOP": -329.502823,
+      "TAKE_PROFIT": 120.580826,
+      "TIME_EXIT": 116.184555
+    },
     "max_drawdown_pct": 12.4551,
     "rejected": {
       "daily_loss_limit": 3
@@ -245,6 +256,6 @@
     "mean_net_pct": -0.2175,
     "baseline_always_long_mean_net_pct": -0.2845
   },
-  "created_at": "2026-12-19T09:32:00Z",
+  "created_at": "2026-12-20T04:19:40Z",
   "reuse_rule": "فقط با همین hash داده و کانفیگ بارگذاری می‌شود؛ هر تغییر → بازآموزی"
 }

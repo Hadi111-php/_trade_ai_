@@ -224,6 +224,11 @@ class PaperWallet:
             "win_rate": round(len(wins) / len(self.trades), 4) if self.trades else None,
             "profit_factor": round(gross_win / gross_loss, 4) if gross_loss > 0 else None,
             "fees_total": round(sum(t.fees for t in self.trades), 6),
+            "gross_pnl_total": round(sum(t.gross_pnl for t in self.trades), 6),
+            "exit_reasons": {r: sum(1 for t in self.trades if t.reason == r)
+                             for r in sorted({t.reason for t in self.trades})},
+            "exit_reason_net": {r: round(sum(t.net_pnl for t in self.trades if t.reason == r), 6)
+                                for r in sorted({t.reason for t in self.trades})},
             "max_drawdown_pct": round(self.max_drawdown_pct(), 4),
             "rejected": {r: self.rejected.count(r) for r in sorted(set(self.rejected))},
             "open_position": self.position is not None,

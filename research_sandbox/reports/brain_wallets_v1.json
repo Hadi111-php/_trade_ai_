@@ -29,6 +29,17 @@
       "win_rate": 0.3607,
       "profit_factor": 0.562,
       "fees_total": 1232.53651,
+      "gross_pnl_total": 378.091923,
+      "exit_reasons": {
+        "STOP": 187,
+        "TAKE_PROFIT": 74,
+        "TIME_EXIT": 604
+      },
+      "exit_reason_net": {
+        "STOP": -1158.330036,
+        "TAKE_PROFIT": 635.081143,
+        "TIME_EXIT": -331.195693
+      },
       "max_drawdown_pct": 85.919,
       "rejected": {
         "daily_loss_limit": 6
@@ -81,6 +92,17 @@
       "win_rate": 0.3538,
       "profit_factor": 0.5502,
       "fees_total": 1272.973734,
+      "gross_pnl_total": 402.722827,
+      "exit_reasons": {
+        "STOP": 190,
+        "TAKE_PROFIT": 76,
+        "TIME_EXIT": 599
+      },
+      "exit_reason_net": {
+        "STOP": -1149.54007,
+        "TAKE_PROFIT": 624.071541,
+        "TIME_EXIT": -344.782378
+      },
       "max_drawdown_pct": 87.4382,
       "rejected": {
         "daily_loss_limit": 6
