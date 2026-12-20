@@ -184,7 +184,7 @@ def predict(model: dict, x: List[float]) -> float:
 
 
 def build_brain(name: str, exchange: str, rows: List[dict], fee: float, tol_file: str,
-                sha: str) -> dict:
+                sha: str, trades_out: Optional[list] = None) -> dict:
     n = len(rows)
     b_train = int(n * 0.6)
     b_val = int(n * 0.8)
@@ -252,6 +252,8 @@ def build_brain(name: str, exchange: str, rows: List[dict], fee: float, tol_file
     wcfg = rb.WalletConfig.from_research_config(name, rb.load_config()["wallet"], fee)
     wallet = PaperWallet(wcfg)
     rb.run_wallet(rows, sigs, wallet, rb.atr_arrays(rows))
+    if trades_out is not None:  # فقط برای صادرکردن معاملات مجازی (نمایش)، بدون تغییر نتیجه
+        trades_out.extend(wallet.trades)
     splits = rb.split_stats(wallet.trades, rb.split_bounds(n), wcfg.initial_equity)
     summary = wallet.summary()
 
