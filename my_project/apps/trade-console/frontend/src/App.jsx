@@ -7,11 +7,13 @@ import Trades from './pages/Trades.jsx';
 import Brains from './pages/Brains.jsx';
 import Datasets from './pages/Datasets.jsx';
 import Settings from './pages/Settings.jsx';
+import ManualTrade from './pages/ManualTrade.jsx';
 
 const TABS = [
   { id: 'dashboard', label: 'داشبورد', icon: '◎', C: Dashboard },
   { id: 'chart', label: 'نمودار', icon: '▮', C: ChartPage },
   { id: 'trades', label: 'معاملات مجازی', icon: '≡', C: Trades },
+  { id: 'manual', label: 'معامله‌ی دستی', icon: '✎', C: ManualTrade },
   { id: 'brains', label: 'مغزها', icon: '✦', C: Brains },
   { id: 'datasets', label: 'داده‌ها', icon: '⛁', C: Datasets },
   { id: 'settings', label: 'تنظیمات', icon: '⚙', C: Settings },

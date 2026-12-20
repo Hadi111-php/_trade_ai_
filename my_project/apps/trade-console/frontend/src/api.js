@@ -14,4 +14,11 @@ export const api = {
   candles: (q) => call('/api/candles?' + new URLSearchParams(q)),
   trades: (brain) => call(`/api/paper-trades/${brain}`),
   brains: () => call('/api/brains'),
+  liveStatus: () => call('/api/live/status'),
+  preview: (body) => call('/api/orders/preview', { method: 'POST', body: JSON.stringify(body) }),
+  paperOrder: (body) => call('/api/orders/paper', { method: 'POST', body: JSON.stringify(body) }),
+  paperOrders: () => call('/api/orders/paper'),
+  liveOrder: (body) => call('/api/orders/live', { method: 'POST', body: JSON.stringify(body) }),
+  killSwitch: () => call('/api/kill-switch', { method: 'POST' }),
+  audit: () => call('/api/audit?limit=50'),
 };
