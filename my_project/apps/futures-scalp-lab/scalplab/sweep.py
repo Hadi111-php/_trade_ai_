@@ -1,7 +1,7 @@
 """سویپ چند تایم‌فریم × چند افق — پیدا کردن سناریوی بهتر روی داده.
 
-برای synthetic، تایم‌فریم بالاتر با resample (ادغام f کندل) ساخته می‌شود.
-برای binance، کندل واقعیِ همان اینتروال خوانده می‌شود.
+برای csv، تایم‌فریم بالاتر با resample (ادغام f کندل) ساخته می‌شود.
+برای bybit، کندل واقعیِ همان اینتروال خوانده می‌شود.
 خروجی: جدول رتبه‌بندی (tf × horizon × روش) بر پایهٔ خالص پس از کارمزد.
 """
 from __future__ import annotations
@@ -90,7 +90,7 @@ def run_sweep(cfg: LabConfig) -> dict:
     horizons = cfg.sweep_horizons or [4, 8, 16]
     rows = []
     for tf in tfs:
-        if cfg.data_mode in ("binance", "bybit"):
+        if cfg.data_mode == "bybit":
             cfg.timeframe = f"{tf}m"
             candles = load_candles(cfg, cfg.seeds[0])
         else:
@@ -105,8 +105,7 @@ def run_sweep(cfg: LabConfig) -> dict:
     rows.sort(key=lambda r: r["avg_net_bps"], reverse=True)
     rep = {"run_id": cfg.run_id, "lab_version": __version__,
            "data_mode": cfg.data_mode, "label":
-           ("دادهٔ واقعی Binance" if cfg.data_mode == "binance"
-            else "دادهٔ مصنوعی resample‌شده — فقط رتبه‌بندی مکانیزم"),
+           f"دادهٔ واقعی {cfg.data_mode}",
            "rows": rows}
     os.makedirs(cfg.out_dir, exist_ok=True)
     with open(os.path.join(cfg.out_dir, f"sweep_{cfg.run_id}.json"), "w",

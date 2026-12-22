@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "kind": "TEST_FIXTURE_REAL_DATA",
+  "synthetic": false,
+  "exchange": "bybit",
+  "market": "futures (linear)",
+  "symbol": "BTCUSDT",
+  "interval": "1h",
+  "source_validated_file": "research_sandbox/validated/bybit/BTCUSDT/1htermux_20261219.csv",
+  "source_validated_sha256": "d9454085770c2cfa3869eebc4ca1e45745e0e2444f64abf9214c4e764ab32387",
+  "rows": 2000,
+  "first_ts": 1750204800000,
+  "last_ts": 1757401200000,
+  "gaps": 0,
+  "provenance": "UNVERIFIED (Termux official Bybit API; first 2000 closed bars, unmodified)",
+  "note": "Recorded real candles used for deterministic selftest. No synthetic bars."
+}

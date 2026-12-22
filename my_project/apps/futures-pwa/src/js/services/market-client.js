@@ -1,18 +1,4 @@
-import { mean, timeframeMs } from '../core/utils.js';
-
-// These bases are used only when the user explicitly selects Mock Local in Settings.
-const MOCK_BASES = Object.freeze({
-  BTCUSDT: 65000,
-  ETHUSDT: 3400,
-  SOLUSDT: 145,
-  XRPUSDT: 0.52,
-  BNBUSDT: 585,
-  DOGEUSDT: 0.12,
-  ADAUSDT: 0.41,
-  AVAXUSDT: 28,
-  LINKUSDT: 14,
-  TONUSDT: 7
-});
+import { timeframeMs } from '../core/utils.js';
 
 export class MarketClient {
   constructor(settings, logger) {
@@ -89,11 +75,8 @@ export class MarketClient {
 
   async get(symbol) {
     const s = this.s.value;
-    if (s.dataMode === 'mock-local') return this.mock(symbol);
-
-    const mode = s.dataMode === 'mock-server' ? 'mock-server' : 'live';
-    const base = mode === 'mock-server' ? s.mockBaseUrl : s.dataBaseUrl;
-    if (mode === 'live' && !this.isOfficialLiveBase(base)) {
+    const base = s.dataBaseUrl;
+    if (!this.isOfficialLiveBase(base)) {
       throw new Error('Live mode فقط Base URL رسمی Bybit یا /api/bybit را قبول می‌کند');
     }
     let tickerUrl = this.buildUrl(base, this.interpolate(s.tickerPath, symbol));
@@ -140,13 +123,12 @@ export class MarketClient {
 
     if (!price || candles.length < 30) throw new Error(`داده ناقص Bybit برای ${symbol}`);
     const lastCandle = candles.at(-1);
-    const source = mode === 'live' ? 'BYBIT LIVE' : 'MOCK SERVER (EXPLICIT)';
 
     return {
       symbol,
       price,
       candles,
-      source,
+      source: 'BYBIT LIVE',
       exchangeTime: Number(ticker?.time || kline?.time || 0),
       receivedAt: Date.now(),
       lastCandle,
@@ -163,45 +145,4 @@ export class MarketClient {
     };
   }
 
-  mock(symbol) {
-    const base = MOCK_BASES[symbol] || 100;
-    const seed = [...symbol].reduce((sum, char) => sum + char.charCodeAt(0), 0);
-    let price = base * (1 + Math.sin(Date.now() / 160000 + seed) / 80);
-    const candles = [];
-
-    for (let i = 0; i < 90; i += 1) {
-      const hot = i > 84;
-      const open = price;
-      price = Math.max(
-        0.0001,
-        price * (1 + Math.sin((Date.now() / 60000 + i + seed) / 9) * 0.001
-          + (hot ? (Math.random() - 0.38) * 0.012 : (Math.random() - 0.5) * 0.004))
-      );
-      const high = Math.max(open, price) * (1 + Math.random() * 0.0025);
-      const low = Math.min(open, price) * (1 - Math.random() * 0.0025);
-      const volume = (900 + Math.random() * 900) * (hot ? 1.7 + Math.random() * 2.5 : 1);
-      candles.push({
-        ts: Date.now() - (90 - i) * 60_000,
-        open,
-        high,
-        low,
-        close: price,
-        volume
-      });
-    }
-
-    return {
-      symbol,
-      price,
-      candles,
-      source: 'MOCK LOCAL (EXPLICIT)',
-      exchangeTime: 0,
-      receivedAt: Date.now(),
-      lastCandle: candles.at(-1),
-      currentCandleIsOpen: false,
-      requestInfo: { tickerUrl: 'mock-local', klineUrl: 'mock-local' },
-      tickerRaw: { symbol, lastPrice: String(price), markPrice: String(price), indexPrice: null, volume24h: null, turnover24h: null },
-      avgVol: mean(candles.map(c => c.volume))
-    };
-  }
 }

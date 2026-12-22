@@ -54,7 +54,7 @@ def write_markdown(report: dict, path: str):
     L.append("")
     L.append("---")
     L.append("یادآوری علمی: این اعداد فقط روی همین دادهٔ ورودی معتبرند. "
-             "برای ادعای واقعی، همین pipeline باید روی دادهٔ واقعی (csv/binance) و "
+             "برای ادعای واقعی، همین pipeline باید روی دادهٔ واقعی (csv/bybit) و "
              "ترجیحاً out-of-sample اجرا شود. هیچ عددی اینجا «سود واقعی» نیست.")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")

@@ -1,4 +1,4 @@
-const CACHE = 'scalp-lab-v6-direct-bybit';
+const CACHE = 'scalp-lab-v7-fee-aware-exits';
 const ASSETS = [
   './',
   './index.html',

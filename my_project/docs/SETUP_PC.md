@@ -18,7 +18,7 @@ cd _trade_ai_/my_project
 ```powershell
 cd _trade_ai_/my_project/apps/futures-scalp-lab
 python -m scalplab selftest
-python -m scalplab trader --data synthetic --symbol BTCUSDT --tf 1m --max-ticks 1500 --run-id trader-demo-1
+python -m scalplab trader --data csv --csv data/btcusdt_1h_bybit.csv --symbol BTCUSDT --tf 1m --max-ticks 1500 --run-id trader-demo-1
 ```
 
 ### لینوکس / WSL
@@ -26,13 +26,13 @@ python -m scalplab trader --data synthetic --symbol BTCUSDT --tf 1m --max-ticks 
 ```bash
 cd _trade_ai_/my_project/apps/futures-scalp-lab
 python3 -m scalplab selftest
-python3 -m scalplab trader --data binance --symbol BTCUSDT --tf 1m --interval 5 --forever
+python3 -m scalplab trader --data bybit --symbol BTCUSDT --tf 1m --interval 5 --forever
 ```
 
 ### حالت خودکار (AUTO) روی PC
 
 ```bash
-python3 -m scalplab auto --data binance --symbol BTCUSDT --tf 1m --interval 5 --forever --trade
+python3 -m scalplab auto --data bybit --symbol BTCUSDT --tf 1m --interval 5 --forever --trade
 ```
 
 برای Windows، `start-auto.bat` و `start-trade.bat` موجود است (دابل‌کلیک).
@@ -55,7 +55,7 @@ BYBIT_API_URL=https://api.bytick.com npm start
 
 ## ۴. اجرای زنده از PC
 
-- سکالپ‌لب روی **دادهٔ واقعی Binance/Bybit** فقط کندل بسته را می‌خواند (PAPER).
+- سکالپ‌لب روی **دادهٔ واقعی Bybit/Bybit** فقط کندل بسته را می‌خواند (PAPER).
 - PWA روی پورت `8787` داشبورد زنده می‌سازد؛ در حالت پیش‌فرض Paper ON است.
 - **Real** همیشه OFF شروع می‌شود؛ فعال‌سازی به عبارت `I ACCEPT RISK` نیاز دارد.
 

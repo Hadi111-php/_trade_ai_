@@ -11,7 +11,7 @@
 3. `git clone https://github.com/Hadi111-php/_trade_ai_.git`.
 4. `cd _trade_ai_/my_project/apps/futures-scalp-lab`.
 5. `python3 -m scalplab selftest` → باید PASS باشد.
-6. `python3 -m scalplab trader --data synthetic ...` برای تست.
+6. `python3 -m scalplab trader --data csv --csv data/btcusdt_1h_bybit.csv ...` برای تست.
 
 ## مسیر B — با پوشیدن پوشه (بدون git)
 
@@ -25,7 +25,7 @@
 ```bash
 cd my_project/apps/futures-scalp-lab
 python3 -m scalplab selftest
-python3 -m scalplab trader --data synthetic --symbol BTCUSDT --tf 1m --max-ticks 1500
+python3 -m scalplab trader --data csv --csv data/btcusdt_1h_bybit.csv --symbol BTCUSDT --tf 1m --max-ticks 1500
 ```
 
 ## بدون git، آپدیت कैसे کنیم؟

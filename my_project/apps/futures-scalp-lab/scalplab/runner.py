@@ -170,9 +170,7 @@ def run_lab(cfg: LabConfig) -> dict:
         "lab_version": __version__,
         "config": cfg.to_dict(),
         "data_mode": cfg.data_mode,
-        "label": ("دادهٔ مصنوعی — فقط اعتبارسنجی مکانیزم؛ NOT real market"
-                  if cfg.data_mode == "synthetic" else
-                  f"بازپخش دادهٔ {cfg.data_mode} — هنوز نه سود زنده"),
+        "label": f"بازپخش دادهٔ {cfg.data_mode} — هنوز نه سود زنده",
         "total_signals": all_signals_count,
         "per_seed": per_seed,
         "pooled_metrics": pooled_metrics,

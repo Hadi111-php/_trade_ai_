@@ -37,7 +37,7 @@ from .runner import DEFAULT_PARAMS
 class TraderConfig:
     # داده
     symbol: str = "BTCUSDT"
-    data_mode: str = "synthetic"        # synthetic | csv | binance | bybit
+    data_mode: str = "csv"              # csv | bybit (فقط داده‌ی واقعی)
     timeframe: str = "1m"
     candles: int = 2000
     csv_path: str = ""
@@ -726,8 +726,6 @@ class TraderBrain:
 # جریان زنده / بازپخش (PAPER)
 # ----------------------------------------------------------------------------
 def _label(cfg: TraderConfig) -> str:
-    if cfg.data_mode == "binance":
-        return "دادهٔ واقعی Binance (فقط خواندنی) — PAPER؛ هنوز سود واقعی نیست"
     if cfg.data_mode == "bybit":
         return "دادهٔ واقعی Bybit (فقط خواندنی) — PAPER؛ هنوز سود واقعی نیست"
     if cfg.data_mode == "csv":
@@ -805,7 +803,7 @@ def _run_backtest_csv(cfg, brain, params, regime_params, sw, tw) -> int:
 
 def _run_streaming(cfg, brain, params, regime_params, sw, tw) -> int:
     """جریان زنده/مصنوعی: بافر متحرک (فقط کندل بسته برای live)."""
-    from .auto import SyntheticStream, fetch_last_closed
+    from .auto import fetch_last_closed
     from .data import csv_candles
     from .config import LabConfig
 
@@ -813,19 +811,14 @@ def _run_streaming(cfg, brain, params, regime_params, sw, tw) -> int:
     maxbuf = 300 if cfg.light else 800
     tick = 0
     live_cfg = LabConfig(symbol=cfg.symbol, timeframe=cfg.timeframe,
-                         data_mode=cfg.data_mode) if cfg.data_mode in ("binance", "bybit") else None
+                         data_mode=cfg.data_mode) if cfg.data_mode == "bybit" else None
 
-    stream = None
     csv_rows = None
-    if cfg.data_mode == "synthetic":
-        stream = SyntheticStream(seed=42)
-    elif cfg.data_mode == "csv":
+    if cfg.data_mode == "csv":
         csv_rows = iter(csv_candles(cfg))
 
     while tick < cfg.max_ticks:
-        if cfg.data_mode == "synthetic":
-            buf.append(stream.next())
-        elif cfg.data_mode == "csv":
+        if cfg.data_mode == "csv":
             try:
                 buf.append(next(csv_rows))
             except StopIteration:
@@ -899,8 +892,8 @@ def build_trader_parser() -> argparse.ArgumentParser:
                                 description="TraderBrain — نقش معامله‌گر فیوچرز (فقط PAPER)")
     # داده
     p.add_argument("--symbol", default="BTCUSDT")
-    p.add_argument("--data", dest="data_mode", choices=["synthetic", "csv", "binance", "bybit"],
-                   default="synthetic")
+    p.add_argument("--data", dest="data_mode", choices=["csv", "bybit"],
+                   default="csv")
     p.add_argument("--tf", dest="timeframe", default="1m")
     p.add_argument("--candles", type=int, default=2000)
     p.add_argument("--csv", dest="csv_path", default="")

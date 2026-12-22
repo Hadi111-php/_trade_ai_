@@ -1,6 +1,6 @@
 # اجرای خودکار Futures Scalp Lab روی ابرِ GitHub — بدون درگیر کردنٔ PC تو.
-# - synthetic همیشه اجرا می‌شود (بدون اینترنت، قطعی).
-# - binance سعی می‌شود؛ اگر شبکه/منطقه blok بود، workflow نمی‌شکند.
+# - csv واقعی (data/btcusdt_1h_bybit.csv) همیشه اجرا می‌شود (بدون اینترنت، قطعی).
+# - bybit سعی می‌شود؛ اگر شبکه/منطقه blok بود، workflow نمی‌شکند.
 # - jsonl های کامل به‌عنوان Artifact آپلود می‌شوند (۹۰ روز می‌مانند).
 # - فقط report_*.json/md به ریپو commit می‌شوند (حجیم نیست).
 # نکته: trigger زمانیِ (schedule) فقط روی برنچ پیش‌فرض فعال می‌شود؛
@@ -25,19 +25,19 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run synthetic (deterministic)
+      - name: Run real CSV (deterministic)
         working-directory: apps/futures-scalp-lab
         run: |
-          python -m scalplab --data synthetic --seeds 42 123 777 \
+          python -m scalplab --data csv --csv data/btcusdt_1h_bybit.csv --seeds 42 123 777 \
             --candles 2000 --horizon 8 --run-id "gh-${{ github.run_id }}"
 
-      - name: Try binance REAL data (optional) -> writes real report
+      - name: Try bybit REAL data (optional) -> writes real report
         working-directory: apps/futures-scalp-lab
         continue-on-error: true
         run: |
-          python -m scalplab auto --data binance --symbol BTCUSDT --tf 1m \
+          python -m scalplab auto --data bybit --symbol BTCUSDT --tf 1m \
             --interval 5 --max-ticks 500 --light --trade \
-            --size 100 --leverage 3 --max-concurrent 4 --cb-losses 2 \
+            --size 100 --leverage 5 --max-concurrent 4 --cb-losses 2 \
             --run-id "ghb-${{ github.run_id }}"
 
       - name: Upload full logs as artifact

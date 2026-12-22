@@ -1,23 +1,17 @@
-import { MomentumScalpStrategy } from '../src/js/services/strategy.js';
-import { PaperBroker } from '../src/js/services/paper-broker.js';
+import { MomentumScalpStrategy } from './src/js/services/strategy.js';
+import { PaperBroker } from './src/js/services/paper-broker.js';
+import { readFileSync } from 'node:fs';
 
-function createMockCandles(count = 50, trend = 'neutral', volatility = 1.0) {
-  const candles = [];
-  let price = 50000;
-  const now = Date.now();
-  for (let i = 0; i < count; i++) {
-    const ts = now - (count - i) * 60000;
-    let change = (Math.random() - 0.5) * 50 * volatility;
-    if (trend === 'up') change += 20 * volatility;
-    if (trend === 'down') change -= 20 * volatility;
-    const open = price;
-    price = open + change;
-    const high = Math.max(open, price) + Math.random() * 15 * volatility;
-    const low = Math.min(open, price) - Math.random() * 15 * volatility;
-    const volume = 100 + Math.random() * 50;
-    candles.push({ ts, open, high, low, close: price, volume });
-  }
-  return candles;
+// Recorded REAL candles (Bybit 1h BTCUSDT, first 60 closed bars, unmodified) from
+// tests/fixtures/btcusdt_1h_bybit_real_first60.json. No synthetic or random candles.
+const FIXTURE = JSON.parse(readFileSync(new URL('./tests/fixtures/btcusdt_1h_bybit_real_first60.json', import.meta.url), 'utf8'));
+// OHLCV values are unchanged. Only timestamps are re-based so the last bar ends at the current hour,
+// because the strategy rejects stale candles (the recorded 2025 bars would otherwise be "DATA STALE").
+function createFixtureCandles(count = 50) {
+  const hour = 3600000;
+  const endTs = Math.floor(Date.now() / hour) * hour - hour;
+  const src = FIXTURE.candles.slice(0, count);
+  return src.map((c, i) => ({ ...c, ts: endTs - (count - 1 - i) * hour }));
 }
 
 function runTests() {
@@ -60,7 +54,7 @@ function runTests() {
 
   // Test 1: Strategy Indicator Calculations
   const strategy = new MomentumScalpStrategy(mockSettings);
-  const candles = createMockCandles(50, 'up');
+  const candles = createFixtureCandles(50);
   const atr = strategy.atr(candles);
   const rsi = strategy.rsi(candles);
   const ema = strategy.ema(candles, 20);
@@ -72,12 +66,14 @@ function runTests() {
   assert(bb.upper >= bb.middle && bb.middle >= bb.lower, 'Bollinger Bands structure valid');
 
   // Test 2: Pump & Dump Algorithm Detection
-  const pumpCandles = createMockCandles(50, 'neutral');
-  // Inject massive volume spike and price surge into last candle
+  const pumpCandles = createFixtureCandles(50);
+  // TEST EVENT (labeled): injected volume spike and price surge into the last REAL candle
   const lastC = pumpCandles.at(-1);
-  lastC.close = lastC.open * 1.05;
+  lastC.close = pumpCandles.at(-2).close * 1.05; // +5% vs previous REAL close
   lastC.high = lastC.close;
-  lastC.volume = 2000;
+  // volume = 5x the average of the 20 prior REAL candles (threshold pumpVolumeMultiplier = 2.5)
+  const priorAvgVol = pumpCandles.slice(-21, -1).reduce((a, c) => a + c.volume, 0) / 20;
+  lastC.volume = priorAvgVol * 5;
 
   const market = { symbol: 'BTCUSDT', price: lastC.close, candles: pumpCandles, source: 'TEST' };
   mockSettings.value.algoMode = 'pump_dump';
@@ -107,12 +103,12 @@ function runTests() {
     source: 'TEST'
   };
 
-  const openSuccess = paperBroker.open(signal, 'test_auto', true);
+  const openSuccess = paperBroker.open(signal, 'auto');
   assert(openSuccess === true, 'Paper position opened successfully');
   assert(paperBroker.state.paperPositions.length === 1, 'Position stored in state');
 
   const position = paperBroker.state.paperPositions[0];
-  const closeSuccess = paperBroker.close(position, 3050, 'test_take_profit');
+  const closeSuccess = paperBroker.close(position, 3050, 'TAKE_PROFIT');
   assert(closeSuccess === true, 'Paper position closed successfully');
   assert(paperBroker.state.paperPositions.length === 0, 'Position removed after close');
   assert(paperBroker.state.paperTrades.length === 1, 'Trade recorded in trade log');

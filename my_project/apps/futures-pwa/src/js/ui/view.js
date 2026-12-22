@@ -27,18 +27,6 @@ export class DashboardView {
     $('#refreshBtn').onclick = () => void this.app.scan();
     $('#autoScanToggle').onchange = () => this.app.schedule();
 
-    // Quick toggle between LIVE Bybit and MOCK Offline
-    const modeBtn = $('#modeToggleBtn');
-    if (modeBtn) {
-      modeBtn.onclick = () => {
-        const cur = this.app.settings.value.dataMode;
-        const next = cur === 'live' ? 'mock-local' : 'live';
-        this.app.settings.save({ ...this.app.settings.value, dataMode: next });
-        this.app.rebuildServices();
-        this.renderAll();
-        void this.app.scan();
-      };
-    }
     // Quick Account Selector (حساب هادی / حساب پسر)
     const accountSelect = $('#accountSelector');
     if (accountSelect) {
@@ -57,11 +45,12 @@ export class DashboardView {
       saveFullBtn.onclick = () => {
         const fullPayload = {
           exportedAt: new Date().toISOString(),
+          schemaVersion: 'forensics-v2',
           activeAccount: this.app.settings.value.activeAccount || 'hadi',
           initialEquity: this.app.settings.value.paperInitialEquity,
           currentEquity: this.app.paper.state.paperEquity,
           feesPaid: this.app.paper.state.feesPaid,
-          openPositions: this.app.paper.state.paperPositions,
+          openPositions: this.livePositions(),
           tradesHistory: this.app.paper.state.paperTrades,
           settings: this.app.settings.value,
           signals: Array.from(this.app.signals.entries()).reduce((acc, [k, v]) => { acc[k] = v; return acc; }, {})
@@ -82,23 +71,16 @@ export class DashboardView {
 
     $('#quickRiskProfile').onchange = event => this.app.applyRiskProfile(event.target.value);
     $('#chartSymbolSelect').onchange = () => this.renderChart();
-    if ($('#netFishingSymbolSelect')) $('#netFishingSymbolSelect').onchange = () => this.renderNetFishing();
-    if ($('#netFishingLayersSelect')) $('#netFishingLayersSelect').onchange = () => this.renderNetFishing();
-    if ($('#redeployNetBtn')) {
-      $('#redeployNetBtn').onclick = () => {
-        this.renderNetFishing();
-        alert('🕸️ تور ماهیگیری با موفقیت در قیمت فعلی مارکت پهن و به‌روزرسانی شد!');
-      };
-    }
     $('#paperAutoToggle').checked = toBool(this.app.settings.value.paperAutoDefault);
     if ($('#exportTradesJsonBtn')) {
       $('#exportTradesJsonBtn').onclick = async () => {
         const exportData = {
           exportedAt: new Date().toISOString(),
+          schemaVersion: 'forensics-v2',
           initialEquity: this.app.settings.value.paperInitialEquity,
           currentEquity: this.app.paper.state.paperEquity,
           feesPaid: this.app.paper.state.feesPaid,
-          openPositions: this.app.paper.state.paperPositions,
+          openPositions: this.livePositions(),
           tradesHistory: this.app.paper.state.paperTrades,
           settings: this.app.settings.value
         };
@@ -111,6 +93,7 @@ export class DashboardView {
         }
       };
     }
+    this.bindManualPanel();
     $('#closeAllPaperBtn').onclick = () => this.app.closeAllPaper();
     $('#resetPaperBtn').onclick = () => {
       if (confirm('ریست کامل حساب مجازی و تاریخچه؟')) this.app.resetPaper();
@@ -185,6 +168,46 @@ export class DashboardView {
     };
     $('#clearLogsBtn').onclick = () => this.app.logger.clear();
     this.app.logger.onChange(lines => { $('#logBox').textContent = lines.join('\n'); });
+  }
+
+  // Open positions with live mark, floating net PnL and estimated net PnL for JSON export.
+  livePositions() {
+    return this.app.paper.state.paperPositions.map(position => {
+      const mark = this.app.prices.get(position.symbol);
+      const hasMark = Number.isFinite(Number(mark));
+      return {
+        ...position,
+        liveMark: hasMark ? Number(mark) : null,
+        liveNetPnl: hasMark ? this.app.paper.netPnl(position, mark) : null,
+        liveEstimatedNetPnl: hasMark ? this.app.paper.estimatedNetPnl(position, mark) : null,
+        liveTimestamp: new Date().toISOString()
+      };
+    });
+  }
+
+  bindManualPanel() {
+    const send = side => {
+      const result = this.app.openManual($('#manualSymbol').value, side, {
+        slPct: $('#manualSl').value,
+        tpPct: $('#manualTp').value
+      });
+      const msg = $('#manualMsg');
+      msg.textContent = result.message;
+      msg.className = `small-note ${result.ok ? 'pnl-pos' : 'pnl-neg'}`;
+      if (result.ok) this.renderAll();
+    };
+    $('#manualLongBtn').onclick = () => send('LONG');
+    $('#manualShortBtn').onclick = () => send('SHORT');
+  }
+
+  renderManualSymbols() {
+    const select = $('#manualSymbol');
+    if (!select) return;
+    const symbols = this.app.settings.value.symbols;
+    const key = symbols.join(',');
+    if (select.dataset.key === key) return;
+    select.innerHTML = symbols.map(symbol => `<option value="${escapeHtml(symbol)}">${escapeHtml(symbol)}</option>`).join('');
+    select.dataset.key = key;
   }
 
   saveSettings(event) {
@@ -300,12 +323,10 @@ export class DashboardView {
     const mode = this.app.modeLabel();
     const badge = $('#dataSourceBadge');
     const modeBtn = $('#modeToggleBtn');
-    const isLive = this.app.settings.value.dataMode === 'live';
-
     if (modeBtn) {
-      modeBtn.textContent = isLive ? '🟢 دیتای زنده Bybit' : '🟠 شبیه‌ساز آفلاین (Mock)';
-      modeBtn.style.borderColor = isLive ? '#10b981' : '#f59e0b';
-      modeBtn.style.color = isLive ? '#10b981' : '#f59e0b';
+      modeBtn.textContent = '🟢 دیتای زنده Bybit';
+      modeBtn.style.borderColor = '#10b981';
+      modeBtn.style.color = '#10b981';
     }
 
     const expected = this.app.settings.value.symbols.length;
@@ -459,7 +480,9 @@ export class DashboardView {
         : `Entry ${fmt(signal.entry, decimals)} | SL ${fmt(signal.stop, decimals)} | TP ${fmt(signal.take, decimals)}<br>Notional ${fmt(signal.notional, 2)} | Round fee≈${fmt(signal.fee, 3)} | Risk≈${fmt(signal.risk, 3)} | Reward≈${fmt(signal.reward, 3)}`;
       button.disabled = signal.side === 'WAIT';
       button.onclick = () => {
-        if (this.app.paper.open(signal, 'manual', true)) this.renderAll();
+        const result = this.app.openManual(symbol, signal.side);
+        if (!result.ok) alert(result.message);
+        this.renderAll();
       };
       grid.appendChild(node);
     }
@@ -472,13 +495,14 @@ export class DashboardView {
     const trades = paper.state.paperTrades;
     const realOrders = paper.state.realOrders;
 
+    this.renderManualSymbols();
     $('#paperPositions').innerHTML = positions.map(position => {
       const rawMark = prices.get(position.symbol);
       const hasMark = Number.isFinite(Number(rawMark));
       const pnl = hasMark ? paper.netPnl(position, rawMark) : Number.NaN;
       const fees = hasMark ? Number(position.openFee || 0) + paper.closeFee(position, rawMark) : Number(position.openFee || 0);
       return `<tr>
-        <td>${escapeHtml(position.symbol)}</td>
+        <td>${escapeHtml(position.symbol)} <span class="badge ${position.source === 'MANUAL' ? 'test' : 'live'}">${escapeHtml(position.source)}</span></td>
         <td>${escapeHtml(position.side)}</td>
         <td>${fmt(position.entry)}</td>
         <td>${hasMark ? fmt(rawMark) : '--'}</td>
@@ -493,7 +517,7 @@ export class DashboardView {
     $$('[data-close]').forEach(button => {
       button.onclick = () => {
         const position = positions.find(item => item.id === button.dataset.close);
-        if (position) paper.close(position, prices.get(position.symbol) || position.entry, 'manual');
+        if (position) paper.close(position, prices.get(position.symbol) || position.entry, 'USER_CLOSE');
         this.renderAll();
       };
     });
@@ -507,7 +531,7 @@ export class DashboardView {
       <td>${fmt(trade.grossPnl, 3)}</td>
       <td>${fmt(trade.fees, 3)}</td>
       <td class="${Number(trade.pnl) >= 0 ? 'pnl-pos' : 'pnl-neg'}">${fmt(trade.pnl, 3)}</td>
-      <td>${escapeHtml(trade.reason)} • ${fmt(trade.durationSec, 0)}s</td>
+      <td><span class="badge ${trade.source === 'MANUAL' ? 'test' : 'live'}">${escapeHtml(trade.source || 'AUTO')}</span> ${escapeHtml(trade.exitReason || trade.reason)} • ${fmt(trade.durationSec, 0)}s<br><span class="muted">max ${fmt(trade.maxUnrealizedPnl, 3)}</span></td>
     </tr>`).join('') || '<tr><td colspan="9">هنوز معامله مجازی بسته‌شده‌ای ثبت نشده</td></tr>';
 
     $('#realOrders').innerHTML = realOrders.map(order => `<tr>
@@ -519,68 +543,6 @@ export class DashboardView {
     </tr>`).join('') || '<tr><td colspan="5">ارسال واقعی نداریم؛ Real به‌صورت پیش‌فرض OFF است</td></tr>';
   }
 
-  renderNetFishing() {
-    const symbolSelect = $('#netFishingSymbolSelect');
-    const layersSelect = $('#netFishingLayersSelect');
-    const symbol = symbolSelect ? symbolSelect.value : 'BTCUSDT';
-    const layers = layersSelect ? parseInt(layersSelect.value) : 5;
-
-    const signal = this.app.signals.get(symbol);
-    const price = signal ? signal.price : (this.app.prices.get(symbol) || 64000);
-    const atr = signal ? signal.atr : (price * 0.004);
-
-    $('#netCenterPrice').textContent = `${fmt(price, price > 10 ? 2 : 6)} USDT`;
-    $('#netHarvestedCount').textContent = `${this.app.paper.state.paperTrades.filter(t => t.symbol === symbol).length} صید`;
-
-    const sentiment = (signal && signal.rsi < 35) ? '🟢 تله شورت / فنر صعودی' : (signal && signal.rsi > 65) ? '🔴 تله لانگ / ریزشی' : '⚪ تعادل (NEUTRAL)';
-    $('#netWhaleSentiment').textContent = sentiment;
-    $('#netNodesRatio').textContent = `${layers} خرید / ${layers} فروش`;
-
-    const stepDist = atr * 0.8;
-    const capitalPerNode = (Number(this.app.settings.value.paperInitialEquity || 1000) * 0.8) / layers;
-    const leverage = Number(this.app.settings.value.leverage || 5);
-
-    let rows = '';
-    // لایه‌های فروش (بالای قیمت)
-    for (let i = layers; i >= 1; i--) {
-      const targetP = price + (i * stepDist);
-      const tp = targetP - (stepDist * 1.35);
-      const sl = targetP + (stepDist * 2.0);
-      rows += `<tr style="background:rgba(239, 68, 68, 0.08);">
-        <td style="color:#ef4444; font-weight:bold;">🔴 SELL_NET_${i}</td>
-        <td><span class="badge" style="background:#ef4444; color:#fff;">SHORT</span></td>
-        <td style="font-weight:bold;">${fmt(targetP, price > 10 ? 2 : 6)}</td>
-        <td>${fmt(capitalPerNode * leverage, 1)}$</td>
-        <td style="color:#10b981;">${fmt(tp, price > 10 ? 2 : 6)}</td>
-        <td style="color:#ef4444;">${fmt(sl, price > 10 ? 2 : 6)}</td>
-        <td><span class="muted">در انتظار تیک</span></td>
-      </tr>`;
-    }
-    // خط قیمت مبنا
-    rows += `<tr style="background:rgba(56, 189, 248, 0.18); border-top:2px solid #38bdf8; border-bottom:2px solid #38bdf8;">
-      <td colspan="2" style="color:#38bdf8; font-weight:bold;">📍 قیمت فعلی مارکت</td>
-      <td colspan="5" style="color:#38bdf8; font-weight:bold; font-size:1.05rem;">${fmt(price, price > 10 ? 2 : 6)} USDT (مرکز تور)</td>
-    </tr>`;
-    // لایه‌های خرید (زیر قیمت)
-    for (let i = 1; i <= layers; i++) {
-      const targetP = price - (i * stepDist);
-      const tp = targetP + (stepDist * 1.35);
-      const sl = targetP - (stepDist * 2.0);
-      rows += `<tr style="background:rgba(16, 185, 129, 0.08);">
-        <td style="color:#10b981; font-weight:bold;">🟢 BUY_NET_${i}</td>
-        <td><span class="badge" style="background:#10b981; color:#fff;">LONG</span></td>
-        <td style="font-weight:bold;">${fmt(targetP, price > 10 ? 2 : 6)}</td>
-        <td>${fmt(capitalPerNode * leverage, 1)}$</td>
-        <td style="color:#10b981;">${fmt(tp, price > 10 ? 2 : 6)}</td>
-        <td style="color:#ef4444;">${fmt(sl, price > 10 ? 2 : 6)}</td>
-        <td><span class="muted">در انتظار تیک</span></td>
-      </tr>`;
-    }
-
-    const container = $('#netFishingNodesRows');
-    if (container) container.innerHTML = rows;
-  }
-
   renderAll() {
     this.renderStats();
     this.renderDataFeed();
@@ -588,6 +550,5 @@ export class DashboardView {
     this.renderDashboardPositions();
     this.renderMarkets();
     this.renderTables();
-    this.renderNetFishing();
   }
 }

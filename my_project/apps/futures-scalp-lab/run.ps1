@@ -34,12 +34,12 @@ Write-Host "============================================================"
 
 $autoArgs = @("-m", "scalplab", "auto")
 if ($Offline) {
-    $autoArgs += @("--data", "synthetic", "--max-ticks", "500", "--seed", "7")
+    $autoArgs += @("--data", "csv", "--csv", "data/btcusdt_1h_bybit.csv", "--max-ticks", "500", "--seed", "7")
 } else {
-    $autoArgs += @("--data", "binance", "--symbol", "BTCUSDT", "--tf", "1m", "--interval", "5", "--forever")
+    $autoArgs += @("--data", "bybit", "--symbol", "BTCUSDT", "--tf", "1m", "--interval", "5", "--forever")
 }
 if (-not $NoTrade) {
-    $autoArgs += @("--trade", "--size", "100", "--leverage", "3", "--max-concurrent", "4",
+    $autoArgs += @("--trade", "--size", "100", "--leverage", "5", "--max-concurrent", "4",
                    "--cb-losses", "2", "--stop-pct", "0.005", "--trail-pct", "0.003")
 }
 RunPy $autoArgs

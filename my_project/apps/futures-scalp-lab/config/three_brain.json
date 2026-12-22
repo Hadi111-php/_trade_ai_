@@ -1,0 +1,78 @@
+{
+  "config_version": 1,
+  "mode": "PAPER",
+  "live": {
+    "enabled": false,
+    "note": "فعال‌سازی Live فقط با تیکت مجوز ثبت‌شده انجام می‌شود؛ این فلگ در فاز ۶ به تیکت متصل می‌شود و true کردن آن اینجا رد می‌شود."
+  },
+  "data": {
+    "allowed_exchanges": ["bybit", "bitunix"],
+    "allowed_market_types": ["futures"],
+    "allow_unverified_datasets": false
+  },
+  "brains": [
+    {
+      "brain_id": "brain1",
+      "role": "pattern_intelligence",
+      "exchange": "bybit",
+      "market_type": "futures",
+      "symbols": ["BTCUSDT"],
+      "timeframes": ["15m"],
+      "wallet_id": "bybit_paper",
+      "enabled": true
+    },
+    {
+      "brain_id": "brain2",
+      "role": "pattern_intelligence",
+      "exchange": "bitunix",
+      "market_type": "futures",
+      "symbols": ["BTCUSDT"],
+      "timeframes": ["15m"],
+      "wallet_id": "bitunix_paper",
+      "enabled": true
+    },
+    {
+      "brain_id": "brain3",
+      "role": "relationship_intelligence",
+      "target_exchange": "bitunix",
+      "market_type": "futures",
+      "inputs": ["brain1", "brain2"],
+      "wallet_id": null,
+      "enabled": true
+    }
+  ],
+  "wallets": [
+    {
+      "wallet_id": "bybit_paper",
+      "name": "Bybit Paper (Brain 1)",
+      "exchange": "bybit",
+      "initial_balance": 1000,
+      "quote_currency": "USDT",
+      "leverage": 5,
+      "margin_mode": "isolated",
+      "max_risk_per_trade_pct": 1,
+      "max_daily_loss_pct": 3,
+      "max_open_positions": 1,
+      "fee_bps_per_side": 4,
+      "fee_source": "assumed_unverified",
+      "funding_rate_per_8h_pct": 0.01,
+      "slippage_pct_per_side": 0.05
+    },
+    {
+      "wallet_id": "bitunix_paper",
+      "name": "Bitunix Paper (Brain 2)",
+      "exchange": "bitunix",
+      "initial_balance": 1000,
+      "quote_currency": "USDT",
+      "leverage": 5,
+      "margin_mode": "isolated",
+      "max_risk_per_trade_pct": 1,
+      "max_daily_loss_pct": 3,
+      "max_open_positions": 1,
+      "fee_bps_per_side": 4,
+      "fee_source": "assumed_unverified",
+      "funding_rate_per_8h_pct": 0.01,
+      "slippage_pct_per_side": 0.05
+    }
+  ]
+}

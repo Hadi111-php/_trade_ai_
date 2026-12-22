@@ -1,0 +1,41 @@
+{
+  "symbol": "BTCUSDT",
+  "category": "linear",
+  "start_date": "2021-12-02 00:00:00",
+  "download_time": "2026-12-02T10:57:30.165963+00:00",
+  "results": [
+    {
+      "interval": "1H",
+      "file": "BTCUSDT_LINEAR_1H_from_2021-12-02.csv",
+      "candles": 43834,
+      "first": "2021-12-02 00:00:00",
+      "last": "2026-12-02 09:00:00",
+      "gaps": 0
+    },
+    {
+      "interval": "4H",
+      "file": "BTCUSDT_LINEAR_4H_from_2021-12-02.csv",
+      "candles": 10958,
+      "first": "2021-12-02 00:00:00",
+      "last": "2026-12-02 04:00:00",
+      "gaps": 0
+    },
+    {
+      "interval": "1D",
+      "file": "BTCUSDT_LINEAR_1D_from_2021-12-02.csv",
+      "candles": 1826,
+      "first": "2021-12-02 00:00:00",
+      "last": "2026-12-01 00:00:00",
+      "gaps": 0
+    },
+    {
+      "interval": "1W",
+      "file": "BTCUSDT_LINEAR_1W_from_2021-12-02.csv",
+      "candles": 260,
+      "first": "2021-12-06 00:00:00",
+      "last": "2026-11-23 00:00:00",
+      "gaps": 0
+    }
+  ],
+  "failures": []
+}

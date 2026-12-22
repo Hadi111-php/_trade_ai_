@@ -1,0 +1,12 @@
+{
+  "schema": "trade_console_settings_v1",
+  "theme": "dark",
+  "wallets": {
+    "brain1_bybit": {"exchange": "bybit", "role": "auxiliary", "initial_equity": 1000.0, "base_currency": "USDT",
+                     "leverage": 5, "margin_mode": "isolated", "max_risk_pct": 1.0, "max_daily_loss_pct": 3.0},
+    "brain2_bitunix": {"exchange": "bitunix", "role": "target", "initial_equity": 1000.0, "base_currency": "USDT",
+                       "leverage": 5, "margin_mode": "isolated", "max_risk_pct": 1.0, "max_daily_loss_pct": 3.0}
+  },
+  "data": {"research_root": "../../../research_sandbox", "chart_max_candles": 5000},
+  "live": {"enabled": false, "kill_switch": true, "authorization_ticket": null}
+}

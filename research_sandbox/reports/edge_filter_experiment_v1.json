@@ -1,0 +1,743 @@
+{
+  "schema": "edge_filter_experiment_v1",
+  "generated_at": "2026-12-20T04:36:33Z",
+  "live_trading": false,
+  "applied_to_live": false,
+  "pre_registration": "فاز ۲A — آزمایش کنترل‌شده: آستانه‌ی ورود بر پایه‌ی حاشیه‌ی بیش از کارمزد.\n\nپیش‌ثبت (قبل از اجرا، قفل‌شده در این فایل):\n- سیگنال پایه: تقاطع صفر هیستوگرام MACD (همان قاعده‌ی ثابت run_brains)، بدون تغییر.\n- فیلتر حاشیه: ورود فقط وقتی |EMA20−EMA50|/close  ≥  k × هزینه‌ی رفت‌وبرگشت (2 × هزینه‌ی یک‌طرفه).\n  هزینه‌ی یک‌طرفه = کارمزد taker صرافی + لغزش، از configs/research.json.\n- شبکه‌ی k: {0, 0.5, 1.0, 1.5, 2.0}.\n- انتخاب k: فقط روی train، با بیشترین میانگین خالص هر معامله (حداقل ۳۰ معامله).\n- validation: گزارش؛ OOS: یک‌بار، فقط برای k انتخاب‌شده.\n- کیف‌پول هر بخش (train/validation/OOS) جداگانه و تازه شروع می‌شود؛ شاخص‌ها فقط از گذشته.\n- معیار موفقیت OOS (همه باید برقرار باشند):\n    C1: net_pnl / fees_total > 1.0          (نسبت سود خالص به کارمزد)\n    C2: net_pnl > 0\n    C3: max_drawdown_pct(فیلتر‌شده) < max_drawdown_pct(پایه بدون فیلتر، k=0)\n    C4: net_pnl(validation) > 0 برای k انتخاب‌شده\n- حتی با موفقیت همه‌ی معیارها: applied_to_live = false و decision = NOT_APPLIED.\n  نتیجه فقط «کاندید برای آزمون کاغذی بعدی» است؛ اعمال روی زنده ممنوع است.\n- باقی‌ماندن هر کدام از C1..C4 به معنی رد است و پارامتری اعمال نمی‌شود.",
+  "results": [
+    {
+      "symbol": "BTCUSDT",
+      "exchange": "bybit",
+      "brain": "brain1_bybit",
+      "status": "OK",
+      "data": {
+        "file": "validated/bybit/BTCUSDT/1htermux_20261219_tol.csv",
+        "bars": 13152,
+        "first_iso": "2025-06-18T00:00Z",
+        "last_iso": "2026-12-17T23:00Z",
+        "provenance": "UNVERIFIED (Termux official API, see manifest)"
+      },
+      "fee_rate_all_in_per_side": 0.00105,
+      "round_trip_cost_pct": 0.21,
+      "train_grid": [
+        {
+          "k": 0.0,
+          "train_trades": 524,
+          "train_mean_net_pct": -0.1131,
+          "train_net_pnl": -592.812908
+        },
+        {
+          "k": 0.5,
+          "train_trades": 447,
+          "train_mean_net_pct": -0.1286,
+          "train_net_pnl": -574.873662
+        },
+        {
+          "k": 1.0,
+          "train_trades": 383,
+          "train_mean_net_pct": -0.126,
+          "train_net_pnl": -482.51372
+        },
+        {
+          "k": 1.5,
+          "train_trades": 321,
+          "train_mean_net_pct": -0.1398,
+          "train_net_pnl": -448.670187
+        },
+        {
+          "k": 2.0,
+          "train_trades": 256,
+          "train_mean_net_pct": -0.1434,
+          "train_net_pnl": -367.202431
+        }
+      ],
+      "chosen_k": 0.0,
+      "splits": {
+        "train": {
+          "filtered": {
+            "wallet": "brain1_bybit",
+            "initial_equity": 1000.0,
+            "final_equity": 407.187092,
+            "net_pnl": -592.812908,
+            "return_pct": -59.2813,
+            "trades": 524,
+            "win_rate": 0.3664,
+            "profit_factor": 0.6117,
+            "fees_total": 1010.553888,
+            "gross_pnl_total": 417.74098,
+            "exit_reasons": {
+              "STOP": 99,
+              "TAKE_PROFIT": 51,
+              "TIME_EXIT": 374
+            },
+            "exit_reason_net": {
+              "STOP": -887.637472,
+              "TAKE_PROFIT": 559.220398,
+              "TIME_EXIT": -264.395834
+            },
+            "max_drawdown_pct": 60.9819,
+            "rejected": {
+              "daily_loss_limit": 4
+            },
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -0.5866,
+            "mean_net_per_trade_pct_of_equity": -0.1131
+          },
+          "unfiltered_macd": {
+            "wallet": "brain1_bybit",
+            "initial_equity": 1000.0,
+            "final_equity": 402.113256,
+            "net_pnl": -597.886744,
+            "return_pct": -59.7887,
+            "trades": 526,
+            "win_rate": 0.365,
+            "profit_factor": 0.6066,
+            "fees_total": 1005.26495,
+            "gross_pnl_total": 407.378206,
+            "exit_reasons": {
+              "STOP": 99,
+              "TAKE_PROFIT": 51,
+              "TIME_EXIT": 376
+            },
+            "exit_reason_net": {
+              "STOP": -876.576888,
+              "TAKE_PROFIT": 552.252121,
+              "TIME_EXIT": -273.561977
+            },
+            "max_drawdown_pct": 60.9819,
+            "rejected": {
+              "daily_loss_limit": 4
+            },
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -0.5948,
+            "mean_net_per_trade_pct_of_equity": -0.1137
+          },
+          "always_long": {
+            "wallet": "brain1_bybit",
+            "initial_equity": 1000.0,
+            "final_equity": 5.076458,
+            "net_pnl": -994.923542,
+            "return_pct": -99.4924,
+            "trades": 1968,
+            "win_rate": 0.342,
+            "profit_factor": 0.3853,
+            "fees_total": 1013.266861,
+            "gross_pnl_total": 18.343319,
+            "exit_reasons": {
+              "STOP": 470,
+              "TAKE_PROFIT": 117,
+              "TIME_EXIT": 1381
+            },
+            "exit_reason_net": {
+              "STOP": -996.157089,
+              "TAKE_PROFIT": 253.255747,
+              "TIME_EXIT": -252.022199
+            },
+            "max_drawdown_pct": 99.4924,
+            "rejected": {
+              "daily_loss_limit": 734
+            },
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -0.9819,
+            "mean_net_per_trade_pct_of_equity": -0.0506
+          }
+        },
+        "validation": {
+          "filtered": {
+            "wallet": "brain1_bybit",
+            "initial_equity": 1000.0,
+            "final_equity": 564.540533,
+            "net_pnl": -435.459467,
+            "return_pct": -43.5459,
+            "trades": 164,
+            "win_rate": 0.3171,
+            "profit_factor": 0.3651,
+            "fees_total": 350.002547,
+            "gross_pnl_total": -85.45692,
+            "exit_reasons": {
+              "STOP": 46,
+              "TAKE_PROFIT": 11,
+              "TIME_EXIT": 107
+            },
+            "exit_reason_net": {
+              "STOP": -459.633843,
+              "TAKE_PROFIT": 121.243445,
+              "TIME_EXIT": -97.069069
+            },
+            "max_drawdown_pct": 45.2624,
+            "rejected": {},
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -1.2442,
+            "mean_net_per_trade_pct_of_equity": -0.2655
+          },
+          "unfiltered_macd": {
+            "wallet": "brain1_bybit",
+            "initial_equity": 1000.0,
+            "final_equity": 564.540533,
+            "net_pnl": -435.459467,
+            "return_pct": -43.5459,
+            "trades": 164,
+            "win_rate": 0.3171,
+            "profit_factor": 0.3651,
+            "fees_total": 350.002547,
+            "gross_pnl_total": -85.45692,
+            "exit_reasons": {
+              "STOP": 46,
+              "TAKE_PROFIT": 11,
+              "TIME_EXIT": 107
+            },
+            "exit_reason_net": {
+              "STOP": -459.633843,
+              "TAKE_PROFIT": 121.243445,
+              "TIME_EXIT": -97.069069
+            },
+            "max_drawdown_pct": 45.2624,
+            "rejected": {},
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -1.2442,
+            "mean_net_per_trade_pct_of_equity": -0.2655
+          },
+          "always_long": {
+            "wallet": "brain1_bybit",
+            "initial_equity": 1000.0,
+            "final_equity": 128.622897,
+            "net_pnl": -871.377103,
+            "return_pct": -87.1377,
+            "trades": 632,
+            "win_rate": 0.3117,
+            "profit_factor": 0.3443,
+            "fees_total": 713.232363,
+            "gross_pnl_total": -158.144741,
+            "exit_reasons": {
+              "STOP": 153,
+              "TAKE_PROFIT": 31,
+              "TIME_EXIT": 448
+            },
+            "exit_reason_net": {
+              "STOP": -864.495114,
+              "TAKE_PROFIT": 161.694126,
+              "TIME_EXIT": -168.576116
+            },
+            "max_drawdown_pct": 87.1572,
+            "rejected": {
+              "daily_loss_limit": 324
+            },
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -1.2217,
+            "mean_net_per_trade_pct_of_equity": -0.1379
+          }
+        },
+        "oos": {
+          "filtered": {
+            "wallet": "brain1_bybit",
+            "initial_equity": 1000.0,
+            "final_equity": 641.187199,
+            "net_pnl": -358.812801,
+            "return_pct": -35.8813,
+            "trades": 175,
+            "win_rate": 0.3886,
+            "profit_factor": 0.4743,
+            "fees_total": 381.177872,
+            "gross_pnl_total": 22.365071,
+            "exit_reasons": {
+              "STOP": 42,
+              "TAKE_PROFIT": 12,
+              "TIME_EXIT": 121
+            },
+            "exit_reason_net": {
+              "STOP": -426.979494,
+              "TAKE_PROFIT": 150.1059,
+              "TIME_EXIT": -81.939207
+            },
+            "max_drawdown_pct": 37.0704,
+            "rejected": {
+              "daily_loss_limit": 2
+            },
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -0.9413,
+            "mean_net_per_trade_pct_of_equity": -0.205
+          },
+          "unfiltered_macd": {
+            "wallet": "brain1_bybit",
+            "initial_equity": 1000.0,
+            "final_equity": 641.187199,
+            "net_pnl": -358.812801,
+            "return_pct": -35.8813,
+            "trades": 175,
+            "win_rate": 0.3886,
+            "profit_factor": 0.4743,
+            "fees_total": 381.177872,
+            "gross_pnl_total": 22.365071,
+            "exit_reasons": {
+              "STOP": 42,
+              "TAKE_PROFIT": 12,
+              "TIME_EXIT": 121
+            },
+            "exit_reason_net": {
+              "STOP": -426.979494,
+              "TAKE_PROFIT": 150.1059,
+              "TIME_EXIT": -81.939207
+            },
+            "max_drawdown_pct": 37.0704,
+            "rejected": {
+              "daily_loss_limit": 2
+            },
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -0.9413,
+            "mean_net_per_trade_pct_of_equity": -0.205
+          },
+          "always_long": {
+            "wallet": "brain1_bybit",
+            "initial_equity": 1000.0,
+            "final_equity": 125.233664,
+            "net_pnl": -874.766336,
+            "return_pct": -87.4766,
+            "trades": 644,
+            "win_rate": 0.3323,
+            "profit_factor": 0.3818,
+            "fees_total": 826.567976,
+            "gross_pnl_total": -48.19836,
+            "exit_reasons": {
+              "STOP": 174,
+              "TAKE_PROFIT": 29,
+              "TIME_EXIT": 441
+            },
+            "exit_reason_net": {
+              "STOP": -937.592093,
+              "TAKE_PROFIT": 233.521156,
+              "TIME_EXIT": -170.695399
+            },
+            "max_drawdown_pct": 88.0051,
+            "rejected": {
+              "daily_loss_limit": 302
+            },
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -1.0583,
+            "mean_net_per_trade_pct_of_equity": -0.1358
+          }
+        }
+      },
+      "oos_success_checks": {
+        "C1_net_over_fees_gt_1": false,
+        "C2_oos_net_pnl_gt_0": false,
+        "C3_drawdown_lower_than_unfiltered": false,
+        "C4_validation_net_pnl_gt_0": false
+      },
+      "oos_success": false,
+      "applied_to_live": false,
+      "decision": "NOT_APPLIED",
+      "recommendation": "reject; report only"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "exchange": "bitunix",
+      "brain": "brain2_bitunix",
+      "status": "OK",
+      "data": {
+        "file": "validated/bitunix/BTCUSDT/1htermux_20261219_tol.csv",
+        "bars": 13152,
+        "first_iso": "2025-06-18T00:00Z",
+        "last_iso": "2026-12-17T23:00Z",
+        "provenance": "UNVERIFIED (Termux official API, see manifest)"
+      },
+      "fee_rate_all_in_per_side": 0.0011,
+      "round_trip_cost_pct": 0.22,
+      "train_grid": [
+        {
+          "k": 0.0,
+          "train_trades": 524,
+          "train_mean_net_pct": -0.1169,
+          "train_net_pnl": -612.79136
+        },
+        {
+          "k": 0.5,
+          "train_trades": 443,
+          "train_mean_net_pct": -0.1285,
+          "train_net_pnl": -569.45686
+        },
+        {
+          "k": 1.0,
+          "train_trades": 377,
+          "train_mean_net_pct": -0.13,
+          "train_net_pnl": -489.913635
+        },
+        {
+          "k": 1.5,
+          "train_trades": 309,
+          "train_mean_net_pct": -0.1386,
+          "train_net_pnl": -428.146958
+        },
+        {
+          "k": 2.0,
+          "train_trades": 246,
+          "train_mean_net_pct": -0.1613,
+          "train_net_pnl": -396.835076
+        }
+      ],
+      "chosen_k": 0.0,
+      "splits": {
+        "train": {
+          "filtered": {
+            "wallet": "brain2_bitunix",
+            "initial_equity": 1000.0,
+            "final_equity": 387.20864,
+            "net_pnl": -612.79136,
+            "return_pct": -61.2791,
+            "trades": 524,
+            "win_rate": 0.3588,
+            "profit_factor": 0.5992,
+            "fees_total": 1054.072939,
+            "gross_pnl_total": 441.281579,
+            "exit_reasons": {
+              "STOP": 101,
+              "TAKE_PROFIT": 53,
+              "TIME_EXIT": 370
+            },
+            "exit_reason_net": {
+              "STOP": -893.242638,
+              "TAKE_PROFIT": 555.615786,
+              "TIME_EXIT": -275.164508
+            },
+            "max_drawdown_pct": 62.8694,
+            "rejected": {
+              "daily_loss_limit": 4
+            },
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -0.5814,
+            "mean_net_per_trade_pct_of_equity": -0.1169
+          },
+          "unfiltered_macd": {
+            "wallet": "brain2_bitunix",
+            "initial_equity": 1000.0,
+            "final_equity": 382.263949,
+            "net_pnl": -617.736051,
+            "return_pct": -61.7736,
+            "trades": 526,
+            "win_rate": 0.3574,
+            "profit_factor": 0.5942,
+            "fees_total": 1048.286757,
+            "gross_pnl_total": 430.550706,
+            "exit_reasons": {
+              "STOP": 101,
+              "TAKE_PROFIT": 53,
+              "TIME_EXIT": 372
+            },
+            "exit_reason_net": {
+              "STOP": -881.835845,
+              "TAKE_PROFIT": 548.52052,
+              "TIME_EXIT": -284.420726
+            },
+            "max_drawdown_pct": 62.8694,
+            "rejected": {
+              "daily_loss_limit": 4
+            },
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -0.5893,
+            "mean_net_per_trade_pct_of_equity": -0.1174
+          },
+          "always_long": {
+            "wallet": "brain2_bitunix",
+            "initial_equity": 1000.0,
+            "final_equity": 4.253999,
+            "net_pnl": -995.746001,
+            "return_pct": -99.5746,
+            "trades": 1936,
+            "win_rate": 0.3373,
+            "profit_factor": 0.3742,
+            "fees_total": 1037.729736,
+            "gross_pnl_total": 41.983735,
+            "exit_reasons": {
+              "STOP": 462,
+              "TAKE_PROFIT": 118,
+              "TIME_EXIT": 1356
+            },
+            "exit_reason_net": {
+              "STOP": -971.407973,
+              "TAKE_PROFIT": 251.459601,
+              "TIME_EXIT": -275.797629
+            },
+            "max_drawdown_pct": 99.5746,
+            "rejected": {
+              "daily_loss_limit": 838
+            },
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -0.9595,
+            "mean_net_per_trade_pct_of_equity": -0.0514
+          }
+        },
+        "validation": {
+          "filtered": {
+            "wallet": "brain2_bitunix",
+            "initial_equity": 1000.0,
+            "final_equity": 545.823108,
+            "net_pnl": -454.176892,
+            "return_pct": -45.4177,
+            "trades": 164,
+            "win_rate": 0.3171,
+            "profit_factor": 0.3524,
+            "fees_total": 368.237872,
+            "gross_pnl_total": -85.93902,
+            "exit_reasons": {
+              "STOP": 47,
+              "TAKE_PROFIT": 11,
+              "TIME_EXIT": 106
+            },
+            "exit_reason_net": {
+              "STOP": -469.03536,
+              "TAKE_PROFIT": 118.01354,
+              "TIME_EXIT": -103.155072
+            },
+            "max_drawdown_pct": 46.6111,
+            "rejected": {},
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -1.2334,
+            "mean_net_per_trade_pct_of_equity": -0.2769
+          },
+          "unfiltered_macd": {
+            "wallet": "brain2_bitunix",
+            "initial_equity": 1000.0,
+            "final_equity": 545.823108,
+            "net_pnl": -454.176892,
+            "return_pct": -45.4177,
+            "trades": 164,
+            "win_rate": 0.3171,
+            "profit_factor": 0.3524,
+            "fees_total": 368.237872,
+            "gross_pnl_total": -85.93902,
+            "exit_reasons": {
+              "STOP": 47,
+              "TAKE_PROFIT": 11,
+              "TIME_EXIT": 106
+            },
+            "exit_reason_net": {
+              "STOP": -469.03536,
+              "TAKE_PROFIT": 118.01354,
+              "TIME_EXIT": -103.155072
+            },
+            "max_drawdown_pct": 46.6111,
+            "rejected": {},
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -1.2334,
+            "mean_net_per_trade_pct_of_equity": -0.2769
+          },
+          "always_long": {
+            "wallet": "brain2_bitunix",
+            "initial_equity": 1000.0,
+            "final_equity": 118.766688,
+            "net_pnl": -881.233312,
+            "return_pct": -88.1233,
+            "trades": 621,
+            "win_rate": 0.3205,
+            "profit_factor": 0.3342,
+            "fees_total": 729.429251,
+            "gross_pnl_total": -151.804062,
+            "exit_reasons": {
+              "STOP": 154,
+              "TAKE_PROFIT": 31,
+              "TIME_EXIT": 436
+            },
+            "exit_reason_net": {
+              "STOP": -856.7488,
+              "TAKE_PROFIT": 163.972933,
+              "TIME_EXIT": -188.457446
+            },
+            "max_drawdown_pct": 88.1381,
+            "rejected": {
+              "daily_loss_limit": 374
+            },
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -1.2081,
+            "mean_net_per_trade_pct_of_equity": -0.1419
+          }
+        },
+        "oos": {
+          "filtered": {
+            "wallet": "brain2_bitunix",
+            "initial_equity": 1000.0,
+            "final_equity": 621.854916,
+            "net_pnl": -378.145084,
+            "return_pct": -37.8145,
+            "trades": 175,
+            "win_rate": 0.3771,
+            "profit_factor": 0.4532,
+            "fees_total": 402.221508,
+            "gross_pnl_total": 24.076424,
+            "exit_reasons": {
+              "STOP": 42,
+              "TAKE_PROFIT": 12,
+              "TIME_EXIT": 121
+            },
+            "exit_reason_net": {
+              "STOP": -423.721795,
+              "TAKE_PROFIT": 145.885061,
+              "TIME_EXIT": -100.308351
+            },
+            "max_drawdown_pct": 38.9757,
+            "rejected": {
+              "daily_loss_limit": 2
+            },
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -0.9401,
+            "mean_net_per_trade_pct_of_equity": -0.2161
+          },
+          "unfiltered_macd": {
+            "wallet": "brain2_bitunix",
+            "initial_equity": 1000.0,
+            "final_equity": 621.854916,
+            "net_pnl": -378.145084,
+            "return_pct": -37.8145,
+            "trades": 175,
+            "win_rate": 0.3771,
+            "profit_factor": 0.4532,
+            "fees_total": 402.221508,
+            "gross_pnl_total": 24.076424,
+            "exit_reasons": {
+              "STOP": 42,
+              "TAKE_PROFIT": 12,
+              "TIME_EXIT": 121
+            },
+            "exit_reason_net": {
+              "STOP": -423.721795,
+              "TAKE_PROFIT": 145.885061,
+              "TIME_EXIT": -100.308351
+            },
+            "max_drawdown_pct": 38.9757,
+            "rejected": {
+              "daily_loss_limit": 2
+            },
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -0.9401,
+            "mean_net_per_trade_pct_of_equity": -0.2161
+          },
+          "always_long": {
+            "wallet": "brain2_bitunix",
+            "initial_equity": 1000.0,
+            "final_equity": 116.988376,
+            "net_pnl": -883.011624,
+            "return_pct": -88.3012,
+            "trades": 641,
+            "win_rate": 0.3261,
+            "profit_factor": 0.3613,
+            "fees_total": 854.495957,
+            "gross_pnl_total": -28.515667,
+            "exit_reasons": {
+              "STOP": 172,
+              "TAKE_PROFIT": 29,
+              "TIME_EXIT": 440
+            },
+            "exit_reason_net": {
+              "STOP": -895.672482,
+              "TAKE_PROFIT": 227.978756,
+              "TIME_EXIT": -215.317899
+            },
+            "max_drawdown_pct": 88.8184,
+            "rejected": {
+              "daily_loss_limit": 319
+            },
+            "open_position": false,
+            "leverage": 5.0,
+            "margin_mode": "isolated",
+            "risk_pct": 1.0,
+            "daily_loss_limit_pct": 3.0,
+            "net_over_fees": -1.0334,
+            "mean_net_per_trade_pct_of_equity": -0.1378
+          }
+        }
+      },
+      "oos_success_checks": {
+        "C1_net_over_fees_gt_1": false,
+        "C2_oos_net_pnl_gt_0": false,
+        "C3_drawdown_lower_than_unfiltered": false,
+        "C4_validation_net_pnl_gt_0": false
+      },
+      "oos_success": false,
+      "applied_to_live": false,
+      "decision": "NOT_APPLIED",
+      "recommendation": "reject; report only"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "exchange": "bybit",
+      "brain": "brain1_bybit",
+      "status": "BLOCKED_NO_VERIFIED_DATA",
+      "applied_to_live": false,
+      "needed": "Termux: python3 -m scalplab.fetch_futures --exchange bybit --symbol ETHUSDT --interval 1h --start 2025-06-18T00:00:00Z --end 2026-12-17T23:00:00Z --out <dir>، سپس shared.ingest"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "exchange": "bitunix",
+      "brain": "brain2_bitunix",
+      "status": "BLOCKED_NO_VERIFIED_DATA",
+      "applied_to_live": false,
+      "needed": "Termux: python3 -m scalplab.fetch_futures --exchange bitunix --symbol ETHUSDT --interval 1h --start 2025-06-18T00:00:00Z --end 2026-12-17T23:00:00Z --out <dir>، سپس shared.ingest"
+    }
+  ]
+}

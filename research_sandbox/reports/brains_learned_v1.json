@@ -1,0 +1,85 @@
+{
+  "schema": "brains_learned_v1",
+  "brains": {
+    "brain1_bybit": {
+      "fee_rate_all_in_per_side": 0.00105,
+      "checkpoint": "checkpoints/brain1_bybit_v1.json",
+      "threshold": 0.53,
+      "oos_decision_metrics": {
+        "trades": 120,
+        "win_rate": 0.55,
+        "mean_net_pct": -0.2175,
+        "baseline_always_long_mean_net_pct": -0.2845
+      },
+      "wallet_sim": {
+        "trades": 118,
+        "win_rate": 0.4831,
+        "net_pnl": -92.737443,
+        "return_pct": -9.2737,
+        "profit_factor": 0.7697,
+        "fees_total": 105.285292,
+        "max_drawdown_pct": 12.4551
+      },
+      "wallet_sim_splits": {
+        "train": {
+          "trades": 50,
+          "win_rate": 0.52,
+          "net_pnl_sum": -57.2084,
+          "net_pct_of_initial_sum": -5.7208
+        },
+        "validation": {
+          "trades": 20,
+          "win_rate": 0.4,
+          "net_pnl_sum": -13.9774,
+          "net_pct_of_initial_sum": -1.3977
+        },
+        "oos": {
+          "trades": 48,
+          "win_rate": 0.4792,
+          "net_pnl_sum": -21.5516,
+          "net_pct_of_initial_sum": -2.1552
+        }
+      }
+    },
+    "brain2_bitunix": {
+      "fee_rate_all_in_per_side": 0.0011,
+      "checkpoint": "checkpoints/brain2_bitunix_v1.json",
+      "threshold": 0.55,
+      "oos_decision_metrics": {
+        "trades": 92,
+        "win_rate": 0.5217,
+        "mean_net_pct": -0.3939,
+        "baseline_always_long_mean_net_pct": -0.2945
+      },
+      "wallet_sim": {
+        "trades": 77,
+        "win_rate": 0.4805,
+        "net_pnl": -58.824316,
+        "return_pct": -5.8824,
+        "profit_factor": 0.7699,
+        "fees_total": 62.718011,
+        "max_drawdown_pct": 8.7816
+      },
+      "wallet_sim_splits": {
+        "train": {
+          "trades": 29,
+          "win_rate": 0.4828,
+          "net_pnl_sum": -33.9177,
+          "net_pct_of_initial_sum": -3.3918
+        },
+        "validation": {
+          "trades": 13,
+          "win_rate": 0.5385,
+          "net_pnl_sum": 3.3012,
+          "net_pct_of_initial_sum": 0.3301
+        },
+        "oos": {
+          "trades": 35,
+          "win_rate": 0.4571,
+          "net_pnl_sum": -28.2078,
+          "net_pct_of_initial_sum": -2.8208
+        }
+      }
+    }
+  }
+}

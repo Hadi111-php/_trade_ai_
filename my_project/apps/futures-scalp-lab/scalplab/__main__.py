@@ -16,8 +16,15 @@ def main(argv=None):
     if argv and argv[0] == "auto":
         argv = argv[1:]
         from .auto import run_auto
+        from .platform_guard import WakeLock
         cfg = load_config(argv)
-        return run_auto(cfg)
+        wake = WakeLock()
+        wake.install_exit_hooks()
+        wake.acquire()   # Termux: جلوگیری از خواب CPU؛ جای دیگر no-op
+        try:
+            return run_auto(cfg)
+        finally:
+            wake.release()
     if argv and argv[0] == "sweep":
         argv = argv[1:]
         from .sweep import run_sweep

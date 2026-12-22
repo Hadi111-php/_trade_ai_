@@ -14,13 +14,11 @@ from typing import List
 @dataclass
 class LabConfig:
     # داده
-    data_mode: str = "synthetic"          # synthetic | csv | binance | bybit
+    data_mode: str = "csv"               # csv | bybit (فقط داده‌ی واقعی)
     symbol: str = "BTCUSDT"
     timeframe: str = "1m"
     candles: int = 2000
     csv_path: str = ""
-    binance_url: str = os.environ.get(
-        "SCALPLAB_BINANCE_URL", "https://api.binance.com/api/v3/klines")
     bybit_url: str = os.environ.get(
         "SCALPLAB_BYBIT_URL", "https://api.bybit.com/v5/market/kline")
     bybit_category: str = "linear"
@@ -38,7 +36,7 @@ class LabConfig:
 
     # حالت خودکار (PAPER فقط)
     max_ticks: int = 300          # پیش‌فرض محدود؛ بی‌پایان فقط با --forever
-    interval: float = 0.0         # ثانیه بین کندل‌ها (binance)
+    interval: float = 0.0         # ثانیه بین کندل‌ها (حالت bybit زنده)
     live: bool = False            # عمداً پشتیبانی نمی‌شود؛ فقط خطا می‌دهد
     forever: bool = False         # برای اجراي بلندمدت (daemon دستی)
     light: bool = False           # حالت سبک: اینتروال بلندتر + بافر کوچکتر (PC قفل نشه)
@@ -46,7 +44,7 @@ class LabConfig:
     # موتور مدیریت ریسک (پیش‌فرض خاموش؛ فقط با --trade روی PAPER)
     trade: bool = False
     trade_size_quote: float = 100.0
-    leverage: float = 3.0
+    leverage: float = 5.0                 # هم‌راستا با TraderConfig.max_leverage و مشخصات کیف پول (۵x)
     max_concurrent: int = 4
     cb_losses: int = 2
     stop_pct: float = 0.005
@@ -64,7 +62,7 @@ class LabConfig:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="scalplab",
                                 description="Futures Scalp Lab — سیگنال چندمدلی با ثبت کامل و اعتبارسنجی")
-    p.add_argument("--data", dest="data_mode", choices=["synthetic", "csv", "binance", "bybit"],
+    p.add_argument("--data", dest="data_mode", choices=["csv", "bybit"],
                    default=None, help="منبع داده")
     p.add_argument("--symbol", default=None)
     p.add_argument("--tf", dest="timeframe", default=None)
@@ -81,7 +79,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-ticks", dest="max_ticks", type=int, default=None,
                    help="حالت auto: حداکثر تعداد کندل (پیش‌فرض محدود)")
     p.add_argument("--interval", type=float, default=None,
-                   help="حالت auto: فاصلهٔ ثانیه‌ای بین کندل‌ها (binance)")
+                   help="حالت auto: فاصلهٔ ثانیه‌ای بین کندل‌ها (bybit)")
     p.add_argument("--live", action="store_true", default=None,
                    help="عمداً غیرفعال؛ LIVE پیاده‌سازی نشده و خطا می‌دهد")
     p.add_argument("--forever", action="store_true", default=None,
