@@ -1,0 +1,8 @@
+a671aca01df3da0043fdd3fcf0a55956b4a7cb29c6158e2ba430a1c35e589361  /data/data/com.termux/files/home/storage/downloads/TradeAI_Data/ETHUSDT_1m_2025-06-18_2026-12-17/ETHUSDT_1m_bybit_merged.csv
+ad77511b6feb0e731ae42d5c9a1a1db15587302adef8d9be16457621ee21b931  /data/data/com.termux/files/home/storage/downloads/TradeAI_Data/ETHUSDT_1m_2025-06-18_2026-12-17/bitunix/bitunix_ethusdt_1m_closed_1750204800000_1756684740000.csv
+d6962a78223728b859028b32c9e9ffeae0c23b00ec12ef2307bfe83ad9088794  /data/data/com.termux/files/home/storage/downloads/TradeAI_Data/ETHUSDT_1m_2025-06-18_2026-12-17/bitunix/bitunix_ethusdt_1m_closed_1756684800000_1764547140000.csv
+10076dc08bb4ee85a73dacdc0a72af55fe6992b4764ddcbec49e72b5bc5025f5  /data/data/com.termux/files/home/storage/downloads/TradeAI_Data/ETHUSDT_1m_2025-06-18_2026-12-17/bitunix/bitunix_ethusdt_1m_closed_1764547200000_1772323140000.csv
+3d9ea877eb7b572d7ff6a922edd911d4cd726a5990e3ec47b40cf5537185edd5  /data/data/com.termux/files/home/storage/downloads/TradeAI_Data/ETHUSDT_1m_2025-06-18_2026-12-17/bitunix/bitunix_ethusdt_1m_closed_1772323200000_1780271940000.csv
+d0f86a514826900a73c85b7fd24d92b5e1faa7eac6cf97605f6c9673665410ec  /data/data/com.termux/files/home/storage/downloads/market_1m_data/bitunix_BTCUSDT_1m.csv
+d6a7c6870db89b2a29d1de7f43975ac88c99bd88ee911621a3e719bebc6e1002  /data/data/com.termux/files/home/storage/downloads/bybit_BTCUSDT_1m.csv
+7b686b965185770a49b8271f3de29fef72099d8b4a17fc58474cf0c85cb8cc6a  /data/data/com.termux/files/home/storage/downloads/bitunix_futures_ETHUSDT_1m_2026-11-11_to_2026-11-30.csv
