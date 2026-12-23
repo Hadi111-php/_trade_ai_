@@ -1,0 +1,223 @@
+{
+  "schema": "strategy_validation_p1_v1",
+  "strategy": "4h trend + regime filter (>=k of 4)",
+  "data": "bybit linear 4h github_mirror (third-party, UNVERIFIED)",
+  "fee_bps_per_side": 6.0,
+  "slippage_bps_per_side": 2.0,
+  "round_trip_cost_bps": 16.0,
+  "funding": "NOT APPLIED (no API access in sandbox)",
+  "splits": {
+    "train": [
+      "2021-12-02",
+      "2023-12-31"
+    ],
+    "validation": [
+      "2024-01-01",
+      "2025-06-17"
+    ],
+    "oos": [
+      "2025-06-18",
+      "2026-12-02"
+    ]
+  },
+  "grid": [
+    {
+      "s": 2,
+      "t": 4,
+      "k": 2,
+      "train": {
+        "trades": 259,
+        "avg_gross_bps": 35.58,
+        "avg_net_bps": 19.58,
+        "cost_ratio_gross_over_cost": 2.224,
+        "win_rate": 0.429,
+        "avg_hold_bars": 15.77,
+        "reasons": {
+          "STOP": 124,
+          "TP": 66,
+          "TIME": 69
+        }
+      }
+    },
+    {
+      "s": 2,
+      "t": 4,
+      "k": 3,
+      "train": {
+        "trades": 234,
+        "avg_gross_bps": 39.28,
+        "avg_net_bps": 23.28,
+        "cost_ratio_gross_over_cost": 2.455,
+        "win_rate": 0.436,
+        "avg_hold_bars": 16.03,
+        "reasons": {
+          "STOP": 110,
+          "TP": 60,
+          "TIME": 64
+        }
+      }
+    },
+    {
+      "s": 2,
+      "t": 6,
+      "k": 2,
+      "train": {
+        "trades": 234,
+        "avg_gross_bps": 23.19,
+        "avg_net_bps": 7.19,
+        "cost_ratio_gross_over_cost": 1.449,
+        "win_rate": 0.393,
+        "avg_hold_bars": 17.55,
+        "reasons": {
+          "STOP": 119,
+          "TP": 33,
+          "TIME": 82
+        }
+      }
+    },
+    {
+      "s": 2,
+      "t": 6,
+      "k": 3,
+      "train": {
+        "trades": 213,
+        "avg_gross_bps": 7.99,
+        "avg_net_bps": -8.01,
+        "cost_ratio_gross_over_cost": 0.5,
+        "win_rate": 0.394,
+        "avg_hold_bars": 17.65,
+        "reasons": {
+          "STOP": 108,
+          "TP": 29,
+          "TIME": 76
+        }
+      }
+    },
+    {
+      "s": 3,
+      "t": 4,
+      "k": 2,
+      "train": {
+        "trades": 217,
+        "avg_gross_bps": 21.65,
+        "avg_net_bps": 5.65,
+        "cost_ratio_gross_over_cost": 1.353,
+        "win_rate": 0.461,
+        "avg_hold_bars": 19.0,
+        "reasons": {
+          "STOP": 76,
+          "TP": 63,
+          "TIME": 78
+        }
+      }
+    },
+    {
+      "s": 3,
+      "t": 4,
+      "k": 3,
+      "train": {
+        "trades": 205,
+        "avg_gross_bps": 24.6,
+        "avg_net_bps": 8.6,
+        "cost_ratio_gross_over_cost": 1.537,
+        "win_rate": 0.468,
+        "avg_hold_bars": 19.03,
+        "reasons": {
+          "STOP": 71,
+          "TP": 59,
+          "TIME": 75
+        }
+      }
+    },
+    {
+      "s": 3,
+      "t": 6,
+      "k": 2,
+      "train": {
+        "trades": 192,
+        "avg_gross_bps": 52.9,
+        "avg_net_bps": 36.9,
+        "cost_ratio_gross_over_cost": 3.306,
+        "win_rate": 0.453,
+        "avg_hold_bars": 21.65,
+        "reasons": {
+          "STOP": 63,
+          "TP": 32,
+          "TIME": 97
+        }
+      }
+    },
+    {
+      "s": 3,
+      "t": 6,
+      "k": 3,
+      "train": {
+        "trades": 181,
+        "avg_gross_bps": 24.62,
+        "avg_net_bps": 8.62,
+        "cost_ratio_gross_over_cost": 1.538,
+        "win_rate": 0.436,
+        "avg_hold_bars": 21.56,
+        "reasons": {
+          "STOP": 63,
+          "TP": 27,
+          "TIME": 91
+        }
+      }
+    }
+  ],
+  "selected_on_train": {
+    "s": 3,
+    "t": 6,
+    "k": 2
+  },
+  "segments": {
+    "train": {
+      "trades": 192,
+      "avg_gross_bps": 52.9,
+      "avg_net_bps": 36.9,
+      "cost_ratio_gross_over_cost": 3.306,
+      "win_rate": 0.453,
+      "avg_hold_bars": 21.65,
+      "reasons": {
+        "STOP": 63,
+        "TP": 32,
+        "TIME": 97
+      },
+      "random_control_p_value": 0.1,
+      "random_control_mean_net_bps": -16.35
+    },
+    "validation": {
+      "trades": 141,
+      "avg_gross_bps": -18.46,
+      "avg_net_bps": -34.46,
+      "cost_ratio_gross_over_cost": -1.154,
+      "win_rate": 0.433,
+      "avg_hold_bars": 21.48,
+      "reasons": {
+        "STOP": 59,
+        "TP": 14,
+        "TIME": 68
+      },
+      "random_control_p_value": 0.678,
+      "random_control_mean_net_bps": -15.55
+    },
+    "oos": {
+      "trades": 142,
+      "avg_gross_bps": 21.61,
+      "avg_net_bps": 5.61,
+      "cost_ratio_gross_over_cost": 1.351,
+      "win_rate": 0.472,
+      "avg_hold_bars": 21.37,
+      "reasons": {
+        "STOP": 57,
+        "TP": 23,
+        "TIME": 62
+      },
+      "random_control_p_value": 0.248,
+      "random_control_mean_net_bps": -16.2
+    }
+  },
+  "verdict": "REJECT: does not beat random control (p>0.05)",
+  "applied_to_live": false
+}
