@@ -1,0 +1,184 @@
+{
+  "schema": "search_1m_resampled_v1",
+  "provenance": "UNVERIFIED (phone 1m, gap-free, user-downloaded)",
+  "applied_to_live": false,
+  "series": 6,
+  "results": [
+    {
+      "exchange": "bybit",
+      "asset": "BTC",
+      "bars_1h": 2928,
+      "first": "2026-08-01T00:00:00+00:00",
+      "last": "2026-11-30T23:00:00+00:00",
+      "eligible": 73,
+      "grid_size": 80,
+      "best_on_validation": {
+        "horizon": 8,
+        "stop": 3.0,
+        "tp": 1.0,
+        "val": {
+          "trades": 35,
+          "net": -23.42481613905774,
+          "fees": 40.9292123598705,
+          "wins": 15
+        }
+      },
+      "oos_once": {
+        "trades": 35,
+        "net_pnl": -13.8227,
+        "net_pct_of_1000": -1.382,
+        "net_over_fees": -0.554
+      },
+      "criterion_met": false,
+      "decision": "NOT_APPLIED",
+      "partial_hours_dropped": 0
+    },
+    {
+      "exchange": "bitunix",
+      "asset": "BTC",
+      "bars_1h": 2928,
+      "first": "2026-08-01T00:00:00+00:00",
+      "last": "2026-11-30T23:00:00+00:00",
+      "eligible": 73,
+      "grid_size": 80,
+      "best_on_validation": {
+        "horizon": 8,
+        "stop": 3.0,
+        "tp": 1.0,
+        "val": {
+          "trades": 35,
+          "net": -25.492611641240984,
+          "fees": 43.4434612135633,
+          "wins": 15
+        }
+      },
+      "oos_once": {
+        "trades": 35,
+        "net_pnl": -14.9164,
+        "net_pct_of_1000": -1.492,
+        "net_over_fees": -0.567
+      },
+      "criterion_met": false,
+      "decision": "NOT_APPLIED",
+      "partial_hours_dropped": 0
+    },
+    {
+      "exchange": "bybit",
+      "asset": "ETH",
+      "bars_1h": 2928,
+      "first": "2026-08-01T00:00:00+00:00",
+      "last": "2026-11-30T23:00:00+00:00",
+      "eligible": 69,
+      "grid_size": 80,
+      "best_on_validation": {
+        "horizon": 4,
+        "stop": 2.0,
+        "tp": 1.5,
+        "val": {
+          "trades": 38,
+          "net": 51.680966878590006,
+          "fees": 48.12427508070757,
+          "wins": 21
+        }
+      },
+      "oos_once": {
+        "trades": 39,
+        "net_pnl": -21.475,
+        "net_pct_of_1000": -2.148,
+        "net_over_fees": -0.534
+      },
+      "criterion_met": false,
+      "decision": "NOT_APPLIED",
+      "partial_hours_dropped": 0
+    },
+    {
+      "exchange": "bitunix",
+      "asset": "ETH",
+      "bars_1h": 2928,
+      "first": "2026-08-01T00:00:00+00:00",
+      "last": "2026-11-30T23:00:00+00:00",
+      "eligible": 69,
+      "grid_size": 80,
+      "best_on_validation": {
+        "horizon": 4,
+        "stop": 2.0,
+        "tp": 1.5,
+        "val": {
+          "trades": 39,
+          "net": 41.95818741414653,
+          "fees": 51.251017965289556,
+          "wins": 21
+        }
+      },
+      "oos_once": {
+        "trades": 39,
+        "net_pnl": -24.0009,
+        "net_pct_of_1000": -2.4,
+        "net_over_fees": -0.579
+      },
+      "criterion_met": false,
+      "decision": "NOT_APPLIED",
+      "partial_hours_dropped": 0
+    },
+    {
+      "exchange": "bybit",
+      "asset": "SOL",
+      "bars_1h": 2928,
+      "first": "2026-08-01T00:00:00+00:00",
+      "last": "2026-11-30T23:00:00+00:00",
+      "eligible": 73,
+      "grid_size": 80,
+      "best_on_validation": {
+        "horizon": 8,
+        "stop": 2.0,
+        "tp": 1.0,
+        "val": {
+          "trades": 37,
+          "net": 48.32089370054969,
+          "fees": 38.56461779013445,
+          "wins": 20
+        }
+      },
+      "oos_once": {
+        "trades": 40,
+        "net_pnl": -17.581,
+        "net_pct_of_1000": -1.758,
+        "net_over_fees": -0.507
+      },
+      "criterion_met": false,
+      "decision": "NOT_APPLIED",
+      "partial_hours_dropped": 0
+    },
+    {
+      "exchange": "bitunix",
+      "asset": "SOL",
+      "bars_1h": 2928,
+      "first": "2026-08-01T00:00:00+00:00",
+      "last": "2026-11-30T23:00:00+00:00",
+      "eligible": 73,
+      "grid_size": 80,
+      "best_on_validation": {
+        "horizon": 4,
+        "stop": 2.0,
+        "tp": 1.5,
+        "val": {
+          "trades": 43,
+          "net": 62.59913353726757,
+          "fees": 51.36896169666085,
+          "wins": 20
+        }
+      },
+      "oos_once": {
+        "trades": 43,
+        "net_pnl": -58.1462,
+        "net_pct_of_1000": -5.815,
+        "net_over_fees": -1.313
+      },
+      "criterion_met": false,
+      "decision": "NOT_APPLIED",
+      "partial_hours_dropped": 0
+    }
+  ],
+  "combinations_total": 480,
+  "any_candidate": false
+}
