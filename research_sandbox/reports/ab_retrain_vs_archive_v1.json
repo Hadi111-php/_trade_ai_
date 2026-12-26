@@ -1,0 +1,64 @@
+{
+  "applied_to_live": false,
+  "source": "bitunix_BTC_15m (UNVERIFIED phone export)",
+  "cost_bps": 12.0,
+  "hold_bars": 16,
+  "train_end": "2026-06-30",
+  "test": "2026-07-01..2026-12-22",
+  "arms": {
+    "A_regime_archive_frozen": {
+      "n": 0,
+      "ci95_mean": null,
+      "dec2026_only": {
+        "n": 0
+      },
+      "archived_cells_or_zero_weights": 24
+    },
+    "B_reactive_retrain": {
+      "n": 1029,
+      "mean_net_bps": -8.16,
+      "total_bps": -8398.7,
+      "max_dd_bps": -8588.2,
+      "hit": 0.41,
+      "ci95_mean": [
+        -14.43,
+        -1.31
+      ],
+      "dec2026_only": {
+        "n": 128,
+        "mean_net_bps": -2.47,
+        "total_bps": -315.7,
+        "max_dd_bps": -2302.9,
+        "hit": 0.5
+      },
+      "archived_cells_or_zero_weights": null
+    },
+    "C_global_frozen": {
+      "n": 0,
+      "ci95_mean": null,
+      "dec2026_only": {
+        "n": 0
+      },
+      "archived_cells_or_zero_weights": null
+    }
+  },
+  "hypotheses": {
+    "H1_reactive_worse_than_frozen": {
+      "diff_A_minus_B_ci95": null,
+      "supported": false
+    },
+    "H2_regime_archive_better_than_global": {
+      "diff_A_minus_C_ci95": null,
+      "supported": false
+    },
+    "H3_any_arm_positive_with_ci": {
+      "A_regime_archive_frozen": false,
+      "B_reactive_retrain": false,
+      "C_global_frozen": false
+    }
+  },
+  "regime_definition": {
+    "lookback_bars": 96,
+    "vol_median_train": 0.002148530395417288
+  }
+}
