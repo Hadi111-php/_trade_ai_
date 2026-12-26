@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrainScope — داشبورد نظارتی مغزها</title>
+<script src="/theme-boot.js"></script>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel2: #1c2330; --border: #2d3748;
+    --text: #e6edf3; --muted: #8b98a9; --green: #3fb950; --red: #f85149;
+    --yellow: #d29922; --blue: #58a6ff; --purple: #bc8cff;
+    color-scheme: dark;
+  }
+  /* ==== سه حالت پوسته (درخواست کاربر): سیاه (پیش‌فرض) / روشن / خاکستری ==== */
+  html[data-theme="light"] {
+    --bg: #f7f2e8; --panel: #fffdf7; --panel2: #efe8da; --border: #c3ccd8;
+    --text: #1c2733; --muted: #55657a; --green: #157a3c; --red: #bb2e28;
+    --yellow: #8a6100; --blue: #1c56c4; --purple: #6b3fbf;
+    color-scheme: light;
+  }
+  html[data-theme="gray"] {
+    --bg: #383e47; --panel: #434a55; --panel2: #4d5560; --border: #5b6673;
+    --text: #f0f3f7; --muted: #b8c2cf; --green: #4cd07d; --red: #ff7b72;
+    --yellow: #e3b341; --blue: #79b8ff; --purple: #c9a6ff;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font-family: Vazirmatn, Tahoma, Arial, sans-serif; font-size: 16px; }
+  header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+           padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--border); }
+  header h1 { font-size: 21px; margin: 0 12px 0 0; }
+  header .badge { padding: 4px 12px; border-radius: 12px; font-size: 13.5px; background: var(--panel2); }
+  .ONLINE { color: var(--green); } .DEGRADED { color: var(--yellow); } .CONNECTING { color: var(--blue); }
+  main { padding: 16px; display: grid; gap: 16px; }
+  section { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  h2 { font-size: 18px; margin: 0 0 12px; color: var(--blue); }
+  h2 small { color: var(--muted); font-weight: normal; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  /* جدول‌ها داخل کادر خودشان اسکرول افقی می‌گیرند تا صفحه به بیرون نزند */
+  main table { display: block; overflow-x: auto; max-width: 100%; white-space: nowrap; }
+  main td, main th { overflow-wrap: anywhere; }
+  body { overflow-x: clip; }
+  .kpi, .obs-card, section, .grid2 > *, .grid3 > * { min-width: 0; }
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 10px; background: rgba(0,0,0,.12); }
+  .table-wrap table { display: table; width: max-content; min-width: 100%; overflow: visible; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .table-wrap th { background: var(--panel2); position: sticky; top: 0; z-index: 1; padding: 10px 12px; font-weight: 600; font-size: 12.5px; letter-spacing: .01em; border-bottom: 1px solid var(--border); }
+  .table-wrap td { padding: 9px 12px; border-bottom: 1px solid rgba(45,55,72,.55); vertical-align: middle; }
+  .table-wrap tbody tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+  .table-wrap tbody tr:last-child td { border-bottom: none; }
+  .table-hint { display: inline-block; font-size: 11px; color: var(--muted); background: var(--panel2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; margin-right: 6px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; line-height: 1.4; }
+  .pill.long, .pill.win { background: rgba(63,185,80,.18); color: var(--green); border: 1px solid rgba(63,185,80,.35); }
+  .pill.short, .pill.loss { background: rgba(248,81,73,.18); color: var(--red); border: 1px solid rgba(248,81,73,.35); }
+  .pill.info { background: rgba(88,166,255,.16); color: var(--blue); border: 1px solid rgba(88,166,255,.32); }
+  .pill.warn { background: rgba(210,153,34,.18); color: var(--yellow); border: 1px solid rgba(210,153,34,.35); }
+  .pill.brain { background: rgba(188,140,255,.16); color: var(--purple); border: 1px solid rgba(188,140,255,.3); }
+  .pnl-num { font-weight: 700; direction: ltr; display: inline-block; }
+  .records-stack { display: grid; grid-template-columns: 1fr; gap: 16px; min-width: 0; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  th { color: var(--muted); font-weight: normal; cursor: pointer; font-size: 14px; }
+  tr:hover td { background: var(--panel2); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  @media (max-width: 1150px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  /* باکسِ تنها کل عرض گرید را می‌گیرد (سمت چپ خالی نمی‌ماند) */
+  .grid2 > :only-child, .grid3 > :only-child { grid-column: 1 / -1; }
+  .chart { height: 260px; }
+  .kpi { background: var(--panel2); border-radius: 8px; padding: 10px; }
+  .kpi .big { font-size: 23px; font-weight: bold; }
+  .pos { color: var(--green); } .neg { color: var(--red); } .muted { color: var(--muted); }
+  .alert { border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; font-size: 14.5px; }
+  .alert.red { background: rgba(248,81,73,.15); border: 1px solid var(--red); }
+  .alert.yellow { background: rgba(210,153,34,.15); border: 1px solid var(--yellow); }
+  button, select, input { background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+                          border-radius: 6px; padding: 5px 10px; font-family: inherit; }
+  button { cursor: pointer; } button:hover { border-color: var(--blue); }
+  button.danger:hover { border-color: var(--red); color: var(--red); }
+  .switch { display: inline-flex; align-items: center; gap: 6px; margin-left: 14px; }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 12.5px; margin-left: 4px; }
+  .tag.red { background: rgba(248,81,73,.2); color: var(--red); }
+  .tag.green { background: rgba(63,185,80,.2); color: var(--green); }
+  .tag.yellow { background: rgba(210,153,34,.2); color: var(--yellow); }
+  .tag.blue { background: rgba(88,166,255,.2); color: var(--blue); }
+  .bar { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+  .bar .fill { height: 12px; border-radius: 4px; background: var(--blue); min-width: 2px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toast { position: fixed; bottom: 18px; right: 18px; background: var(--panel2);
+           border: 1px solid var(--blue); border-radius: 8px; padding: 10px 16px; display: none; }
+  footer { color: var(--muted); text-align: center; padding: 10px; font-size: 13.5px; }
+  /* دکمه‌های انتخاب پوسته */
+  .theme-btns { display: inline-flex; gap: 4px; margin-right: 8px; padding-right: 8px; border-right: 1px solid var(--border); }
+  .theme-btns button { padding: 4px 9px; font-size: 14px; }
+  .theme-btns button.active { border-color: var(--blue); color: var(--blue); }
+
+  /* ==== تب‌ها + اندازه فونت (درخواست کاربر) ==== */
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 0; }
+  .tab-bar > button { padding: 10px 16px; font-size: 15px; border-radius: 10px 10px 0 0; border-bottom: none; opacity: .75; }
+  .tab-bar > button.active { opacity: 1; border-color: var(--blue); color: var(--blue); background: var(--panel2); font-weight: bold; }
+  .font-btns { display: inline-flex; gap: 3px; margin-right: auto; padding: 4px; }
+  .font-btns button { padding: 6px 11px; font-size: 14px; border-radius: 8px; }
+  .font-btns button.active { border-color: var(--cyan); color: var(--cyan); }
+  .build-badge { background: transparent; border: 1px dashed var(--border); color: var(--muted); font-size: 11.5px; }
+  main[data-view="overview"] [data-tab]:not([data-tab~="overview"]),
+  main[data-view="brains"] [data-tab]:not([data-tab~="brains"]),
+  main[data-view="records"] [data-tab]:not([data-tab~="records"]) { display: none; }
+  main[data-view="bx"] [data-tab]:not([data-tab~="bx"]) { display: none; }
+  html[data-font="small"] body { font-size: 15px; }
+  html[data-font="small"] table { font-size: 14px; }
+  html[data-font="normal"] body { font-size: 17px; }
+  html[data-font="normal"] table { font-size: 15.5px; }
+  html[data-font="normal"] h2 { font-size: 19px; }
+  html[data-font="large"] body { font-size: 19px; }
+  html[data-font="large"] table { font-size: 17px; }
+  html[data-font="small"] .muted, html[data-font="small"] h2 small { font-size: 13px; }
+  html[data-font="normal"] .muted, html[data-font="normal"] h2 small { font-size: 14.5px; }
+  html[data-font="large"] .muted, html[data-font="large"] h2 small { font-size: 16px; }
+  html[data-font="large"] .kpi span, html[data-font="large"] .obs-card span { font-size: 17px; }
+  html[data-font="large"] th, html[data-font="large"] td { padding: 11px 12px; }
+  html[data-font="large"] h2 { font-size: 21px; }
+  html[data-font="large"] header h1 { font-size: 23px; }
+  html[data-font="large"] h2 small { font-size: 15.5px; }
+  html[data-font="large"] .kpi .big { font-size: 26px; }
+  html[data-font="large"] .alert { font-size: 16px; }
+  html[data-font="large"] button, html[data-font="large"] select, html[data-font="large"] input { font-size: 16px; padding: 8px 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧠 BrainScope — داشبورد نظارتی مغزها</h1>
+  <span class="badge" id="streamBadge">…</span>
+  <span class="badge" id="generatedBadge">…</span>
+  <span class="badge build-badge">build 2026-12-18.9</span>
+  <div class="controls">
+    <label class="muted">نماد</label>
+    <select id="symbolFilter"><option value="">همه</option></select>
+    <label class="muted">بازه (روز)</label>
+    <input id="daysFilter" type="number" value="30" min="1" max="3650" style="width:80px">
+    <button id="btnRefreshAll">🔄 بروزرسانی</button>
+    <button id="btnJson">⬇ خروجی JSON</button>
+    <a href="/wallet-demo.html" style="padding:10px 16px;font-size:15px;border-radius:10px;border:1px solid var(--border);opacity:.85;text-decoration:none">🧪 تست کیف پول</a>
+    <span class="theme-btns">
+      <button id="th-dark" data-set-theme="dark" title="پوسته سیاه">🌑 سیاه</button>
+      <button id="th-light" data-set-theme="light" title="پوسته شیری">☀️ شیری</button>
+      <button id="th-gray" data-set-theme="gray" title="پوسته خاکستری">🌫 خاکستری</button>
+    </span>
+  </div>
+</header>
+
+<nav class="tab-bar" id="tabBar">
+  <button data-goto-tab="overview">📊 نمای کلی</button>
+  <button data-goto-tab="brains">🧠 مغزها و یادگیری</button>
+  <button data-goto-tab="records">📁 رکوردها و خروجی</button>
+  <button data-goto-tab="bx">💰 کیف بیت‌یونیکس</button>
+  <span class="font-btns">
+    <button data-font-scale="small" title="فونت معمولی">A−</button>
+    <button data-font-scale="normal" title="فونت متوسط">A</button>
+    <button data-font-scale="large" title="فونت درشت">A+</button>
+  </span>
+</nav>
+
+<main id="main">
+  <section id="liveHealthBanner" style="padding:10px 14px;margin-bottom:10px;border:1px solid #2d3748;border-radius:10px">
+    <div id="liveHealthContent" class="muted">در حال بررسی اتصال صرافی‌ها و سلامت سیستم…</div>
+  </section>
+
+  <section id="alertsSection" data-tab="overview">
+    <h2>🔔 هشدارها <small>آستانه‌ها قابل تنظیم از پنل کنترل</small></h2>
+    <div id="alertsBox"><span class="muted">در حال بارگذاری…</span></div>
+  </section>
+
+  <section data-tab="brains">
+    <h2>🎛 پنل کنترل <small>توقف/ادامه هر مغز + تنظیمات نظارتی (همه اعمال‌ها در لاگ ثبت می‌شود)</small></h2>
+    <div class="controls">
+      <label class="switch">مغز اول (V1) <input type="checkbox" id="activeV1"></label>
+      <label class="switch">مغز دوم (V2) <input type="checkbox" id="activeV2"></label>
+      <label class="switch">ترکیبی (ENS) <input type="checkbox" id="activeENS"></label>
+      <label class="switch">کالیبراسیون مغز سوم <input type="checkbox" id="calibEnabled"></label>
+    </div>
+    <div class="controls" style="margin-top:10px">
+      <label class="muted">حداقل نمونه هشدار</label>
+      <input id="alertMinN" type="number" style="width:70px">
+      <label class="muted">کف نرخ برد٪</label>
+      <input id="alertMinWR" type="number" step="0.5" style="width:70px">
+      <label class="muted">سقف افت سرمایه٪</label>
+      <input id="alertMaxDD" type="number" step="0.5" style="width:70px">
+      <label class="muted">سقف نرخ مسدودی٪</label>
+      <input id="alertMaxBlock" type="number" step="1" style="width:70px">
+      <label class="muted">کف دقت جهت٪</label>
+      <input id="alertMinDir" type="number" step="1" style="width:70px">
+      <button id="btnSaveAlerts">💾 ذخیره آستانه‌ها</button>
+    </div>
+    <div class="controls" style="margin-top:10px">
+      <label class="muted">بلک‌لیست fingerprint (جدا با کاما، * پایان = خانواده)</label>
+      <input id="fpBlocklist" style="flex:1; min-width:220px">
+      <button id="btnSaveFpBlock">ذخیره</button>
+    </div>
+    <div class="controls" style="margin-top:8px">
+      <label class="muted">لیست تفکیک (split) fingerprint</label>
+      <input id="fpSplitlist" style="flex:1; min-width:220px">
+      <button id="btnSaveFpSplit">ذخیره</button>
+    </div>
+  </section>
+
+  <section data-tab="overview">
+    <h2>📊 عملکرد تفکیکی هر مغز <small>همه اعداد از معاملات واقعی ثبت‌شده</small></h2>
+    <div class="grid3" id="brainKpis"></div>
+  </section>
+
+  <section data-tab="overview">
+    <h2>🧠 نمای یکپارچهٔ همهٔ مغزها (۱۲ کانال زنده) <small>V1 · V2 · ENS · B3 · Brain_C · B4 · C/D/2F · Brain 1 L2 BTC/ETH/SOL — فقط Paper، applied_to_live=false</small></h2>
+    <div class="grid3" id="allBrainsGrid"><span class="muted">در حال بارگذاری…</span></div>
+  </section>
+
+  <section data-tab="overview">
+    <h2>🌐 وضعیت اتصال‌ها <small>«تا مطمئن شویم وصل است» — زنده، هر ۱۵ ثانیه</small></h2>
+    <div id="connectionsBox" class="grid3"><span class="muted">در حال بارگذاری…</span></div>
+    <p style="margin-top:10px">
+      <button id="btnBackup" style="padding:8px 14px">⬇️ دانلود بک‌آپ کامل (دیتابیس + یادگیری مغزها)</button>
+      <small class="muted">فایل zip شامل دیتابیس اصلی (سیگنال‌ها/معاملات/sessionها/آمار یادگیری)، حافظهٔ مغز سوم، تنظیمات و لاگ کامل — دانلودش کن و نگه دار</small>
+    </p>
+  </section>
+
+  <section data-tab="overview">
+    <h2>📈 چارت قیمت + نشانگرهای خرید/فروش <small>مثل TradingView — دیدن نشانگرها = زنده بودن داده؛ رنگ سبز=خرید مغزها، قرمز=فروش</small></h2>
+    <div id="priceChart" class="chart"></div>
+  </section>
+
+  <section class="records-stack" data-tab="records">
+    <div>
+      <h2>🧾 آخرین معاملات (سه مغز) <span class="table-hint">↔ اسکرول افقی</span> <small>همه «مجازی داخلی» — هرگز سفارش واقعی</small></h2>
+      <div id="recentTradesBox"><span class="muted">در حال بارگذاری…</span></div>
+    </div>
+    <div>
+      <h2>📡 آخرین سیگنال‌ها <span class="table-hint">↔ اسکرول افقی</span> <small>کدام مغز · کدام الگو · قیمت و تغییرات</small></h2>
+      <div id="recentSignalsBox"><span class="muted">در حال بارگذاری…</span></div>
+    </div>
+  </section>
+
+  <section data-tab="records">
+    <h2>🧠 sessionهای مغز سوم (بیت‌یونیکس) <span class="table-hint">↔ اسکرول افقی</span> <small>انتساب دقیق: از کدام مغز/سیگنال/رویداد</small></h2>
+    <div id="b3SessionsBox"><span class="muted">در حال بارگذاری…</span></div>
+  </section>
+
+  <section class="grid2" data-tab="overview">
+    <div>
+      <h2>📈 سود/زیان انباشتی — مقایسه مغزها</h2>
+      <div id="equityChart" class="chart"></div>
+    </div>
+    <div>
+      <h2>📉 نرخ برد غلتان (۲۰ معامله اخیر)</h2>
+      <div id="rollingChart" class="chart"></div>
+    </div>
+  </section>
+
+  <section data-tab="brains">
+    <h2>🎯 منحنی کالیبراسیون <small>«وقتی مغز می‌گوید X٪، واقعاً چند درصد می‌برد؟» — یادگیری مغز سوم از قیمت بیت‌یونیکس</small></h2>
+    <div id="calibChart" class="chart"></div>
+    <div id="brainCBrief" class="grid3" style="margin-top:10px"></div>
+  </section>
+
+  <section class="grid2" data-tab="brains">
+    <div>
+      <h2>🔻 قیف سیگنال هر مغز <small>کشف سیگنال ← مسدود ← ورود ← نتیجه</small></h2>
+      <div id="funnelBox"></div>
+    </div>
+    <div>
+      <h2>⚔️ ماتریس اختلاف V1 و V2 <small>وقتی مخالف‌اند کدام درست می‌گوید؟</small></h2>
+      <div id="disagreeBox"></div>
+    </div>
+  </section>
+
+  <section data-tab="brains">
+    <h2>🧬 الگو × مغز <small>الگوهای جهانی به تفکیک مغز — برای مقایسه و مسدودسازی</small></h2>
+    <table id="patternTable">
+      <thead><tr><th>الگو</th><th>مغز</th><th>تعداد</th><th>برد</th><th>نرخ برد٪</th><th>خالص P&L</th><th>کنترل</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section data-tab="brains">
+    <h2>🧩 اثر انگشت الگوها (fingerprint) <small>زیرالگوهای واگرا (DIVERGENT) باید جدا شوند — تغییر رفتار نهنگ‌ها</small></h2>
+    <table id="fpTable">
+      <thead><tr><th>fingerprint</th><th>جزئیات</th><th>تعداد</th><th>نرخ برد٪</th><th>میانگین بازده</th><th>میانگین والد</th><th>وضعیت</th><th>کنترل</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="grid2" data-tab="brains">
+    <div>
+      <h2>🌦 عملکرد در رژیم‌های بازار</h2>
+      <table id="regimeTable">
+        <thead><tr><th>رژیم</th><th>مغز</th><th>تعداد</th><th>نرخ برد٪</th><th>خالص P&L</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div>
+      <h2>👁 وضعیت مغز سوم (Bitunix — فقط رصد)</h2>
+      <div id="brainCBox"></div>
+    </div>
+  </section>
+
+  <section data-tab="records">
+    <h2>⏱ قیمت‌ها در لحظه کشف سیگنال <small>snapshot ویژگی‌های بازار هنگام صدور سیگنال (۵۰۰ مورد آخر)</small></h2>
+    <table id="snapTable">
+      <thead><tr><th>زمان</th><th>نماد</th><th>مغز</th><th>قیمت</th><th>اسپرد٪</th><th>1m٪</th><th>الگو</th><th>رژیم</th><th>تأیید مغز سوم</th><th>کیفیت</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+  <section data-tab="bx">
+    <h2>💰 دو کیف مجازی مستقل بیت‌یونیکس <small>هر معامله برچسب کامل دارد: کدام مغز · کدام الگو · توافق چندمغز — هرگز سفارش واقعی؛ نبودِ داده = SKIP صادقانه</small></h2>
+    <div id="bxWalletBox" class="grid2"><span class="muted">در حال بارگذاری…</span></div>
+    <div class="controls" style="margin-top:12px;flex-wrap:wrap;gap:8px">
+      <a class="btn" href="/api/bx/trades?limit=100" download style="text-decoration:none;padding:7px 12px;border-radius:8px;border:1px solid #3b4455;display:inline-block">📥 ۱۰۰ معاملهٔ آخر بیت‌یونیکس (JSON)</a>
+      <a class="btn" href="/api/bx/trades?limit=100&wallet=B3" download style="text-decoration:none;padding:7px 12px;border-radius:8px;border:1px solid #3b4455;display:inline-block">🧠 ۱۰۰ آخر B3</a>
+      <a class="btn" href="/api/bx/trades?limit=100&wallet=ENS" download style="text-decoration:none;padding:7px 12px;border-radius:8px;border:1px solid #3b4455;display:inline-block">🤝 ۱۰۰ آخر ENS</a>
+      <a class="btn" href="/api/bx/trades?limit=100&status=CLOSED" download style="text-decoration:none;padding:7px 12px;border-radius:8px;border:1px solid #3b4455;display:inline-block">✅ بسته‌شده‌ها (CLOSED)</a>
+      <a class="btn" href="/api/bx/overview" download style="text-decoration:none;padding:7px 12px;border-radius:8px;border:1px solid #3b4455;display:inline-block">📊 نمای کلی و وزن‌ها</a>
+      <a class="btn" href="/api/bx/signals?limit=100" download style="text-decoration:none;padding:7px 12px;border-radius:8px;border:1px solid #3b4455;display:inline-block">📡 سیگنال‌های B3</a>
+      <a class="btn" href="/api/audit/download?limit=100" download style="text-decoration:none;padding:7px 12px;border-radius:8px;border:1px solid #3b4455;display:inline-block">📋 لاگ (۱۰۰ آخر)</a>
+      <a class="btn" href="/api/backup" download style="text-decoration:none;padding:7px 12px;border-radius:8px;border:1px solid #3b4455;display:inline-block">💾 بکاپ کامل (ZIP)</a>
+    </div>
+  </section>
+
+  <section data-tab="bx">
+    <h2>⚙️ پارامترهای کیف بیت‌یونیکس <small>در تنظیمات (bx_*) ذخیره می‌شود</small></h2>
+    <div class="controls">
+      <label class="switch">فعال <input type="checkbox" id="bxEnabled"></label>
+      <label class="muted">مارجین (USDT) <input id="bxPosition" type="number" step="any" style="width:90px"></label>
+      <label class="muted">اهرم <input id="bxLeverage" type="number" step="any" style="width:70px"></label>
+      <label class="muted">کارمزد taker (%) <input id="bxFee" type="number" step="any" style="width:80px"></label>
+      <label class="muted">TP٪ <input id="bxTp" type="number" step="any" style="width:70px"></label>
+      <label class="muted">SL٪ <input id="bxSl" type="number" step="any" style="width:70px"></label>
+      <label class="muted">مدل پرشدن
+        <select id="bxFillModel">
+          <option value="conservative">محافظه‌کارانه (پیش‌فرض)</option>
+          <option value="optimistic">خوش‌بینانه</option>
+          <option value="exact">دقیق (بدون هزینهٔ اجرا)</option>
+        </select>
+      </label>
+      <label class="muted">لغزش٪ <input id="bxSlip" type="number" step="any" style="width:80px"></label>
+      <label class="muted">کارمزد maker٪ <input id="bxMaker" type="number" step="any" style="width:80px"></label>
+      <label class="muted">تأیید TP (bps) <input id="bxConfirm" type="number" step="any" style="width:80px"></label>
+      <label class="switch" title="با بالا رفتن سود، حد ضرر بالا می‌آید تا سود تضمین شود">حد ضرر شناور <input type="checkbox" id="bxTrailOn"></label>
+      <label class="muted">فعال‌سازی شناور (٪) <input id="bxTrailAct" type="number" step="any" style="width:70px" title="پس از این سود، شناور فعال می‌شود"></label>
+      <label class="muted">فاصلهٔ شناور (٪) <input id="bxTrailDist" type="number" step="any" style="width:70px" title="فاصلهٔ حد ضرر شناور از بهترین قیمت"></label>
+      <label class="muted">مهلت نگهداری ENS (ثانیه) <input id="bxHold" type="number" step="any" style="width:90px" title="بعد از این مدت، معاملهٔ باز بسته و نتیجهٔ آن وارد یادگیری می‌شود"></label>
+      <label class="muted">مهلت واکنش B3 (ثانیه) <input id="bxB3Hold" type="number" step="any" style="width:90px"></label>
+      <button id="btnBxSave">💾 ذخیره</button>
+    </div>
+  </section>
+
+  <section data-tab="bx" class="grid2">
+    <div>
+      <h2>📈 عملکرد مستقل هر مغز روی بیت‌یونیکس <small>جدا از نتایج Hyperliquid</small></h2>
+      <div id="bxBrainPerfBox"><span class="muted">در حال بارگذاری…</span></div>
+    </div>
+    <div>
+      <h2>🔄 قبل و بعد از کالیبراسیون <small>عملکرد کیف پیش و پس از نخستین اصلاح وزن</small></h2>
+      <div id="bxBeforeAfterBox"><span class="muted">در حال بارگذاری…</span></div>
+    </div>
+  </section>
+
+  <section data-tab="bx">
+    <h2>📒 معاملات اخیر کیف بیت‌یونیکس <small>ورود/خروج فرضی + کارمزد + سود/زیان خالص</small></h2>
+    <div id="bxTradesBox"><span class="muted">در حال بارگذاری…</span></div>
+  </section>
+
+  <section data-tab="bx">
+    <h2>🧠 سیگنال‌های مستقل مغز ۳ (کشف الگوی بومی بیت‌یونیکس) <small>مالکیت یادگیری: خودِ مغز ۳ — وزن هر الگو فقط از معاملاتِ خودش</small></h2>
+    <div id="bxB3SignalsBox"><span class="muted">در حال بارگذاری…</span></div>
+    <div id="bxB3WeightsBox" style="margin-top:8px"><span class="muted">در حال بارگذاری…</span></div>
+  </section>
+
+  <section data-tab="bx">
+    <h2>🤝 مغز ۴ — فرادهنده و دستیار <small>توصیه‌های نسخه‌دار (فقط آینده) + مشاهدهٔ سیگنال‌های مغز ۳ با اسنپ‌شات هایپرلیکوئید</small></h2>
+    <div id="bxB4RecsBox"><span class="muted">در حال بارگذاری…</span></div>
+    <div id="bxB4ObsBox" style="margin-top:8px"><span class="muted">در حال بارگذاری…</span></div>
+  </section>
+
+  <section data-tab="bx">
+    <h2>🧠 WALL HUNTER SHADOW <small>الگوی فعال · جایگزین‌ها · اطمینان و پایداری · نسخهٔ مدل · تأخیر E2E · رژیم بازار · رفتار دفتر سفارش · Shadow Learning</small></h2>
+    <div id="whsPanel"><span class="muted">در حال بارگذاری…</span></div>
+  </section>
+
+  <section data-tab="bx">
+    <h2>⚖️ تاریخچهٔ تغییر وزن‌های Brain_C <small>علت · قبل/بعد · منبع · تعداد نمونه · شواهدِ معاملاتِ همان دسته (بدون نگاه به آینده)</small></h2>
+    <div id="bxWeightLogBox"><span class="muted">هنوز تغییری ثبت نشده (حداقل نمونه لازم است)</span></div>
+  </section>
+
+</main>
+
+<footer>
+  BrainScope — داشبورد نظارتی HyperFlow Desk · داده‌ها فقط از Hyperliquid و Bitunix (رصد) · بدون سفارش واقعی یا ساختگی
+</footer>
+<div class="toast" id="toast"></div>
+<script src="/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="/observer.js"></script>
+</body>
+</html>

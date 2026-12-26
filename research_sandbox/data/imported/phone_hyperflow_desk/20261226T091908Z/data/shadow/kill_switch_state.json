@@ -1,0 +1,26 @@
+{
+  "applied_to_live": false,
+  "halted": false,
+  "reasons": [],
+  "attempts": {
+    "C": 0,
+    "D": 0,
+    "2F": 0
+  },
+  "fills": {
+    "C": 0,
+    "D": 0,
+    "2F": 0
+  },
+  "slippage_bps": {
+    "C": [],
+    "D": [],
+    "2F": []
+  },
+  "adverse_selection_bps": {
+    "C": [],
+    "D": [],
+    "2F": []
+  },
+  "updated_at_utc": "2026-12-25 18:53:31 UTC"
+}

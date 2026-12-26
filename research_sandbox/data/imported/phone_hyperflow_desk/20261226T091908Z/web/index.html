@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d17">
+  <title>HyperFlow Desk — اتاق فرمان جریان سفارشات</title>
+  <script src="/theme-boot.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/vendor/lightweight-charts.standalone.production.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="server-offline-banner hidden" id="serverOfflineBanner" role="alert" aria-live="assertive">
+    اتصال با سرور قطع است؛ مقادیر صفحه آخرین وضعیت شناخته‌شده‌اند و کنترل‌ها غیرفعال هستند. برای شروع مجدد، فرمان ترمینال را اجرا کنید.
+  </div>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#overview" aria-label="HyperFlow Desk home">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span class="brand-copy"><strong>HYPERFLOW</strong><small>FLOW INTELLIGENCE DESK</small></span>
+      </a>
+      <div class="topbar-center">
+        <span class="network-label"><i class="live-dot" id="liveDot"></i><span id="connectionLabel">در انتظار اتصال</span></span>
+        <span class="heartbeat"><b id="heartbeatAge">—</b><small>آخرین تیک</small></span>
+      </div>
+      <div class="topbar-right">
+        <span class="font-btns">
+          <button type="button" data-font-scale="small" title="فونت معمولی">A−</button>
+          <button type="button" data-font-scale="normal" title="فونت متوسط">A</button>
+          <button type="button" data-font-scale="large" title="فونت درشت">A+</button>
+        </span>
+        <span class="theme-btns">
+          <button type="button" id="th-dark" data-set-theme="dark" title="پوسته سیاه">🌑 سیاه</button>
+          <button type="button" id="th-light" data-set-theme="light" title="پوسته شیری">☀️ شیری</button>
+          <button type="button" id="th-gray" data-set-theme="gray" title="پوسته خاکستری">🌫 خاکستری</button>
+        </span>
+        <span class="badge build-badge" title="نسخهٔ برنامه">2026-12-18.9</span>
+        <span class="mode-lock" id="instanceModeLabel"><span class="lock-icon">▣</span> <span id="instanceModeText">PAPER · ISOLATED INSTANCE</span></span>
+        <button class="icon-button" id="refreshButton" type="button" title="به‌روزرسانی" aria-label="به‌روزرسانی">↻</button>
+      </div>
+    </header>
+
+    <div class="ticker-strip" aria-label="Live market prices">
+      <div class="ticker-items" id="tickerItems">
+        <div class="ticker-item"><span class="ticker-symbol">BTC</span><span class="ticker-price">—</span><span class="ticker-state">●</span></div>
+        <div class="ticker-item"><span class="ticker-symbol">ETH</span><span class="ticker-price">—</span><span class="ticker-state">●</span></div>
+        <div class="ticker-item"><span class="ticker-symbol">SOL</span><span class="ticker-price">—</span><span class="ticker-state">●</span></div>
+      </div>
+      <div class="ticker-right"><span class="exchange-mark">HYPERLIQUID</span><span class="ticker-sub">PUBLIC INFO API · 2.5s POLL</span></div>
+    </div>
+
+    <nav class="main-nav" aria-label="ناوبری">
+      <button class="nav-button active" type="button" data-view="overviewView"><span class="nav-glyph">◈</span> میز بازار</button>
+      <button class="nav-button" type="button" data-view="forensicsView"><span class="nav-glyph">⌕</span> بازرسی فورنزیک <span class="nav-count" id="forensicCount">0</span></button>
+      <button class="nav-button" type="button" data-view="patternsView"><span class="nav-glyph">⌘</span> الگوهای جریان</button>
+      <button class="nav-button" type="button" data-view="autoView"><span class="nav-glyph">↗</span> اتوترید</button>
+      <button class="nav-button" type="button" data-view="settingsView"><span class="nav-glyph">⚙</span> تنظیمات</button>
+      <a class="nav-button" href="/alerts" style="text-decoration:none;"><span class="nav-glyph">🔔</span> هشدار قیمتی</a>
+      <span class="nav-spacer"></span>
+      <span class="api-status"><span class="api-led"></span> ZERO-DEPENDENCY CORE</span>
+    </nav>
+
+    <main>
+      <section class="view" id="overviewView">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> MICROSTRUCTURE · DERIVATIVES · WHALE WATCH</div>
+            <h1>اتاق فرمان <em>جریان سفارشات</em></h1>
+            <p>تصمیم‌گیری بر پایه دفتر سفارشات زنده، دیوارهای نهنگ و داده‌های مشتقات؛ بدون اندیکاتور کندلی.</p>
+          </div>
+          <div class="account-card">
+            <div class="account-label"><span id="accountLabel">موجودی کاغذی</span><span>USDT</span></div>
+            <div class="account-value" id="accountBalance">—</div>
+            <div class="account-foot"><span id="accountEquityLabel">Equity</span><b id="accountEquity">—</b><span class="account-divider"></span><span id="pnlLabel">P&amp;L</span><b id="accountPnl" class="pnl-flat">—</b></div>
+          </div>
+        </div>
+
+        <div class="market-tabs" id="marketTabs" role="tablist" aria-label="انتخاب نماد">
+          <button class="market-tab active" type="button" data-symbol="BTC"><span>BTC</span><small>PERP</small></button>
+          <button class="market-tab" type="button" data-symbol="ETH"><span>ETH</span><small>PERP</small></button>
+          <button class="market-tab" type="button" data-symbol="SOL"><span>SOL</span><small>PERP</small></button>
+          <div class="market-tab-spacer"></div>
+          <span class="chart-market-name" id="chartMarketName">BTC / USDC · PERPETUAL</span>
+          <span class="chart-dot"></span>
+        </div>
+
+        <div class="market-grid">
+          <section class="panel chart-panel">
+            <div class="panel-heading chart-heading">
+              <div>
+                <div class="panel-kicker">MARK PRICE · LIVE TICKS</div>
+                <div class="price-line"><strong id="currentPrice">—</strong><span class="price-change" id="priceChange">—</span></div>
+              </div>
+              <div class="chart-toolbar"><span class="chart-period">LIVE</span><span class="chart-engine">TRADINGVIEW LIGHTWEIGHT CHARTS</span></div>
+            </div>
+            <div class="chart-wrap" id="chartWrap">
+              <div id="priceChart" role="img" aria-label="نمودار زنده قیمت"></div>
+              <div class="chart-overlay" id="chartEmpty">در حال دریافت اولین تیک بازار…</div>
+            </div>
+            <div class="chart-legend">
+              <span><i class="legend-line price-legend"></i> Mark price</span>
+              <span><i class="legend-dot buy-legend"></i> BUY / LONG</span>
+              <span><i class="legend-dot sell-legend"></i> SELL / SHORT</span>
+              <span><i class="legend-line tp-legend"></i> TP</span>
+              <span><i class="legend-line sl-legend"></i> SL / TRAIL</span>
+            </div>
+          </section>
+
+          <aside class="panel flow-panel">
+            <div class="panel-heading">
+              <div><div class="panel-kicker">ORDERBOOK PRESSURE</div><h2>فشار دفتر سفارشات</h2></div>
+              <span class="live-tag"><i></i> LIVE</span>
+            </div>
+            <div class="pressure-values"><span class="bid-number" id="bidPressureLabel">BID 50%</span><span class="ask-number" id="askPressureLabel">ASK 50%</span></div>
+            <div class="pressure-bar" aria-label="نسبت فشار خرید به فروش"><span class="pressure-bid" id="bidPressureBar"></span><span class="pressure-ask" id="askPressureBar"></span></div>
+            <div class="imbalance-grid">
+              <div class="imbalance-card"><span>IMBALANCE · 5 LEVEL</span><strong id="imbalance5">—</strong><small id="imbalance5Note">دفتر نزدیک</small></div>
+              <div class="imbalance-card"><span>IMBALANCE · 20 LEVEL</span><strong id="imbalance20">—</strong><small id="imbalance20Note">عمق بازار</small></div>
+            </div>
+            <div class="signal-summary">
+              <div class="signal-summary-top"><span>FLOWBRAIN · LIVE PROBABILITY</span><span id="signalConfidence">—</span></div>
+              <div class="signal-summary-main"><strong id="signalSide">NEUTRAL</strong><span>UP <b id="signalProbability">50.0%</b></span></div>
+              <small id="signalPattern">در انتظار بلوغ نمونه‌های آموزشی</small>
+            </div>
+            <div class="flow-divider"></div>
+            <div class="panel-subhead"><span>دیوارهای نهنگ</span><span class="wall-rule">≥ 5× میانگین</span></div>
+            <div class="wall-list" id="wallList"><div class="empty-inline">منتظر داده دفتر سفارشات…</div></div>
+          </aside>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-card"><div class="metric-icon funding-icon">ƒ</div><div><span>FUNDING RATE</span><strong id="fundingRate">—</strong><small id="fundingHint">نرخ پریمیوم زنده</small></div></div>
+          <div class="metric-card"><div class="metric-icon oi-icon">◌</div><div><span>OPEN INTEREST</span><strong id="openInterest">—</strong><small id="openInterestUsd">ارزش اسمی —</small></div></div>
+          <div class="metric-card"><div class="metric-icon change-icon">↗</div><div><span>OI Δ · 1M / 5M</span><strong class="dual-metric"><b id="oiChange1m">—</b><i>/</i><b id="oiChange5m">—</b></strong><small>تغییر نسبت به نمونه‌های ذخیره‌شده</small></div></div>
+          <div class="metric-card"><div class="metric-icon spread-icon">⇄</div><div><span>BEST SPREAD</span><strong id="spreadValue">—</strong><small id="bestBidAsk">Bid — · Ask —</small></div></div>
+        </div>
+
+        <div class="control-grid">
+          <section class="panel auto-panel">
+            <div class="panel-heading">
+              <div><div class="panel-kicker">FLOWBRAIN · ONLINE LEARNING</div><h2 id="autoPanelTitle">اتوترید کاغذی</h2></div>
+              <span class="brain-badge"><span class="brain-pulse"></span><span id="brainState">آماده یادگیری</span></span>
+            </div>
+            <p class="panel-copy">مدل Logistic Regression فقط از فیچرهای جریان سفارشات یاد می‌گیرد؛ برچسب هر نمونه پس از بلوغ افق زمانی و مشاهده حرکت واقعی قیمت ثبت می‌شود.</p>
+            <div class="auto-settings">
+              <div><span>نمونه‌های آموزش</span><strong id="trainedSamples">0</strong></div>
+              <div><span>افق یادگیری</span><strong id="learningHorizon">300s</strong></div>
+              <div><span>حالت اجرا</span><strong class="paper-text" id="autoModeLabel">PAPER · 3×</strong></div>
+            </div>
+            <div class="auto-footer">
+              <div class="toggle-copy"><strong id="autoTitle">AUTO-PAPER-TRADE</strong><small id="autoDescription">خاموش · هیچ پوزیشنی خودکار باز نمی‌شود</small></div>
+              <button class="switch" type="button" id="autoToggle" aria-pressed="false" aria-label="روشن یا خاموش کردن اتوترید"><span></span></button>
+            </div>
+            <div class="safety-note" id="executionSafetyNote"><span>▣</span> PAPER محلی شبیه‌سازی می‌شود؛ LIVE فقط در نصب جدا و پس از گاردها و opt-in صریح اتومات می‌شود.</div>
+          </section>
+
+          <section class="panel manual-panel">
+            <div class="panel-heading">
+              <div><div class="panel-kicker" id="manualOrderKicker">MANUAL ORDER · PAPER</div><h2 id="manualOrderTitle">سفارش دستی کاغذی</h2></div>
+              <span class="manual-tag" id="manualModeBadge">PAPER</span>
+            </div>
+            <form id="manualForm" autocomplete="off">
+              <div class="form-row first-form-row">
+                <label>نماد<select id="orderSymbol" name="symbol"><option>BTC</option><option>ETH</option><option>SOL</option></select></label>
+                <label>جهت<div class="side-switch"><button type="button" class="side-button selected-long" data-side="LONG">LONG</button><button type="button" class="side-button" data-side="SHORT">SHORT</button></div></label>
+              </div>
+              <input type="hidden" id="orderSide" value="LONG">
+              <div class="form-row form-numbers">
+                <label>مارجین (USDT)<input id="orderMargin" type="number" min="0.01" step="any" value="100" required></label>
+                <label>اهرم<input id="orderLeverage" type="number" min="1" max="50" step="any" value="3" required></label>
+                <label>حد سود · TP%<input id="orderTp" type="number" min="0" max="50" step="any" value="0.80" required><small>۰ = بدون حد سود ثابت</small></label>
+                <label>حد ضرر · SL%<input id="orderSl" type="number" min="0.01" max="50" step="any" value="0.40" required></label>
+              </div>
+              <div class="execution-quote" id="executionQuotePanel"><div><span>EXECUTION PRICE · SELECTED VENUE</span><strong id="executionPrice">—</strong><small id="executionQuoteStatus">PAPER uses the Hyperliquid market feed.</small></div><button class="outline-button" id="refreshExecutionPriceButton" type="button" aria-label="به‌روزرسانی قیمت اجرا">↻</button></div>
+              <div class="order-preview"><span>قیمت ورود <b id="previewEntry">—</b></span><span class="preview-tp">TP <b id="previewTp">—</b></span><span class="preview-sl">SL <b id="previewSl">—</b></span><span>Notional <b id="previewNotional">—</b></span></div>
+              <label class="live-confirm-row hidden" id="liveConfirmRow"><input id="confirmLive" type="checkbox"><span>تأیید می‌کنم که این اقدام یک سفارش واقعی MARKET در Bitunix Futures ارسال می‌کند؛ مبلغ مارجین حداکثر ۲۰ USDT است.</span></label>
+              <div class="submit-row"><button class="submit-order" id="manualSubmitButton" type="submit"><span id="manualSubmitLabel">ثبت سفارش کاغذی</span><b>↙</b></button><span class="order-disclaimer" id="manualOrderDisclaimer">حجم بر مبنای مارجین × اهرم</span></div>
+            </form>
+          </section>
+        </div>
+
+        <section class="panel positions-panel">
+          <div class="panel-heading positions-heading">
+            <div><div class="panel-kicker">RISK MANAGER · LIVE MARKS</div><h2>پوزیشن‌های باز <span class="position-count" id="positionCount">0</span></h2></div>
+            <div class="positions-actions"><span class="risk-note"><i></i> Stop · Break-even · Trail</span><button class="close-all-button" id="closeAllButton" type="button">CLOSE ALL <span>×</span></button></div>
+          </div>
+          <div class="table-scroll"><table class="positions-table"><thead><tr><th>بازار / جهت</th><th>ورود</th><th>قیمت فعلی</th><th>TP</th><th>SL / TRAIL</th><th>اهرم</th><th>سود شناور</th><th></th></tr></thead><tbody id="positionsBody"><tr><td colspan="8" class="table-empty">هنوز پوزیشن بازی وجود ندارد.</td></tr></tbody></table></div>
+          <div class="positions-footer"><span id="positionExecutionNote">حساب شبیه‌سازی‌شده؛ کارمزد برآوردی <b>0.035%</b> برای هر سمت</span><span id="freeMargin">Free margin — USDT</span></div>
+        </section>
+
+        <section class="panel brain-arena-panel">
+          <div class="panel-heading positions-heading">
+            <div><div class="panel-kicker">DUAL BRAINS · V1 vs V2 vs ENSEMBLE</div><h2>میدان مغزها</h2></div>
+            <div class="positions-actions"><span class="risk-note"><i></i> پرتفوی‌های مستقل کاغذی</span></div>
+          </div>
+          <div class="table-scroll"><table class="positions-table brain-arena-table"><thead><tr><th>مغز</th><th>وضعیت / آخرین جهت</th><th>اطمینان</th><th>باز</th><th>برد / باخت</th><th>خالص P&amp;L</th></tr></thead><tbody id="brainArenaBody"><tr><td colspan="6" class="table-empty">در انتظار داده…</td></tr></tbody></table></div>
+          <div class="positions-footer"><span id="brainArenaAgreement">وضعیت توافق: —</span><span id="brainArenaEnsemble">Ensemble: off</span><a class="forensic-download" href="/api/brains/export?count=100">دانلود JSON مغزها برای بررسی ↙</a></div>
+        </section>
+
+        <section class="panel brain-arena-panel">
+          <div class="panel-heading positions-heading">
+            <div><div class="panel-kicker">BRAIN_C · BITUNIX MARKET INTELLIGENCE</div><h2>مغز سوم — رصد بازار بیت‌یونیکس</h2></div>
+            <div class="positions-actions"><span class="risk-note"><i></i> فقط مشاهده، شناخت و گزارش — بدون هیچ سفارش</span></div>
+          </div>
+          <div class="table-scroll"><table class="positions-table brain-arena-table"><thead><tr><th>نماد</th><th>رژیم بازار</th><th>کیفیت داده</th><th>Basis %</th><th>اسپوف</th><th>تأیید</th><th>اقدام</th></tr></thead><tbody id="brainCBody"><tr><td colspan="7" class="table-empty">Brain_C خاموش است (brain_c_enabled).</td></tr></tbody></table></div>
+          <div class="positions-footer"><span id="brainCMode">OBSERVE_ONLY · خاموش</span><span id="brainCCounts"></span></div>
+        </section>
+
+        <footer class="app-footer"><span>HYPERFLOW DESK <b>v1.0</b> · REST PUBLIC DATA</span><span id="executionFooterNote">PAPER شبیه‌سازی است؛ LIVE در نصب جدا و فقط با گاردهای صریح دستی پشتیبانی می‌شود.</span><span class="tradingview-credit">TradingView Lightweight Charts™ · Copyright (с) 2025 TradingView, Inc. · <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a></span></footer>
+      </section>
+
+      <section class="view hidden" id="forensicsView">
+        <div class="subpage-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> ENTRY SNAPSHOTS · AUDIT TRAIL</div><h1>بازرسی <em>فورنزیک</em></h1><p>اسنپ‌شات کامل دفتر سفارشات، دیوارها، فاندینگ، OI و فیچرهای مدل در لحظه صدور سیگنال یا ورود معامله.</p></div><button class="outline-button" type="button" data-refresh="forensics">به‌روزرسانی <span>↻</span></button></div>
+        <div class="forensics-toolbar"><span>آخرین ۱۰۰ معامله · شامل سفارش‌های بسته‌شده</span><div class="forensics-links"><span class="forensic-key"><i></i> Snapshot در SQLite</span><label class="forensic-count">تعداد معاملات اخیر <input id="brainsExportCount" type="number" min="1" max="5000" step="1" value="100"></label><a class="forensic-download" id="brainsExportLink" href="/api/brains/export?count=100">دانلود JSON مغزها (V1/V2/Ensemble/Brain_C) + معاملات اخیر</a><a class="forensic-download" href="/api/estimate-export?limit=10000">دانلود دادهٔ برآورد و سیگنال‌ها (JSON)</a><a class="forensic-download" href="/api/compact-export">گزارش مختصر کم‌حجم (JSON)</a><a class="forensic-download audit-download" href="/api/audit/download?limit=100">۱۰۰ رویداد آخر (JSON)</a><a class="forensic-download backup-download" href="/api/backup">پشتیبان کامل داده‌ها + مغز</a><a class="forensic-download audit-download" href="/api/audit/download">دانلود کامل لاگ JSONL</a></div></div>
+        <div class="forensic-list" id="forensicList"><div class="empty-panel">هنوز معامله‌ای برای بررسی ثبت نشده است.</div></div>
+      </section>
+
+      <section class="view hidden" id="patternsView">
+        <div class="subpage-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> FLOW SIGNATURES · WIN RATE &amp; NET RETURN</div><h1>الگوهای <em>جریان</em></h1><p>امضای فیچرهای دفتر سفارشات و نهنگ‌ها؛ نرخ برد و بازده خالص هر الگو را پس از بلوغ نمونه‌ها مقایسه کنید.</p></div><button class="outline-button" type="button" data-refresh="patterns">به‌روزرسانی <span>↻</span></button></div>
+        <div class="pattern-summary"><div><span>الگوهای کشف‌شده</span><strong id="patternCount">0</strong></div><div><span>مسدودشده</span><strong id="blockedCount">0</strong></div><div><span>حالت اجرا</span><strong class="paper-text">PAPER / LIVE AUTO</strong></div></div>
+        <div class="pattern-sort-row"><label for="patternSort">مرتب‌سازی جدول</label><select id="patternSort"><option value="samples_seen_desc">نمونه‌های بالغ · بیشتر</option><option value="net_return_mean_desc">بازده خالص · زیاد به کم</option><option value="net_return_mean_asc">بازده خالص · کم به زیاد</option><option value="flow_exit_mean_desc">میانگین خروج Flow · زیاد به کم</option><option value="flow_exit_mean_asc">میانگین خروج Flow · کم به زیاد</option><option value="win_rate_desc">نرخ برد · زیاد به کم</option><option value="win_rate_asc">نرخ برد · کم به زیاد</option><option value="occurrences_desc">تکرار · زیاد به کم</option><option value="last_seen_desc">آخرین مشاهده · جدیدتر</option><option value="pattern_key_asc">نام الگو · الفبایی</option></select></div>
+        <section class="panel patterns-panel"><div class="table-scroll"><table class="patterns-table"><thead><tr><th>امضای جریان</th><th>آخرین جهت</th><th>تکرار</th><th>نمونه بالغ</th><th>برد / باخت</th><th>نرخ برد</th><th>میانگین بازده خالص</th><th>نمونه خروج Flow</th><th>میانگین خروج Flow</th><th>آخرین مشاهده</th><th>کنترل</th></tr></thead><tbody id="patternsBody"><tr><td colspan="11" class="table-empty">هنوز الگویی از مدل ثبت نشده است.</td></tr></tbody></table></div></section>
+        <div class="pattern-footnote"><b>توجه:</b> بازده خالص سیگنال پس از کسر کارمزد رفت‌وبرگشت فرضی ۰٫۰۷٪ است. خروج Flow یک خروج سایه‌ای خالص بر مبنای نخستین چرخش دفتر سفارشات پس از فعال‌شدن trailing است؛ اگر هنوز چرخشی ثبت نشده باشد، میانگین آن نمایش داده نمی‌شود. نمونه‌های معلق تا بلوغ وارد آمار سیگنال نمی‌شوند.</div>
+      </section>
+
+      <section class="view hidden" id="autoView">
+        <div class="subpage-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> FLOWBRAIN · PAPER &amp; LIVE CONTROLS</div><h1>کنترل <em>اتوترید</em></h1><p>تب PAPER سفارش‌ها را شبیه‌سازی می‌کند. تب LIVE فقط در نصب LIVE جداگانه و پس از بازبینی اپراتور، به Bitunix Futures وصل می‌شود.</p></div></div>
+        <div class="auto-readiness-grid">
+          <div class="settings-status-card"><span>نمونه‌های بالغ مدل</span><strong id="liveAutoSamples">0</strong></div>
+          <div class="settings-status-card"><span>حداقل لازم برای LIVE AUTO</span><strong id="liveAutoMinSamples">30</strong></div>
+          <div class="settings-status-card"><span>افق مدل</span><strong id="liveAutoHorizon">300s</strong></div>
+          <div class="settings-status-card" id="liveAutoReadinessCard"><span>آمادگی LIVE AUTO</span><strong id="liveAutoReadiness">در انتظار وضعیت</strong></div>
+        </div>
+        <section class="panel auto-control-card">
+          <div class="settings-card-heading"><div><div class="panel-kicker">PAPER · SIMULATED ONLY</div><h2>اتوترید مجازی</h2></div><span class="settings-badge">قابل توقف هر زمان</span></div>
+          <p class="panel-copy">از همان FlowBrain و گاردهای سیگنال استفاده می‌کند، اما هیچ سفارشی به صرافی نمی‌فرستد. این کلید با خاموش‌شدن process دوباره خاموش شروع می‌شود.</p>
+          <div class="auto-toggle-row"><div><strong id="paperAutoTabTitle">AUTO-PAPER-TRADE</strong><small id="paperAutoTabDescription">خاموش</small></div><button class="switch" type="button" id="paperAutoTabToggle" aria-pressed="false" aria-label="روشن یا خاموش کردن اتوترید کاغذی"><span></span></button></div>
+        </section>
+        <section class="panel auto-control-card live-auto-card" id="liveAutoPanel">
+          <div class="settings-card-heading"><div><div class="panel-kicker">BITUNIX FUTURES · REAL MARKET ORDERS</div><h2>اتوترید واقعی LIVE</h2></div><span class="settings-badge locked-badge" id="liveAutoBadge">خاموش · فقط این نشست</span></div>
+          <div class="auto-live-settings" id="liveAutoSizing">تنظیمات و سقف‌های سفارش در حال بارگذاری…</div>
+          <div class="auto-toggle-row live-auto-toggle-row"><div><strong id="liveAutoTitle">LIVE AUTO · OFF</strong><small id="liveAutoDescription">برای فعال‌سازی، آماده‌بودن مدل و گاردهای Bitunix لازم است.</small></div><button class="switch" type="button" id="liveAutoToggle" aria-pressed="false" aria-label="روشن یا خاموش کردن اتوترید واقعی"><span></span></button></div>
+          <div class="settings-warning live-auto-warning"><b>توجه: این کلید می‌تواند سفارش واقعی MARKET بفرستد و برای هر سفارش تأیید جداگانه نمی‌پرسد.</b> فعال‌سازی نیازمند `HYPERFLOW_INSTANCE_MODE=LIVE`، `HYPERFLOW_LIVE_UNLOCKED=true`، کلیدهای Bitunix در محیط امن، انتخاب Bitunix، balance test تازه، reconciliation، Arm دستی و حداقل ۳۰ نمونهٔ بالغ است. پس از راه‌اندازی مجدد خاموش می‌ماند. سقف سخت: مارجین ۲۰ USDT، اهرم ۵×، زیان روزانه ۲۵ USDT و حداکثر ۳ پوزیشن؛ سفارش نامطمئن به‌طور خودکار retry نمی‌شود. این حدها سود/زیان را تضمین نمی‌کنند.</div>
+        </section>
+      </section>
+
+      <section class="view hidden" id="settingsView">
+        <div class="subpage-heading">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> PERSISTENT CONTROLS · SQLITE</div><h1>تنظیمات <em>ریسک و اجرا</em></h1><p>تنظیمات PAPER و پارامترهای آماده‌سازی venue در SQLite ذخیره و پس از راه‌اندازی دوباره بازیابی می‌شوند.</p></div>
+          <button class="outline-button" type="button" id="reloadSettingsButton">بارگذاری دوباره <span>↻</span></button>
+        </div>
+        <div class="settings-status-grid">
+          <div class="settings-status-card"><span>P&amp;L روزانه · تحقق‌یافته + شناور</span><strong id="settingsDailyPnl">—</strong></div>
+          <div class="settings-status-card"><span>حد زیان روزانه</span><strong id="settingsDailyLimit">—</strong></div>
+          <div class="settings-status-card" id="killSwitchCard"><span>Kill-Switch</span><strong id="settingsKillSwitch">در حال بررسی</strong></div>
+          <div class="settings-status-card" id="settingsLiveStateCard"><span>وضعیت اجرا</span><strong id="settingsLiveState" class="settings-locked">در حال بررسی</strong></div>
+        </div>
+        <form id="settingsForm" class="settings-form" autocomplete="off">
+          <section class="panel settings-card">
+            <div class="settings-card-heading"><div><div class="panel-kicker">PAPER · DEFAULT ORDERS</div><h2>پیش‌فرض سفارش کاغذی</h2></div><span class="settings-badge">فوری</span></div>
+            <div class="settings-fields">
+              <label>مارجین پیش‌فرض (USDT)<input id="settingsMargin" name="margin_usdt" type="number" min="0.01" max="1000000" step="any" required></label>
+              <label>اهرم پیش‌فرض<input id="settingsLeverage" name="leverage" type="number" min="1" max="50" step="any" required></label>
+              <label>حد سود · TP%<input id="settingsTp" name="tp_pct" type="number" min="0" max="50" step="any" required><small>۰ = بدون TP ثابت از لحظه ورود</small></label>
+              <label>حد ضرر · SL%<input id="settingsSl" name="sl_pct" type="number" min="0.01" max="50" step="any" required></label>
+              <label>نوع سفارش ورود<select id="settingsEntryOrderType" name="entry_order_type"><option value="maker">Maker · سفارش Post-Only لبه دفتر (پیش‌فرض)</option><option value="taker">Taker · اجرای فوری با قیمت بازار</option></select><small>ورود AUTO با Maker روی بهترین قیمت دفتر (best bid برای LONG، best ask برای SHORT) ثبت می‌شود؛ در LIVE این سفارش Post-Only است و اگر تا ۱۰ ثانیه پر نشود با تأیید تمیز لغو می‌شود.</small></label>
+              <label>کارمزد ورود Maker (%)<input id="settingsEntryMakerFee" name="entry_maker_fee_pct" type="number" min="0" max="5" step="any" required><small>در شبیه‌سازی PAPER برای ورودهای Maker استفاده می‌شود؛ حدود یک‌سوم کارمزد Taker (۰٫۰۳۵٪). در LIVE از کارمزد Maker صرافی (۰٫۰۲٪) استفاده می‌شود.</small></label>
+            </div>
+          </section>
+
+          <section class="panel settings-card">
+            <div class="settings-card-heading"><div><div class="panel-kicker">RISK GUARDS</div><h2>گاردهای ریسک</h2></div><span class="settings-badge">PAPER</span></div>
+            <div class="settings-fields">
+              <label>حداکثر زیان روزانه (USDT)<input id="settingsDailyLoss" name="max_daily_loss_usdt" type="number" min="0.01" max="1000000" step="any" required><small>با رسیدن P&amp;L روزانه (بسته‌شده + شناورِ باز) به این حد، AUTO خاموش و ورودهای جدید مسدود می‌شود.</small></label>
+              <label>حداکثر پوزیشن‌های باز<input id="settingsMaxPositions" name="max_open_positions" type="number" min="1" max="50" step="1" required></label>
+              <label>حداکثر مدت نگهداری پوزیشن (دقیقه)<input id="settingsMaxHoldMinutes" name="max_hold_minutes" type="number" min="0" max="1440" step="1" required><small>اگر پوزیشنی پس از این مدت هنوز وارد سود تریلینگ نشده باشد، با دلیل MAX_HOLD_TIMEOUT به‌صورت خودکار بسته می‌شود؛ ۰ = غیرفعال. مانع از ماندن ساعت‌های طولانی پوزیشن در ضرر می‌شود.</small></label>
+              <label>آستانهٔ فعال‌سازی trailing (%)<input id="settingsTrailStart" name="trail_start_pct" type="number" min="0.01" max="50" step="any" required><small>همراه با حداقل ۰٫۲۵٪ بازده خالص مارجین؛ BE محافظتی جداگانه از حرکت مطلوب ۰٫۲۰٪ فعال می‌شود و حدود ۰٫۰۲٪ بازده خالص را پس از کارمزد هدف می‌گیرد.</small></label>
+              <label class="settings-check-label"><span>ذخیره وضعیت AUTO</span><span class="settings-check-wrap"><input id="settingsAutoEnabled" name="auto_enabled_persist" type="checkbox"><b>فعال‌سازی PAPER AUTO</b></span></label>
+            </div>
+          </section>
+
+          <section class="panel settings-card">
+            <div class="settings-card-heading"><div><div class="panel-kicker">EXIT &amp; SIGNAL QUALITY</div><h2>مدیریت خروج و آستانه سیگنال</h2></div><span class="settings-badge">قابل تنظیم</span></div>
+            <div class="settings-fields">
+              <label>روش خروج<select id="settingsExitMode" name="exit_mode"><option value="hybrid">ترکیبی · FLOW REVERSAL + PRICE TRAIL (پیش‌فرض)</option><option value="price_trail">فقط PRICE TRAIL</option><option value="flow_reversal">FLOW REVERSAL · با حد ایمنی Break-even</option></select><small>پس از فعال‌شدن trailing و قفل سود خالص، برگشت Flow برای LONG یعنی imbalance_5 &lt; -0.25 و imbalance_20 &lt; -0.10؛ برای SHORT آستانه‌ها معکوس‌اند. Hybrid با اولین برگشت خارج می‌شود و در نبود آن trailing قیمتی (پیش‌فرض ۰٫۲۵٪) پشتیبان است. Price Trail فقط با قیمت خارج می‌شود و Flow را سایه‌ای ثبت می‌کند؛ Flow Reversal حد Break-even را حفظ می‌کند، نه trailing قیمتی را.</small></label>
+              <label>فاصله trailing (%)<input id="settingsTrailDistance" name="trail_distance_pct" type="number" min="0.01" max="50" step="any" required><small>فاصلهٔ حد ضرر از بهترین قیمت ثبت‌شده، پس از فعال‌شدن trailing.</small></label>
+              <label>قفل سود خالص Break-even (%)<input id="settingsBreakEvenLock" name="break_even_lock_net_pct" type="number" min="0" max="50" step="any" required><small>حداقل سود خالص هدف در قیمت توقف، پس از برآورد کارمزد دو سمت.</small></label>
+              <label>تأخیر کاهش حد ضرر (ثانیه)<input id="settingsLossReductionSec" name="loss_reduction_sec" type="number" min="0" max="86400" step="1" required><small>مدت انتظار معاملهٔ زیان‌ده پیش از نزدیک‌کردن حد ضرر.</small></label>
+              <label>نزدیک‌شدن حد ضرر به ورود (%)<input id="settingsLossReductionFactor" name="loss_reduction_factor" type="number" min="0" max="100" step="1" required><small>درصدی از فاصلهٔ اولیه که پس از تأخیر حذف می‌شود؛ پیش‌فرض ۴۰٪.</small></label>
+              <label>Cooldown نماد (ثانیه)<input id="settingsCooldown" name="cooldown_sec" type="number" min="0" max="86400" step="1" required><small>مدت مسدودماندن ورود دوباره به همان نماد پس از بسته‌شدن معامله.</small></label>
+              <label>حداقل اطمینان سیگنال (%)<input id="settingsMinSignalConfidence" name="min_signal_confidence_pct" type="number" min="50" max="99" step="any" required><small>آستانهٔ دوطرفه است؛ ۶۲٪ یعنی LONG از ۶۲٪ و SHORT تا ۳۸٪.</small></label>
+              <label>حداقل نمونهٔ بالغ الگو<input id="settingsMinPatternSamples" name="min_pattern_samples" type="number" min="1" max="1000" step="1" required><small>تعداد نمونه‌های بالغ (بسته‌شده) لازم برای ارزیابی خالص هر الگو؛ پیش‌فرض ۲۰.</small></label>
+              <label>حداقل بازده خالص الگو (%)<input id="settingsMinPatternNetReturn" name="min_pattern_net_return" type="number" min="-50" max="50" step="any" required><small>اگر میانگین بازده خالص یک الگو با حداقل نمونه‌های بالغ زیر این مقدار باشد، ورودهای AUTO روی آن الگو با دلیل NEGATIVE_PATTERN_BLOCKED مسدود می‌شود؛ ۰ = مسدودسازی الگوهای زیان‌ده.</small></label>
+              <label>حداقل نرخ برد اخیر الگو (%)<input id="settingsPatternWinRate" name="min_pattern_recent_win_rate_pct" type="number" min="0" max="100" step="any" required><small>اگر نرخ برد N معاملهٔ اخیر یک الگو کمتر از این مقدار باشد، ورود روی آن الگو با دلیل PATTERN_RECENT_WIN_RATE مسدود می‌شود؛ ۰ = غیرفعال (گیت فقط وقتی پنجره کامل باشد اعمال می‌شود).</small></label>
+              <label>پنجرهٔ معاملات اخیر الگو<input id="settingsPatternWindow" name="pattern_recent_window" type="number" min="2" max="1000" step="1" required><small>تعداد معاملات بسته‌شدهٔ اخیر هر الگو برای محاسبه نرخ برد؛ پیش‌فرض ۱۰.</small></label>
+              <label>آستانهٔ برگشت جریان · imbalance_5<input id="settingsFlowRevI5" name="flow_reversal_imbalance_5_threshold" type="number" min="0.01" max="1" step="any" required><small>شدت معکوس‌شدن imbalance_5 برای خروج FLOW_REVERSAL؛ پیش‌فرض ۰٫۲۵.</small></label>
+              <label>آستانهٔ برگشت جریان · imbalance_20<input id="settingsFlowRevI20" name="flow_reversal_imbalance_20_threshold" type="number" min="0.01" max="1" step="any" required><small>هر دو آستانه باید هم‌زمان رد شوند تا خروج جریان فعال شود؛ پیش‌فرض ۰٫۱۰.</small></label>
+            </div>
+          </section>
+
+          <section class="panel settings-card">
+            <div class="settings-card-heading"><div><div class="panel-kicker">ENTRY FILTERS · ANTI-SPOOF &amp; PATTERNS</div><h2>فیلترهای ورود و الگوها</h2></div><span class="settings-badge">قابل تنظیم</span></div>
+            <div class="settings-fields">
+              <label>افزایش آستانه اطمینان هنگام SPOOF_TRAP (درصد)<input id="settingsSpoofBoost" name="spoof_trap_confidence_boost_pct" type="number" min="0" max="50" step="any" required><small>وقتی پرچم SPOOF_TRAP فعال است، آستانهٔ اطمینان مورد نیاز این‌قدر (واحد درصد) افزایش می‌یابد؛ پیش‌فرض ۱۵.</small></label>
+              <label>حد رویدادهای SPOOF_TRAP برای مسدودسازی<input id="settingsSpoofFloodCount" name="spoof_trap_event_block_count" type="number" min="0" max="1000" step="1" required><small>اگر در بازهٔ زمانی زیر دست‌کم این تعداد رویداد SPOOF_TRAP ثبت شود، ورود با دلیل SPOOF_TRAP_FLOOD مسدود می‌شود؛ ۰ = غیرفعال.</small></label>
+              <label>بازهٔ شمارش رویدادهای SPOOF_TRAP (ثانیه)<input id="settingsSpoofFloodWindow" name="spoof_trap_event_window_sec" type="number" min="1" max="3600" step="1" required></label>
+              <label>بلک‌لیست الگوها (جدا شده با کاما)<input id="settingsPatternBlocklist" name="pattern_blocklist" type="text" maxlength="2000" placeholder="I5+_I200_W0N_F0_OI0,I5+_I200_W+N_F0_OI0_ST"><small>کلید دقیق الگو یا خانواده با پسوند * (مثلاً I5+_I200*)؛ ورود روی این الگوها با دلیل PATTERN_BLOCKLIST_BLOCKED مسدود می‌شود.</small></label>
+              <label class="settings-textarea-label">قواعد نمادها (JSON)<textarea id="settingsSymbolRules" name="symbol_rules" rows="6" spellcheck="false" placeholder='{"SOL": {"sl_pct": 0.25, "min_signal_confidence_pct": 70, "cooldown_sec": 300, "pattern_allow": ["I5+_I20+"]}, "ETH": {"max_daily_trades": 3, "pattern_deny": ["I5+_I200"]}}'></textarea><small>کلیدهای مجاز هر نماد: sl_pct، min_signal_confidence_pct، cooldown_sec، max_daily_trades، pattern_allow (پیشوندهای مجاز الگو)، pattern_deny (پیشوندهای مسدود). برای حذف قاعدهٔ نماد، کلید آن را از JSON حذف کنید.</small></label>
+              <label>آستانه حرکت سریع STOP_HUNT (%)<input id="settingsStopHuntMove" name="stop_hunt_fast_move_pct" type="number" min="0.02" max="5" step="any"><small>حرکت mark بیش از این درصد در یک دقیقه + افت OI ⇒ ریسک STOP_HUNT و مسدودشدن ورود (پیش‌فرض 0.20).</small></label>
+              <label>جریمه تله اسپوف هم‌جهت (۰ تا ۰٫۵)<input id="settingsSpoofPenalty" name="spoof_score_penalty" type="number" min="0" max="0.5" step="any"><small>وقتی تله SPOOF_TRAP هم‌جهت سیگنال است، این مقدار از امتیاز احتمال مدل کم می‌شود (پیش‌فرض 0.20).</small></label>
+              <label>حداقل سن دیوار پایدار (ثانیه)<input id="settingsWallMinAge" name="wall_min_age_sec" type="number" min="0" max="120" step="1"><small>دیوارها تا این مدت «تاییدنشده‌اند» و وارد فیچرهای مدل نمی‌شوند (پیش‌فرض 6).</small></label>
+            </div>
+            <p class="settings-note">این فیلترها فقط ورودهای AUTO را محدود می‌کنند؛ سفارش دستی تابع فیلتر الگو/Spoof نیست اما تابع cooldown و سقف روزانهٔ نماد است.</p>
+          </section>
+
+          <section class="panel settings-card">
+            <div class="settings-card-heading"><div><div class="panel-kicker">VENUE CONFIGURATION</div><h2>صرافی و نوع مارجین</h2></div><span class="settings-badge">ذخیره محلی</span></div>
+            <div class="settings-fields settings-fields-two">
+              <label>Venue تاریخی بازار<select id="settingsVenue" name="venue"><option value="hyperliquid">Hyperliquid</option><option value="bybit">Bybit (legacy)</option></select><small>فید تحلیل اصلی همچنان عمومی Hyperliquid است.</small></label>
+              <label>Venue قیمت/اجرای سفارش<select id="settingsExecutionVenue" name="execution_venue"><option value="paper">PAPER · بدون سفارش صرافی</option><option value="bitunix">Bitunix Futures · LIVE مجاز</option><option value="lbank">LBank · فقط خواندنی</option></select></label>
+              <label>حالت مارجین<select id="settingsMarginMode" name="margin_mode"><option value="isolated">Isolated</option><option value="cross">Cross</option></select></label>
+              <label>قفل ONE_WAY Mode بیت‌یونیکس<select id="settingsBitunixForceOneWay" name="bitunix_force_one_way"><option value="1">روشن — فقط ONE_WAY (پیشنهادی)</option><option value="0">خاموش</option></select><small>اجرای زنده روی حساب HEDGE مسدود می‌شود تا دو پوزیشن خلاف‌جهت باز نشود.</small></label>
+            </div>
+            <p class="settings-note">Bitunix تنها venue دارای مسیر خصوصی LIVE است. LBank برای قیمت عمومی/read-only می‌ماند؛ انتخاب Venue به‌تنهایی هیچ سفارشی ارسال نمی‌کند.</p>
+          </section>
+
+          <section class="panel settings-card watchlist-card">
+            <div class="settings-card-heading"><div><div class="panel-kicker">HYPERLIQUID · PERPETUAL WATCHLIST</div><h2>افزودن ارز به فهرست بازار</h2></div><span class="settings-badge" id="watchlistCount">0 / 30</span></div>
+            <div class="watchlist-add-row"><label for="addSymbolInput">نماد فعال Perpetual<input id="addSymbolInput" type="text" maxlength="32" placeholder="مثلاً DOGE" autocomplete="off" spellcheck="false"></label><button class="outline-button" id="addSymbolButton" type="button">افزودن ارز</button></div>
+            <div class="watchlist-list" id="watchlistList" aria-live="polite"></div>
+            <p class="settings-note">نماد باید Perpetual فعال Hyperliquid باشد؛ فهرست تا ۳۰ نماد در SQLite ذخیره می‌شود و تب بازار/سفارش دستی را به‌روزرسانی می‌کند. برای حذف روی × کنار نماد بزنید؛ تاریخچه معاملات پاک نمی‌شود. نمادی که پوزیشن باز دارد یا آخرین نماد فهرست باشد قابل حذف نیست. پشتیبانی LIVE هر نماد وابسته به وجود قرارداد متناظر در Bitunix است.</p>
+          </section>
+
+          <section class="panel settings-card execution-controls-card">
+            <div class="settings-card-heading"><div><div class="panel-kicker">BITUNIX · EXPLICIT MANUAL EXECUTION</div><h2>وضعیت اتصال و تسلیح LIVE</h2></div><span class="settings-badge locked-badge" id="liveArmBadge">DISARMED</span></div>
+            <div class="execution-status-grid">
+              <div><span>Installation</span><strong id="executionInstanceStatus">PAPER</strong></div>
+              <div><span>Selected venue</span><strong id="executionVenueStatus">PAPER</strong></div>
+              <div><span>Read-only balance test</span><strong id="executionBalanceStatus">Not tested</strong></div>
+              <div><span>Position reconciliation</span><strong id="executionReconciliationStatus">—</strong></div>
+            </div>
+            <div class="execution-actions">
+              <button class="outline-button" id="balanceTestButton" type="button">تست موجودی فقط‌خواندنی</button>
+              <button class="outline-button" id="armLiveButton" type="button">تسلیح LIVE دستی</button>
+            </div>
+            <p class="settings-warning"><b>هیچ سفارشی در Balance Test یا Arm ارسال نمی‌شود.</b> تسلیح فقط Bitunix را با پوزیشن‌ها/سفارش‌های باز تطبیق می‌دهد و TP/SL بومی را می‌خواند یا همگام می‌کند. ورود دستی تأیید جداگانه دارد؛ LIVE AUTO جداگانه در تب اتوترید و با opt-in صریح فعال می‌شود.</p>
+          </section>
+
+          <section class="panel settings-card execution-controls-card">
+            <div class="settings-card-heading"><div><div class="panel-kicker">HYPERLIQUID · STANDBY LIVE EXECUTION</div><h2>ترید واقعی Hyperliquid (آماده‌باش)</h2></div><span class="settings-badge locked-badge" id="hlLiveBadge">OFF · STANDBY</span></div>
+            <div class="execution-status-grid">
+              <div><span>HL_WALLET_ADDRESS (env)</span><strong id="hlWalletStatus">NOT SET</strong></div>
+              <div><span>HL_API_PRIVATE_KEY (env)</span><strong id="hlKeyStatus">NOT SET</strong></div>
+              <div><span>EIP-712 Signer</span><strong id="hlSignerStatus">Standby</strong></div>
+              <div><span>Public Whale WS</span><strong id="hlWsStatus">—</strong></div>
+            </div>
+            <div class="settings-fields settings-fields-two">
+              <label>Enable Hyperliquid Live Trading<select id="settingsHlLiveEnabled" name="hl_live_enabled"><option value="0">OFF — خاموش (پیش‌فرض)</option><option value="1">ON — آمادهٔ اجرا پس از تنظیم env و signer</option></select><small>کلید خصوصی هیچ‌گاه در SQLite یا لاگ ذخیره نمی‌شود؛ فقط از متغیر محیطی <code>HL_WALLET_ADDRESS</code> و <code>HL_API_PRIVATE_KEY</code> خوانده می‌شود.</small></label>
+              <label>وب‌سوکت عمومی نهنگ‌ها (trades + l2Book)<select id="settingsHlWsEnabled" name="hl_ws_enabled"><option value="1">روشن — بدون نیاز به کلید API</option><option value="0">خاموش</option></select></label>
+              <label>حداقل حجم نهنگ پویا (USD)<input id="settingsHlWhaleMinNotional" name="hl_whale_min_notional" type="number" min="1000" max="50000000" step="1000"><small>آستانه پایه؛ هم‌زمان با میانهٔ بازار به‌صورت پویا تنظیم می‌شود.</small></label>
+              <label>یادگیری آزاد Brain4Meta در Paper<select id="settingsB4PaperFree" name="b4_paper_free_learning"><option value="1">روشن — ثبت بدون وتو در Paper</option><option value="0">خاموش — وتوی سخت در Paper هم</option></select></label>
+            </div>
+            <p class="settings-warning"><b>امنیت:</b> برای اجرای زنده روی Hyperliquid باید <code>HL_WALLET_ADDRESS</code>، <code>HL_API_PRIVATE_KEY</code> و <code>HYPERFLOW_HL_LIVE_UNLOCKED=true</code> در محیط سرور ست شوند و کتابخانهٔ امضای EIP-712 (<code>eth_account</code>) نصب باشد.</p>
+          </section>
+
+          <section class="panel settings-card">
+            <div class="settings-card-heading"><div><div class="panel-kicker">ALERTS · WEB AUDIO API + NOTIFICATIONS</div><h2>بوق و نوتیفیکیشن مجزای صرافی‌ها</h2></div><span class="settings-badge" id="telegramStatusBadge">Telegram: env</span></div>
+            <div class="settings-fields settings-fields-two">
+              <label>Alert &amp; Sound for Bitunix<select id="settingsAlertBitunix" name="alert_sound_bitunix"><option value="0">OFF — خاموش (پیش‌فرض)</option><option value="1">ON — روشن</option></select><small>پخش بوق Web Audio API + نوتیفیکیشن برای ورود، خروج دفاعی نهنگ و تغییر وضعیت Bitunix.</small></label>
+              <div class="execution-actions" style="align-self:end"><button class="outline-button" id="testBitunixAlertBtn" type="button">تست بوق Bitunix</button></div>
+              <label>Alert &amp; Sound for Hyperliquid<select id="settingsAlertHyperliquid" name="alert_sound_hyperliquid"><option value="0">OFF — خاموش (پیش‌فرض)</option><option value="1">ON — روشن</option></select><small>پخش بوق Web Audio API + نوتیفیکیشن برای Sweep/Reclaim و سیگنال‌های Hyperliquid.</small></label>
+              <div class="execution-actions" style="align-self:end"><button class="outline-button" id="testHlAlertBtn" type="button">تست بوق Hyperliquid</button></div>
+            </div>
+            <p class="settings-note">ارسال تلگرام فقط در صورت ست‌شدن <code>TELEGRAM_BOT_TOKEN</code> و <code>TELEGRAM_CHAT_ID</code> در متغیر محیطی انجام می‌شود.</p>
+          </section>
+
+          <section class="panel settings-card live-prep-card">
+            <div class="settings-card-heading"><div><div class="panel-kicker">LIVE PREPARATION · HARD LOCKED</div><h2>سقف‌های آماده‌سازی LIVE</h2></div><span class="settings-badge locked-badge">قفل</span></div>
+            <div class="settings-fields settings-fields-two">
+              <label>حداکثر مارجین LIVE (USDT)<input id="settingsLiveMargin" name="live_max_margin_usdt" type="number" min="0.01" max="20" step="any" required><small>حداکثر سخت سمت سرور: ۲۰ USDT</small></label>
+              <label>حداکثر اهرم LIVE<input id="settingsLiveLeverage" name="live_max_leverage" type="number" min="1" max="5" step="1" required><small>حداکثر سخت سمت سرور: ۵×</small></label>
+              <label>حداکثر زیان روزانه LIVE (USDT)<input id="settingsLiveDailyLoss" name="live_max_daily_loss_usdt" type="number" min="0.01" max="25" step="any" required><small>حداکثر سخت سمت سرور: ۲۵ USDT</small></label>
+            </div>
+            <p class="settings-warning"><b>LIVE requires a separate LIVE installation plus HYPERFLOW_LIVE_UNLOCKED=true.</b> Defaults do not unlock execution. Manual orders require confirmation; LIVE AUTO has a separate, session-only toggle in the اتوترید tab and runs only after balance, reconciliation, arming, training, and explicit opt-in.</p>
+          </section>
+
+          <section class="panel settings-card shutdown-card">
+            <div class="settings-card-heading"><div><div class="panel-kicker">PROCESS CONTROL · FULL STOP</div><h2>خاموشی کامل پروژه</h2></div><span class="settings-badge locked-badge">داشبورد هم قطع می‌شود</span></div>
+            <p class="settings-note">این کار polling، مانیتور محلی، API و داشبورد را متوقف می‌کند؛ صفحهٔ باز مرورگر ممکن است بماند ولی داده دیگر به‌روز نمی‌شود. برای شروع دوباره فرمان Python را از ترمینال اجرا کنید. پوزیشن LIVE خودکار بسته نمی‌شود و پس از خاموشی فقط TP/SL بومی Bitunix باقی می‌ماند.</p>
+            <button class="shutdown-button" id="shutdownProjectButton" type="button">توقف کامل سرور و داشبورد</button>
+          </section>
+
+          <section class="panel settings-card">
+            <div class="settings-card-heading"><div><div class="panel-kicker">BRAIN_V2 · DUAL-BRAIN ARENA</div><h2>مغز دوم و ترکیب</h2></div><span class="settings-badge">مستقل از مغز اول</span></div>
+            <div class="settings-fields">
+              <label>مغز دوم (Brain_V2)<select id="settingsV2Enabled" name="v2_enabled"><option value="1">روشن — سیگنال و پرتفوی مستقل</option><option value="0">خاموش</option></select><small>Brain_V1 دست‌نخورده کار خودش را می‌کند؛ V2 فقط تله‌های SPOOF_TRAP را به ورود برگشتی تبدیل می‌کند (IDLE/SUSPICION/ARMED/REVERSAL_CONFIRMED).</small></label>
+              <label>حداقل اطمینان V2 (%)<input id="settingsV2MinConf" name="v2_min_confidence_pct" type="number" min="50" max="99" step="any"></label>
+              <label>کول‌داون V2 (ثانیه)<input id="settingsV2Cooldown" name="v2_cooldown_sec" type="number" min="0" max="86400" step="10"></label>
+              <label>سقف معاملات روزانه V2<input id="settingsV2MaxDaily" name="v2_max_daily_trades" type="number" min="0" max="100" step="1"></label>
+              <label>سقف پوزیشن باز V2<input id="settingsV2MaxOpen" name="v2_max_open_positions" type="number" min="1" max="10" step="1"></label>
+              <label>حداقل معیار ARMED (۱ تا ۳)<input id="settingsV2ArmedCriteria" name="v2_armed_min_criteria" type="number" min="1" max="3" step="1"><small>گذار SUSPICION→ARMED از سه معیار قابل اندازه‌گیری: چرخش جریان معاملات واقعی، شیب imbalance، واکنش OI — حداقل این تعداد باید تایید شود.</small></label>
+              <label>شیب imbalance برای ARMED (هر تیک)<input id="settingsV2Slope" name="v2_imbalance_slope_min" type="number" min="0.001" max="1" step="any"></label>
+              <label>حداقل |OI Δ 1m| برای ARMED (%)<input id="settingsV2Oi" name="v2_oi_abs_pct_min" type="number" min="0" max="10" step="any"></label>
+              <label>پنجره ARMED (ثانیه)<input id="settingsV2ArmedWindow" name="v2_armed_window_sec" type="number" min="1" max="300" step="1"></label>
+              <label>پنجره تایید (ثانیه)<input id="settingsV2ConfirmWindow" name="v2_confirm_window_sec" type="number" min="1" max="300" step="1"></label>
+              <label>نسبت R:R برای TP<input id="settingsV2RR" name="v2_rr_ratio" type="number" min="0.1" max="10" step="any"><small>SL پشت سطح دیوار حذف‌شده (بافر × spread)؛ TP با این نسبت.</small></label>
+              <label>ردیابی نهنگ / زیرکیف پول<select id="settingsV2WhaleEnabled" name="v2_whale_enabled"><option value="0">خاموش (پیش‌فرض)</option><option value="1">روشن — موقعیت‌های عمومی Hyperliquid</option></select><small>تایید ARMED و وتوی ورود برخلاف جهت نهنگ.</small></label>
+              <label>آدرس‌های نهنگ (JSON)<input id="settingsV2WhaleAddresses" name="v2_whale_addresses" type="text" placeholder='["0xabc…", "0xdef…"]'><small>فهرست دستی آدرس‌ها؛ Hyperliquid رتبه‌بندی نهنگ‌ها را منتشر نمی‌کند.</small></label>
+              <label>حالت ترکیب (Ensemble)<select id="settingsEnsembleMode" name="ensemble_mode"><option value="off">off — بدون ترکیب</option><option value="and">and — فقط وقتی هر دو موافق‌اند</option><option value="or">or — هر کدام که سیگنال داد</option><option value="blend">blend — امتیاز وزنی</option></select><small>پرتفوی سوم «ens» رفتار ترکیب را جدا ثبت می‌کند تا با V1 و V2 مقایسه شود.</small></label>
+              <label>وزن مغز اول در blend<input id="settingsEnsW1" name="ensemble_v1_weight" type="number" min="0" max="1" step="any"></label>
+              <label>وزن مغز دوم در blend<input id="settingsEnsW2" name="ensemble_v2_weight" type="number" min="0" max="1" step="any"></label>
+              <label>حداقل اطمینان Ensemble (%)<input id="settingsEnsMinConf" name="ensemble_min_confidence_pct" type="number" min="50" max="99" step="any"></label>
+              <label>کول‌داون Ensemble (ثانیه)<input id="settingsEnsCooldown" name="ensemble_cooldown_sec" type="number" min="0" max="86400" step="10"></label>
+            </div>
+          </section>
+
+          <section class="panel settings-card">
+            <div class="settings-card-heading"><div><div class="panel-kicker">BRAIN_C · BITUNIX INTELLIGENCE</div><h2>مغز سوم — رصد و گزارش</h2></div><span class="settings-badge">بدون سفارش — فقط مشاهده</span></div>
+            <div class="settings-fields">
+              <label>مغز سوم (Brain_C)<select id="settingsBrainCEnabled" name="brain_c_enabled"><option value="0">خاموش (پیش‌فرض)</option><option value="1">روشن — رصد عمومی بیت‌یونیکس</option></select><small>فقط داده عمومی بیت‌یونیکس را جمع‌آوری، تحلیل و ذخیره می‌کند؛ هیچ سفارش واقعی یا کاغذی صادر نمی‌شود.</small></label>
+              <label>نمادهای رصد (جدا با کاما)<input id="settingsBrainCSymbols" name="brain_c_symbols" type="text" placeholder="BTC,ETH,SOL"></label>
+              <label>دوره چرخه رصد (ثانیه)<input id="settingsBrainCPoll" name="brain_c_poll_sec" type="number" min="5" max="600" step="1"></label>
+              <label>آستانه داده کهنه (ثانیه)<input id="settingsBrainCStale" name="brain_c_stale_sec" type="number" min="10" max="600" step="1"><small>داده قدیمی‌تر از این مقدار STALE علامت می‌خورد و هرگز تأیید نمی‌کند.</small></label>
+              <label>پنجره همگام‌سازی دو صرافی (ثانیه)<input id="settingsBrainCSync" name="brain_c_sync_window_sec" type="number" min="1" max="120" step="1"></label>
+              <label>پنجره تأیید سیگنال (ثانیه)<input id="settingsBrainCConfirmWindow" name="brain_c_confirm_window_sec" type="number" min="10" max="600" step="5"></label>
+              <label>آستانه CONFIRMED (۰ تا ۱)<input id="settingsBrainCConfirmScore" name="brain_c_confirm_min_score" type="number" min="0" max="1" step="any"><small>امتیاز وزنی معیارها با سقف استقلال؛ شمارش ساده ملاک نیست.</small></label>
+              <label>آستانه PARTIALLY_CONFIRMED<input id="settingsBrainCPartialScore" name="brain_c_partial_min_score" type="number" min="0" max="1" step="any"></label>
+              <label>نسبت تشخیص دیوار (× میانگین)<input id="settingsBrainCWallRatio" name="brain_c_wall_ratio" type="number" min="2" max="20" step="any"></label>
+              <label>WebSocket آزمایشی<select id="settingsBrainCWS" name="brain_c_ws_enabled"><option value="0">خاموش (پیش‌فرض)</option><option value="1">آزمایشی — بعد از اعتبارسنجی REST</option></select><small>کدک WS آزمایشی است؛ تا تأیید زنده REST روشن نکنید.</small></label>
+              <label>وزن معیار حرکت قیمت<input id="settingsBCWPrice" name="brain_c_w_price_move" type="number" min="0" max="1" step="any"><small>وزن‌های موتور تأیید نسبی‌اند و خودشان نرمال می‌شوند.</small></label>
+              <label>وزن معیار تأیید حجم<input id="settingsBCWVolume" name="brain_c_w_volume" type="number" min="0" max="1" step="any"></label>
+              <label>وزن معیار هم‌راستایی imbalance<input id="settingsBCWImbalance" name="brain_c_w_imbalance" type="number" min="0" max="1" step="any"></label>
+              <label>وزن معیار سازگاری mark/mid<input id="settingsBCWMarkMid" name="brain_c_w_mark_mid" type="number" min="0" max="1" step="any"></label>
+              <label>وزن معیار رفتار basis<input id="settingsBCWBasis" name="brain_c_w_basis" type="number" min="0" max="1" step="any"></label>
+              <label>وزن معیار سازگاری funding<input id="settingsBCWFunding" name="brain_c_w_funding" type="number" min="0" max="1" step="any"></label>
+              <label>وزن معیار سازگاری OI<input id="settingsBCWOI" name="brain_c_w_oi" type="number" min="0" max="1" step="any"><small>چون OI بیت‌یونیکس عمومی نیست، این معیار فقط با OI سمت Hyperliquid سنجیده می‌شود.</small></label>
+              <label>سقف گروه همبسته قیمت/حجم<input id="settingsBCGroupCap" name="brain_c_group_cap" type="number" min="0.1" max="1" step="any"><small>جلوی شمارش سه‌باره اطلاعات همبسته (قیمت/حجم/mark) به‌عنوان سه رأی مستقل را می‌گیرد.</small></label>
+              <label>حرکت قیمت برای امتیاز کامل (%)<input id="settingsBCPriceFull" name="brain_c_price_move_full_pct" type="number" min="0.01" max="5" step="any"><small>حرکتی به این اندازه در جهت سیگنال = امتیاز کامل معیار قیمت (پیش‌فرض 0.15).</small></label>
+              <label>سقف واگرایی mark/mid برای INVALID (%)<input id="settingsBCMarkMidSanity" name="brain_c_mark_mid_sanity_pct" type="number" min="0.05" max="20" step="any"></label>
+              <label>سقف sanity برای basis (%)<input id="settingsBCBasisSanity" name="brain_c_basis_sanity_pct" type="number" min="0.25" max="50" step="any"></label>
+              <label>ADX برای شواهد روند<input id="settingsBCAdxTrend" name="brain_c_regime_adx_trend" type="number" min="5" max="60" step="1"><small>جداکننده رژیم TREND از RANGE در طبقه‌بندی رژیم بازار.</small></label>
+              <label>ATR% برای شواهد نوسان<input id="settingsBCAtrVol" name="brain_c_regime_atr_vol_pct" type="number" min="0.05" max="20" step="any"></label>
+              <label>عرض بولینگر% برای نوسان<input id="settingsBCBbVol" name="brain_c_regime_bb_vol_pct" type="number" min="0.1" max="50" step="any"></label>
+              <label>spread% برای نقدینگی کم<input id="settingsBCSpreadThin" name="brain_c_regime_spread_thin_pct" type="number" min="0.005" max="5" step="any"><small>spread بازتر از این = شواهد LOW_LIQUIDITY که بر روند مقدم است.</small></label>
+            </div>
+          </section>
+
+          <div class="settings-save-row"><span id="settingsSaveStatus" role="status" aria-live="polite">تنظیمات در SQLite نگه‌داری می‌شوند.</span><button class="submit-order" id="saveSettingsButton" type="submit"><span>ذخیره تنظیمات</span><b>✓</b></button></div>
+        </form>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>

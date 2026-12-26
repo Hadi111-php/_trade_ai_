@@ -1,0 +1,1110 @@
+Starting live L2/OI/funding collector (every 10s) -> /data/data/com.termux/files/home/scalp-live/hyperflow-desk/data/collected  [Ctrl+C to stop]
+[21:56:18 UTC] round=1 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[21:58:33 UTC] round=6 saved=3 symbols
+[22:00:24 UTC] round=12 saved=3 symbols
+[22:02:13 UTC] round=18 saved=3 symbols
+[22:04:07 UTC] round=24 saved=3 symbols
+[22:06:01 UTC] round=30 saved=3 symbols
+[22:07:51 UTC] round=36 saved=3 symbols
+[22:09:38 UTC] round=42 saved=3 symbols
+[22:11:28 UTC] round=48 saved=3 symbols
+[22:13:20 UTC] round=54 saved=3 symbols
+[22:15:10 UTC] round=60 saved=3 symbols
+[22:17:00 UTC] round=66 saved=3 symbols
+[22:18:49 UTC] round=72 saved=3 symbols
+[22:20:40 UTC] round=78 saved=3 symbols
+[22:22:50 UTC] round=84 saved=3 symbols
+[22:24:50 UTC] round=90 saved=3 symbols
+[22:26:53 UTC] round=96 saved=3 symbols
+[22:28:57 UTC] round=102 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[22:31:40 UTC] round=108 saved=3 symbols
+[22:34:08 UTC] round=114 saved=3 symbols
+[22:36:46 UTC] round=120 saved=3 symbols
+[22:39:54 UTC] round=126 saved=3 symbols
+[22:43:10 UTC] round=132 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[22:47:30 UTC] round=138 saved=3 symbols
+[22:50:31 UTC] round=144 saved=3 symbols
+[22:53:12 UTC] round=150 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[22:56:14 UTC] round=156 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[22:59:24 UTC] round=162 saved=3 symbols
+[WARN] round failed (retrying in 10s): [Errno 103] Software caused connection abort
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[23:05:42 UTC] round=168 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[23:09:05 UTC] round=174 saved=3 symbols
+[23:12:23 UTC] round=180 saved=3 symbols
+[23:14:30 UTC] round=186 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[23:18:20 UTC] round=192 saved=3 symbols
+[23:21:46 UTC] round=198 saved=3 symbols
+[23:25:01 UTC] round=204 saved=3 symbols
+[23:27:54 UTC] round=210 saved=3 symbols
+[WARN] round failed (retrying in 10s): [Errno 103] Software caused connection abort
+[23:30:55 UTC] round=216 saved=3 symbols
+[23:34:09 UTC] round=222 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[23:37:33 UTC] round=228 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[23:41:30 UTC] round=234 saved=3 symbols
+[23:44:17 UTC] round=240 saved=3 symbols
+[23:46:50 UTC] round=246 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[23:49:38 UTC] round=252 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[23:54:08 UTC] round=258 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[23:57:37 UTC] round=264 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[00:01:23 UTC] round=270 saved=3 symbols
+[00:04:16 UTC] round=276 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error timed out>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[00:09:33 UTC] round=282 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error timed out>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[00:14:55 UTC] round=288 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[00:18:23 UTC] round=294 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 103] Software caused connection abort>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 101] Network is unreachable>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[00:23:18 UTC] round=300 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[00:28:37 UTC] round=306 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[00:32:49 UTC] round=312 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[00:37:05 UTC] round=318 saved=3 symbols
+[00:39:54 UTC] round=324 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[00:44:15 UTC] round=330 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[00:49:48 UTC] round=336 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[00:52:57 UTC] round=342 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error timed out>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[00:56:10 UTC] round=348 saved=3 symbols
+[00:58:55 UTC] round=354 saved=3 symbols
+[01:01:09 UTC] round=360 saved=3 symbols
+[01:03:36 UTC] round=366 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[01:08:46 UTC] round=372 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[01:16:19 UTC] round=378 saved=3 symbols
+[WARN] round failed (retrying in 10s): [Errno 104] Connection reset by peer
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[01:21:35 UTC] round=384 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[01:26:27 UTC] round=390 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[01:33:23 UTC] round=396 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[01:39:24 UTC] round=402 saved=3 symbols
+[01:41:48 UTC] round=408 saved=3 symbols
+[01:44:01 UTC] round=414 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): [Errno 104] Connection reset by peer
+[01:47:30 UTC] round=420 saved=3 symbols
+[01:50:15 UTC] round=426 saved=3 symbols
+[01:53:02 UTC] round=432 saved=3 symbols
+[01:55:11 UTC] round=438 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[01:58:28 UTC] round=444 saved=3 symbols
+[02:00:39 UTC] round=450 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[02:04:20 UTC] round=456 saved=3 symbols
+[02:06:24 UTC] round=462 saved=3 symbols
+[02:08:15 UTC] round=468 saved=3 symbols
+[02:10:24 UTC] round=474 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[02:12:57 UTC] round=480 saved=3 symbols
+[02:14:46 UTC] round=486 saved=3 symbols
+[02:16:36 UTC] round=492 saved=3 symbols
+[02:18:27 UTC] round=498 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[02:21:26 UTC] round=504 saved=3 symbols
+[02:23:17 UTC] round=510 saved=3 symbols
+[02:25:18 UTC] round=516 saved=3 symbols
+[02:27:21 UTC] round=522 saved=3 symbols
+[02:29:10 UTC] round=528 saved=3 symbols
+[02:31:01 UTC] round=534 saved=3 symbols
+[02:32:50 UTC] round=540 saved=3 symbols
+[02:34:38 UTC] round=546 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[02:37:39 UTC] round=552 saved=3 symbols
+[02:39:33 UTC] round=558 saved=3 symbols
+[02:41:30 UTC] round=564 saved=3 symbols
+[02:44:15 UTC] round=570 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error timed out>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[02:53:02 UTC] round=576 saved=3 symbols
+[02:54:54 UTC] round=582 saved=3 symbols
+[02:56:40 UTC] round=588 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[02:59:45 UTC] round=594 saved=3 symbols
+[03:01:31 UTC] round=600 saved=3 symbols
+[WARN] round failed (retrying in 10s): [Errno 104] Connection reset by peer
+[03:03:35 UTC] round=606 saved=3 symbols
+[03:05:27 UTC] round=612 saved=3 symbols
+[03:07:17 UTC] round=618 saved=3 symbols
+[03:09:08 UTC] round=624 saved=3 symbols
+[03:11:02 UTC] round=630 saved=3 symbols
+[03:12:53 UTC] round=636 saved=3 symbols
+[03:14:45 UTC] round=642 saved=3 symbols
+[03:16:35 UTC] round=648 saved=3 symbols
+[03:18:25 UTC] round=654 saved=3 symbols
+[03:20:15 UTC] round=660 saved=3 symbols
+[03:22:10 UTC] round=666 saved=3 symbols
+[03:24:03 UTC] round=672 saved=3 symbols
+[03:25:55 UTC] round=678 saved=3 symbols
+[03:27:50 UTC] round=684 saved=3 symbols
+[03:29:43 UTC] round=690 saved=3 symbols
+[03:31:36 UTC] round=696 saved=3 symbols
+[03:33:34 UTC] round=702 saved=3 symbols
+[03:35:23 UTC] round=708 saved=3 symbols
+[03:37:16 UTC] round=714 saved=3 symbols
+[03:39:09 UTC] round=720 saved=3 symbols
+[03:41:02 UTC] round=726 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[03:43:14 UTC] round=732 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[03:46:15 UTC] round=738 saved=3 symbols
+[03:48:04 UTC] round=744 saved=3 symbols
+[03:49:52 UTC] round=750 saved=3 symbols
+[03:51:38 UTC] round=756 saved=3 symbols
+[03:53:29 UTC] round=762 saved=3 symbols
+[03:55:15 UTC] round=768 saved=3 symbols
+[03:57:00 UTC] round=774 saved=3 symbols
+[03:58:46 UTC] round=780 saved=3 symbols
+[04:00:36 UTC] round=786 saved=3 symbols
+[04:02:24 UTC] round=792 saved=3 symbols
+[04:04:14 UTC] round=798 saved=3 symbols
+[04:06:02 UTC] round=804 saved=3 symbols
+[04:07:52 UTC] round=810 saved=3 symbols
+[04:09:40 UTC] round=816 saved=3 symbols
+[04:11:31 UTC] round=822 saved=3 symbols
+[04:13:17 UTC] round=828 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[04:15:41 UTC] round=834 saved=3 symbols
+[04:17:28 UTC] round=840 saved=3 symbols
+[04:19:13 UTC] round=846 saved=3 symbols
+[04:21:01 UTC] round=852 saved=3 symbols
+[04:22:46 UTC] round=858 saved=3 symbols
+[04:24:31 UTC] round=864 saved=3 symbols
+[04:26:17 UTC] round=870 saved=3 symbols
+[04:28:06 UTC] round=876 saved=3 symbols
+[04:30:00 UTC] round=882 saved=3 symbols
+[04:31:58 UTC] round=888 saved=3 symbols
+[04:33:53 UTC] round=894 saved=3 symbols
+[04:35:40 UTC] round=900 saved=3 symbols
+[04:37:27 UTC] round=906 saved=3 symbols
+[04:39:16 UTC] round=912 saved=3 symbols
+[04:41:02 UTC] round=918 saved=3 symbols
+[04:42:50 UTC] round=924 saved=3 symbols
+[04:44:43 UTC] round=930 saved=3 symbols
+[04:46:35 UTC] round=936 saved=3 symbols
+[04:48:23 UTC] round=942 saved=3 symbols
+[04:50:10 UTC] round=948 saved=3 symbols
+[04:52:00 UTC] round=954 saved=3 symbols
+[04:53:45 UTC] round=960 saved=3 symbols
+[04:55:29 UTC] round=966 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 103] Software caused connection abort>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[04:58:12 UTC] round=972 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[05:01:44 UTC] round=978 saved=3 symbols
+[05:03:49 UTC] round=984 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[05:06:23 UTC] round=990 saved=3 symbols
+[05:08:10 UTC] round=996 saved=3 symbols
+[05:09:58 UTC] round=1002 saved=3 symbols
+[05:11:49 UTC] round=1008 saved=3 symbols
+[05:13:38 UTC] round=1014 saved=3 symbols
+[05:15:26 UTC] round=1020 saved=3 symbols
+[05:17:33 UTC] round=1026 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[05:20:38 UTC] round=1032 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[05:23:32 UTC] round=1038 saved=3 symbols
+[05:25:28 UTC] round=1044 saved=3 symbols
+[05:27:22 UTC] round=1050 saved=3 symbols
+[05:29:17 UTC] round=1056 saved=3 symbols
+[05:31:17 UTC] round=1062 saved=3 symbols
+[05:33:19 UTC] round=1068 saved=3 symbols
+[05:35:20 UTC] round=1074 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[05:38:45 UTC] round=1080 saved=3 symbols
+[05:40:49 UTC] round=1086 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[05:43:06 UTC] round=1092 saved=3 symbols
+[05:44:55 UTC] round=1098 saved=3 symbols
+[05:46:51 UTC] round=1104 saved=3 symbols
+[05:48:54 UTC] round=1110 saved=3 symbols
+[05:50:57 UTC] round=1116 saved=3 symbols
+[05:52:53 UTC] round=1122 saved=3 symbols
+[05:54:55 UTC] round=1128 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[06:00:26 UTC] round=1134 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): [Errno 104] Connection reset by peer
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[06:08:22 UTC] round=1140 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): Remote end closed connection without response
+[06:13:06 UTC] round=1146 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[06:17:30 UTC] round=1152 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[06:21:52 UTC] round=1158 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[06:26:48 UTC] round=1164 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[06:32:06 UTC] round=1170 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[06:45:06 UTC] round=1176 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[06:57:10 UTC] round=1182 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): Remote end closed connection without response
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): Remote end closed connection without response
+[WARN] round failed (retrying in 10s): The read operation timed out
+[07:05:50 UTC] round=1188 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[07:16:11 UTC] round=1194 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[07:20:11 UTC] round=1200 saved=3 symbols
+[07:22:24 UTC] round=1206 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[07:24:52 UTC] round=1212 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[07:28:00 UTC] round=1218 saved=3 symbols
+[07:30:15 UTC] round=1224 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[07:33:00 UTC] round=1230 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[07:36:16 UTC] round=1236 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[07:40:19 UTC] round=1242 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[07:43:08 UTC] round=1248 saved=3 symbols
+[07:45:50 UTC] round=1254 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[07:48:57 UTC] round=1260 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[07:52:00 UTC] round=1266 saved=3 symbols
+[07:54:20 UTC] round=1272 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[07:57:45 UTC] round=1278 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[08:00:40 UTC] round=1284 saved=3 symbols
+[08:02:40 UTC] round=1290 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): Remote end closed connection without response
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[08:07:44 UTC] round=1296 saved=3 symbols
+[08:10:01 UTC] round=1302 saved=3 symbols
+[08:12:18 UTC] round=1308 saved=3 symbols
+[08:14:39 UTC] round=1314 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[08:18:08 UTC] round=1320 saved=3 symbols
+[08:20:23 UTC] round=1326 saved=3 symbols
+[08:22:36 UTC] round=1332 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[08:25:28 UTC] round=1338 saved=3 symbols
+[08:27:33 UTC] round=1344 saved=3 symbols
+[08:29:57 UTC] round=1350 saved=3 symbols
+[08:32:11 UTC] round=1356 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[08:36:11 UTC] round=1362 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[08:38:44 UTC] round=1368 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[08:42:25 UTC] round=1374 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[08:45:03 UTC] round=1380 saved=3 symbols
+[08:47:15 UTC] round=1386 saved=3 symbols
+[08:49:32 UTC] round=1392 saved=3 symbols
+[08:51:35 UTC] round=1398 saved=3 symbols
+[08:54:08 UTC] round=1404 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[08:57:20 UTC] round=1410 saved=3 symbols
+[08:59:29 UTC] round=1416 saved=3 symbols
+[09:01:36 UTC] round=1422 saved=3 symbols
+[09:03:57 UTC] round=1428 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[09:06:52 UTC] round=1434 saved=3 symbols
+[09:09:05 UTC] round=1440 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[09:11:41 UTC] round=1446 saved=3 symbols
+[09:13:57 UTC] round=1452 saved=3 symbols
+[09:16:04 UTC] round=1458 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[09:18:47 UTC] round=1464 saved=3 symbols
+[09:21:03 UTC] round=1470 saved=3 symbols
+[09:23:33 UTC] round=1476 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[09:26:24 UTC] round=1482 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[09:29:18 UTC] round=1488 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[09:32:37 UTC] round=1494 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[09:38:13 UTC] round=1500 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[09:42:21 UTC] round=1506 saved=3 symbols
+[09:45:00 UTC] round=1512 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[09:48:00 UTC] round=1518 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[09:50:55 UTC] round=1524 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[09:53:45 UTC] round=1530 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[09:58:15 UTC] round=1536 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[10:01:10 UTC] round=1542 saved=3 symbols
+[10:03:51 UTC] round=1548 saved=3 symbols
+[10:06:12 UTC] round=1554 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[10:09:25 UTC] round=1560 saved=3 symbols
+[10:12:07 UTC] round=1566 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[10:14:45 UTC] round=1572 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[10:18:38 UTC] round=1578 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[10:22:39 UTC] round=1584 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed outStarting live L2/OI/funding collector (every 10s) -> /data/data/com.termux/files/home/scalp-live/hyperflow-desk/data/collected  [Ctrl+C to stop]
+[15:46:06 UTC] round=1 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[15:50:15 UTC] round=6 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[15:58:32 UTC] round=12 saved=3 symbols
+[16:00:38 UTC] round=18 saved=3 symbols
+[16:03:19 UTC] round=24 saved=3 symbols
+[16:06:05 UTC] round=30 saved=3 symbols
+[16:07:55 UTC] round=36 saved=3 symbols
+[16:09:52 UTC] round=42 saved=3 symbols
+[16:12:13 UTC] round=48 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[16:16:09 UTC] round=54 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[16:22:38 UTC] round=60 saved=3 symbols
+[16:24:33 UTC] round=66 saved=3 symbols
+[16:26:47 UTC] round=72 saved=3 symbols
+[16:29:43 UTC] round=78 saved=3 symbols
+[16:32:43 UTC] round=84 saved=3 symbols
+[WARN] round failed (retrying in 10s): [Errno 104] Connection reset by peer
+[WARN] round failed (retrying in 10s): The read operation timed out
+[16:36:52 UTC] round=90 saved=3 symbols
+[16:39:59 UTC] round=96 saved=3 symbols
+[16:42:30 UTC] round=102 saved=3 symbols
+[16:45:24 UTC] round=108 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[16:48:25 UTC] round=114 saved=3 symbols
+[WARN] round failed (retrying in 10s): [Errno 104] Connection reset by peer
+[16:51:52 UTC] round=120 saved=3 symbols
+[16:53:44 UTC] round=126 saved=3 symbols
+[16:55:38 UTC] round=132 saved=3 symbols
+[16:58:02 UTC] round=138 saved=3 symbols
+[17:00:39 UTC] round=144 saved=3 symbols
+[17:03:18 UTC] round=150 saved=3 symbols
+[17:05:34 UTC] round=156 saved=3 symbols
+[17:08:27 UTC] round=162 saved=3 symbols
+[17:11:22 UTC] round=168 saved=3 symbols
+[17:14:11 UTC] round=174 saved=3 symbols
+[17:17:07 UTC] round=180 saved=3 symbols
+[17:19:58 UTC] round=186 saved=3 symbols
+[17:22:45 UTC] round=192 saved=3 symbols
+[17:25:40 UTC] round=198 saved=3 symbols
+[17:28:27 UTC] round=204 saved=3 symbols
+[17:31:17 UTC] round=210 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[17:34:23 UTC] round=216 saved=3 symbols
+[17:37:01 UTC] round=222 saved=3 symbols
+[17:39:33 UTC] round=228 saved=3 symbols
+[17:41:56 UTC] round=234 saved=3 symbols
+[17:44:21 UTC] round=240 saved=3 symbols
+[17:46:47 UTC] round=246 saved=3 symbols
+[17:49:11 UTC] round=252 saved=3 symbols
+[17:51:30 UTC] round=258 saved=3 symbols
+[17:53:57 UTC] round=264 saved=3 symbols
+[17:56:20 UTC] round=270 saved=3 symbols
+[17:58:47 UTC] round=276 saved=3 symbols
+[18:02:06 UTC] round=282 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[18:05:52 UTC] round=288 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[18:09:32 UTC] round=294 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[18:13:37 UTC] round=300 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[18:16:49 UTC] round=306 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[18:20:44 UTC] round=312 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[18:25:01 UTC] round=318 saved=3 symbols
+[18:27:31 UTC] round=324 saved=3 symbols
+[18:29:51 UTC] round=330 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[18:32:56 UTC] round=336 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[18:35:46 UTC] round=342 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[18:39:36 UTC] round=348 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[18:42:43 UTC] round=354 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[18:46:08 UTC] round=360 saved=3 symbols
+[18:48:32 UTC] round=366 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[18:51:59 UTC] round=372 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[18:54:58 UTC] round=378 saved=3 symbols
+[18:57:21 UTC] round=384 saved=3 symbols
+[WARN] round failed (retrying in 10s): [Errno 104] Connection reset by peer
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[19:03:50 UTC] round=390 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[19:07:32 UTC] round=396 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[19:11:51 UTC] round=402 saved=3 symbols
+[19:14:24 UTC] round=408 saved=3 symbols
+[19:17:25 UTC] round=414 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 103] Software caused connection abort>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): [Errno 103] Software caused connection abort
+[19:22:18 UTC] round=420 saved=3 symbols
+[19:24:45 UTC] round=426 saved=3 symbols
+[19:27:37 UTC] round=432 saved=3 symbols
+[19:29:58 UTC] round=438 saved=3 symbols
+[19:32:57 UTC] round=444 saved=3 symbols
+[19:35:36 UTC] round=450 saved=3 symbols
+[19:38:23 UTC] round=456 saved=3 symbols
+[19:42:03 UTC] round=462 saved=3 symbols
+[19:44:43 UTC] round=468 saved=3 symbols
+[19:46:49 UTC] round=474 saved=3 symbols
+[19:48:39 UTC] round=480 saved=3 symbolsStarting live L2/OI/funding collector (every 10s) -> /data/data/com.termux/files/home/scalp-live/hyperflow-desk/data/collected  [Ctrl+C to stop]
+[06:16:06 UTC] round=1 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[06:18:29 UTC] round=6 saved=3 symbols
+[06:20:40 UTC] round=12 saved=3 symbols
+[06:23:01 UTC] round=18 saved=3 symbols
+[06:25:00 UTC] round=24 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[06:27:38 UTC] round=30 saved=3 symbols
+[06:29:38 UTC] round=36 saved=3 symbols
+[06:31:41 UTC] round=42 saved=3 symbols
+[06:33:40 UTC] round=48 saved=3 symbols
+[06:35:38 UTC] round=54 saved=3 symbols
+[06:37:59 UTC] round=60 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[06:42:01 UTC] round=66 saved=3 symbols
+[06:44:24 UTC] round=72 saved=3 symbols
+[06:47:05 UTC] round=78 saved=3 symbols
+[06:49:48 UTC] round=84 saved=3 symbols
+[06:52:13 UTC] round=90 saved=3 symbols
+[06:54:24 UTC] round=96 saved=3 symbols
+[06:56:32 UTC] round=102 saved=3 symbols
+[06:58:44 UTC] round=108 saved=3 symbols
+[07:00:45 UTC] round=114 saved=3 symbols
+[07:02:45 UTC] round=120 saved=3 symbols
+[07:04:38 UTC] round=126 saved=3 symbols
+[07:06:36 UTC] round=132 saved=3 symbols
+[07:09:02 UTC] round=138 saved=3 symbols
+[07:10:58 UTC] round=144 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[07:14:00 UTC] round=150 saved=3 symbols
+[07:15:52 UTC] round=156 saved=3 symbols
+[07:17:44 UTC] round=162 saved=3 symbols
+[07:19:36 UTC] round=168 saved=3 symbols
+[07:21:32 UTC] round=174 saved=3 symbols
+[07:23:31 UTC] round=180 saved=3 symbols
+[07:25:25 UTC] round=186 saved=3 symbols
+[07:27:18 UTC] round=192 saved=3 symbols
+[07:29:09 UTC] round=198 saved=3 symbols
+[07:30:59 UTC] round=204 saved=3 symbols
+[07:32:48 UTC] round=210 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[07:35:32 UTC] round=216 saved=3 symbols
+[07:37:21 UTC] round=222 saved=3 symbols
+[07:39:20 UTC] round=228 saved=3 symbols
+[07:41:15 UTC] round=234 saved=3 symbols
+[07:43:10 UTC] round=240 saved=3 symbols
+[07:45:03 UTC] round=246 saved=3 symbols
+[07:46:57 UTC] round=252 saved=3 symbols
+[07:48:47 UTC] round=258 saved=3 symbols
+[07:50:38 UTC] round=264 saved=3 symbols
+[07:52:29 UTC] round=270 saved=3 symbols
+[WARN] round failed (retrying in 10s): HTTP Error 502: Bad Gateway
+[WARN] round failed (retrying in 10s): HTTP Error 502: Bad Gateway
+[WARN] round failed (retrying in 10s): HTTP Error 502: Bad Gateway
+[WARN] round failed (retrying in 10s): HTTP Error 502: Bad Gateway
+[WARN] round failed (retrying in 10s): HTTP Error 502: Bad Gateway
+[WARN] round failed (retrying in 10s): HTTP Error 502: Bad Gateway
+[WARN] round failed (retrying in 10s): HTTP Error 502: Bad Gateway
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[07:57:58 UTC] round=276 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[08:00:41 UTC] round=282 saved=3 symbols
+[08:03:02 UTC] round=288 saved=3 symbols
+[08:05:57 UTC] round=294 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[08:09:04 UTC] round=300 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[08:11:57 UTC] round=306 saved=3 symbols
+[08:14:11 UTC] round=312 saved=3 symbols
+[08:16:29 UTC] round=318 saved=3 symbols
+[08:19:03 UTC] round=324 saved=3 symbols
+[08:21:36 UTC] round=330 saved=3 symbols
+[08:24:06 UTC] round=336 saved=3 symbols
+[08:26:24 UTC] round=342 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[08:29:03 UTC] round=348 saved=3 symbols
+[08:31:16 UTC] round=354 saved=3 symbols
+[08:33:46 UTC] round=360 saved=3 symbols
+[08:35:49 UTC] round=366 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[08:38:39 UTC] round=372 saved=3 symbols
+[08:40:58 UTC] round=378 saved=3 symbols
+[08:43:07 UTC] round=384 saved=3 symbols
+[08:45:11 UTC] round=390 saved=3 symbols
+[08:47:06 UTC] round=396 saved=3 symbols
+[08:49:13 UTC] round=402 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[08:53:03 UTC] round=408 saved=3 symbols
+[08:55:01 UTC] round=414 saved=3 symbols
+[08:57:06 UTC] round=420 saved=3 symbols
+[08:59:05 UTC] round=426 saved=3 symbols
+[09:01:17 UTC] round=432 saved=3 symbols
+[09:03:23 UTC] round=438 saved=3 symbols
+[09:05:21 UTC] round=444 saved=3 symbols
+[09:07:16 UTC] round=450 saved=3 symbols
+[09:09:17 UTC] round=456 saved=3 symbols
+[09:11:18 UTC] round=462 saved=3 symbols
+[09:13:15 UTC] round=468 saved=3 symbols
+[09:15:21 UTC] round=474 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[09:19:28 UTC] round=480 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[09:22:56 UTC] round=486 saved=3 symbols
+[09:26:06 UTC] round=492 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[09:29:52 UTC] round=498 saved=3 symbols
+[09:32:44 UTC] round=504 saved=3 symbols
+[09:35:39 UTC] round=510 saved=3 symbols
+[09:38:25 UTC] round=516 saved=3 symbols
+[09:41:30 UTC] round=522 saved=3 symbols
+[09:44:30 UTC] round=528 saved=3 symbols
+[09:47:19 UTC] round=534 saved=3 symbols
+[09:49:59 UTC] round=540 saved=3 symbols
+[09:52:27 UTC] round=546 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[09:55:43 UTC] round=552 saved=3 symbols
+[10:00:32 UTC] round=558 saved=3 symbols
+[10:02:55 UTC] round=564 saved=3 symbols
+[10:06:22 UTC] round=570 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[10:09:39 UTC] round=576 saved=3 symbols
+[10:12:06 UTC] round=582 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[10:15:24 UTC] round=588 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[10:20:38 UTC] round=594 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error timed out>
+[10:23:59 UTC] round=600 saved=3 symbols
+[10:26:33 UTC] round=606 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[10:29:29 UTC] round=612 saved=3 symbols
+[10:32:03 UTC] round=618 saved=3 symbols
+[10:34:14 UTC] round=624 saved=3 symbols
+[10:36:35 UTC] round=630 saved=3 symbols
+[10:38:47 UTC] round=636 saved=3 symbols
+[10:41:31 UTC] round=642 saved=3 symbols
+[10:43:47 UTC] round=648 saved=3 symbols
+[10:46:24 UTC] round=654 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[10:49:54 UTC] round=660 saved=3 symbols
+[10:52:10 UTC] round=666 saved=3 symbols
+[10:54:19 UTC] round=672 saved=3 symbols
+[10:56:43 UTC] round=678 saved=3 symbols
+[10:58:53 UTC] round=684 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[11:01:41 UTC] round=690 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[11:04:39 UTC] round=696 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[11:07:54 UTC] round=702 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[11:11:31 UTC] round=708 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[WARN] round failed (retrying in 10s): [Errno 103] Software caused connection abort
+[11:21:32 UTC] round=714 saved=3 symbols
+[11:23:44 UTC] round=720 saved=3 symbols
+[11:26:04 UTC] round=726 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[11:29:27 UTC] round=732 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[11:32:30 UTC] round=738 saved=3 symbols
+[WARN] round failed (retrying in 10s): [Errno 104] Connection reset by peer
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 103] Software caused connection abort>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[11:36:53 UTC] round=744 saved=3 symbols
+[11:39:36 UTC] round=750 saved=3 symbols
+[WARN] round failed (retrying in 10s): [Errno 103] Software caused connection abort
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[11:47:25 UTC] round=756 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[11:53:16 UTC] round=762 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[11:57:59 UTC] round=768 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[12:04:28 UTC] round=774 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[12:10:21 UTC] round=780 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[12:14:16 UTC] round=786 saved=3 symbols
+[WARN] round failed (retrying in 10s): [Errno 103] Software caused connection abort
+[WARN] round failed (retrying in 10s): Remote end closed connection without response
+[WARN] round failed (retrying in 10s): Remote end closed connection without response
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): [Errno 103] Software caused connection abort
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[12:25:26 UTC] round=792 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[12:32:39 UTC] round=798 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): [Errno 103] Software caused connection abort
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 103] Software caused connection abort>
+[12:43:15 UTC] round=804 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[12:48:19 UTC] round=810 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[12:58:56 UTC] round=816 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 103] Software caused connection abort>
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 103] Software caused connection abort>
+[WARN] round failed (retrying in 10s): [Errno 103] Software caused connection abort
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[WARN] round failed (retrying in 10s): [Errno 103] Software caused connection abort
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 7] No address associated with hostname>
+[13:04:21 UTC] round=822 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 103] Software caused connection abort>Starting live L2/OI/funding collector (every 10s) -> /data/data/com.termux/files/home/scalp-live/hyperflow-desk/data/collected  [Ctrl+C to stop]
+[19:01:11 UTC] round=1 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[19:04:16 UTC] round=6 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[19:09:04 UTC] round=12 saved=3 symbols
+[19:11:37 UTC] round=18 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): The read operation timed out
+[19:16:49 UTC] round=24 saved=3 symbols
+[19:19:17 UTC] round=30 saved=3 symbols
+[19:21:21 UTC] round=36 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[19:25:16 UTC] round=42 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[19:28:45 UTC] round=48 saved=3 symbols
+[19:31:14 UTC] round=54 saved=3 symbols
+[19:33:34 UTC] round=60 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[19:36:37 UTC] round=66 saved=3 symbols
+[19:39:14 UTC] round=72 saved=3 symbols
+[19:41:54 UTC] round=78 saved=3 symbols
+[19:44:23 UTC] round=84 saved=3 symbols
+[19:46:44 UTC] round=90 saved=3 symbols
+[19:49:06 UTC] round=96 saved=3 symbols
+[19:51:33 UTC] round=102 saved=3 symbols
+[19:54:05 UTC] round=108 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[19:58:02 UTC] round=114 saved=3 symbols
+[20:00:29 UTC] round=120 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[20:04:53 UTC] round=126 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[20:08:04 UTC] round=132 saved=3 symbols
+[20:11:29 UTC] round=138 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[20:14:50 UTC] round=144 saved=3 symbols
+[20:17:10 UTC] round=150 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[20:21:39 UTC] round=156 saved=3 symbols
+[20:24:18 UTC] round=162 saved=3 symbols
+[20:26:22 UTC] round=168 saved=3 symbols
+[20:28:10 UTC] round=174 saved=3 symbols
+[20:30:07 UTC] round=180 saved=3 symbols
+[20:31:56 UTC] round=186 saved=3 symbols
+[20:33:59 UTC] round=192 saved=3 symbols
+[20:35:48 UTC] round=198 saved=3 symbols
+[20:38:22 UTC] round=204 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[20:40:43 UTC] round=210 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[20:44:55 UTC] round=216 saved=3 symbols
+[20:46:46 UTC] round=222 saved=3 symbols
+[20:48:37 UTC] round=228 saved=3 symbols
+[20:50:25 UTC] round=234 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[20:53:44 UTC] round=240 saved=3 symbols
+[20:55:40 UTC] round=246 saved=3 symbols
+[20:57:50 UTC] round=252 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[21:00:40 UTC] round=258 saved=3 symbols
+[21:02:40 UTC] round=264 saved=3 symbols
+[21:04:43 UTC] round=270 saved=3 symbols
+[21:06:45 UTC] round=276 saved=3 symbols
+[21:08:57 UTC] round=282 saved=3 symbols
+[21:10:59 UTC] round=288 saved=3 symbols
+[21:13:09 UTC] round=294 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error _ssl.c:1015: The handshake operation timed out>
+[21:15:59 UTC] round=300 saved=3 symbols
+[21:19:00 UTC] round=306 saved=3 symbols
+[21:21:06 UTC] round=312 saved=3 symbols
+[21:23:00 UTC] round=318 saved=3 symbols
+[21:24:59 UTC] round=324 saved=3 symbols
+[21:27:09 UTC] round=330 saved=3 symbols
+[21:29:08 UTC] round=336 saved=3 symbols
+[21:31:13 UTC] round=342 saved=3 symbols
+[21:33:07 UTC] round=348 saved=3 symbols
+[21:35:34 UTC] round=354 saved=3 symbols
+[21:37:51 UTC] round=360 saved=3 symbols
+[21:40:12 UTC] round=366 saved=3 symbols
+[21:42:05 UTC] round=372 saved=3 symbols
+[21:43:53 UTC] round=378 saved=3 symbols
+[21:45:56 UTC] round=384 saved=3 symbols
+[21:48:48 UTC] round=390 saved=3 symbols
+[21:50:47 UTC] round=396 saved=3 symbols
+[21:52:42 UTC] round=402 saved=3 symbols
+[21:54:52 UTC] round=408 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[WARN] round failed (retrying in 10s): The read operation timed out
+[21:57:48 UTC] round=414 saved=3 symbols
+[21:59:35 UTC] round=420 saved=3 symbols
+[22:01:30 UTC] round=426 saved=3 symbols
+[22:03:38 UTC] round=432 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[22:06:17 UTC] round=438 saved=3 symbols
+[22:08:06 UTC] round=444 saved=3 symbols
+[22:09:59 UTC] round=450 saved=3 symbols
+[22:12:05 UTC] round=456 saved=3 symbols
+[22:13:55 UTC] round=462 saved=3 symbols
+[22:15:53 UTC] round=468 saved=3 symbols
+[22:17:56 UTC] round=474 saved=3 symbols
+[22:19:55 UTC] round=480 saved=3 symbols
+[22:21:54 UTC] round=486 saved=3 symbols
+[22:23:49 UTC] round=492 saved=3 symbols
+[22:25:52 UTC] round=498 saved=3 symbols
+[22:27:56 UTC] round=504 saved=3 symbols
+[22:29:53 UTC] round=510 saved=3 symbols
+[22:31:46 UTC] round=516 saved=3 symbols
+[22:33:54 UTC] round=522 saved=3 symbols
+[22:35:46 UTC] round=528 saved=3 symbols
+[22:37:42 UTC] round=534 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[22:40:22 UTC] round=540 saved=3 symbols
+[22:42:17 UTC] round=546 saved=3 symbols
+[22:44:14 UTC] round=552 saved=3 symbols
+[22:46:08 UTC] round=558 saved=3 symbols
+[22:48:01 UTC] round=564 saved=3 symbols
+[22:49:54 UTC] round=570 saved=3 symbols
+[22:51:50 UTC] round=576 saved=3 symbols
+[22:53:41 UTC] round=582 saved=3 symbols
+[22:55:36 UTC] round=588 saved=3 symbols
+[22:57:36 UTC] round=594 saved=3 symbols
+[WARN] round failed (retrying in 10s): <urlopen error [Errno 104] Connection reset by peer>
+[22:59:56 UTC] round=600 saved=3 symbols
+[23:01:54 UTC] round=606 saved=3 symbols
+[23:03:55 UTC] round=612 saved=3 symbols
+[23:05:50 UTC] round=618 saved=3 symbols
+[23:07:47 UTC] round=624 saved=3 symbols
+[23:09:43 UTC] round=630 saved=3 symbols
+[23:11:36 UTC] round=636 saved=3 symbols
+[23:13:29 UTC] round=642 saved=3 symbols
+[23:15:25 UTC] round=648 saved=3 symbols
+[23:17:21 UTC] round=654 saved=3 symbols
+[23:19:18 UTC] round=660 saved=3 symbols
+[23:21:16 UTC] round=666 saved=3 symbols
+[23:23:08 UTC] round=672 saved=3 symbols
+[23:24:59 UTC] round=678 saved=3 symbols
+[23:26:53 UTC] round=684 saved=3 symbols
+[23:28:45 UTC] round=690 saved=3 symbols
+[23:30:34 UTC] round=696 saved=3 symbols
+[23:32:24 UTC] round=702 saved=3 symbols
+[23:34:22 UTC] round=708 saved=3 symbols
+[23:36:13 UTC] round=714 saved=3 symbols
+[23:38:11 UTC] round=720 saved=3 symbols
+[23:40:07 UTC] round=726 saved=3 symbols
+[23:42:29 UTC] round=732 saved=3 symbols
+[23:44:35 UTC] round=738 saved=3 symbols
+[23:46:36 UTC] round=744 saved=3 symbols
+[23:48:33 UTC] round=750 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[23:51:30 UTC] round=756 saved=3 symbols
+[23:53:39 UTC] round=762 saved=3 symbols
+[23:56:00 UTC] round=768 saved=3 symbols
+[23:58:09 UTC] round=774 saved=3 symbols
+[00:00:17 UTC] round=780 saved=3 symbols
+[00:02:28 UTC] round=786 saved=3 symbols
+[00:04:26 UTC] round=792 saved=3 symbols
+[00:06:20 UTC] round=798 saved=3 symbols
+[00:08:13 UTC] round=804 saved=3 symbols
+[00:10:07 UTC] round=810 saved=3 symbols
+[WARN] round failed (retrying in 10s): The read operation timed out
+[00:12:38 UTC] round=816 saved=3 symbols
+[00:14:33 UTC] round=822 saved=3 symbols
+[00:16:26 UTC] round=828 saved=3 symbols
+[00:18:26 UTC] round=834 saved=3 symbols

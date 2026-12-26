@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مغز سوم — sessionهای مشاهدهٔ بیت‌یونیکس</title>
+<script src="/theme-boot.js"></script>
+<style>
+  :root {
+    --bg: #0e1117; --panel: #171c26; --panel2: #141a25; --border: #262d3b;
+    --text: #e6e6e6; --muted: #9aa4b2; --green-bg: #164227; --green-fg: #7ee2a8;
+    --amber-bg: #3a2c14; --amber-fg: #f5c26b; --blue-bg: #1b2740; --blue-fg: #8ab4f8;
+    color-scheme: dark;
+  }
+  /* ==== سه حالت پوسته (درخواست کاربر): سیاه / روشن / خاکستری ==== */
+  html[data-theme="light"] {
+    --bg: #f7f2e8; --panel: #fffdf7; --panel2: #efe8da; --border: #c3ccd8;
+    --text: #1c2733; --muted: #55657a; --green-bg: #d8f0e0; --green-fg: #157a3c;
+    --amber-bg: #f6ecd4; --amber-fg: #8a6100; --blue-bg: #dde7f8; --blue-fg: #1c56c4;
+    color-scheme: light;
+  }
+  html[data-theme="gray"] {
+    --bg: #383e47; --panel: #434a55; --panel2: #4a515b; --border: #5b6673;
+    --text: #f0f3f7; --muted: #b8c2cf; --green-bg: #2c5238; --green-fg: #8fe6b0;
+    --amber-bg: #554626; --amber-fg: #f5cf8b; --blue-bg: #33415c; --blue-fg: #a8c6f5;
+    color-scheme: dark;
+  }
+  body { font-family: system-ui, Tahoma, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; font-size: 16px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: .95rem; margin-bottom: 14px; }
+  .cards { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; min-width: 130px; }
+  .card b { display: block; font-size: 1.35rem; }
+  .card span { color: var(--muted); font-size: .9rem; }
+  .filters { margin: 10px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  select, button { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-family: inherit; font-size: .95rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--bg); font-size: .92rem; }
+  tr:hover { background: var(--panel2); cursor: pointer; }
+  .tag { padding: 3px 10px; border-radius: 999px; font-size: .85rem; }
+  .OPEN { background: var(--green-bg); color: var(--green-fg); }
+  .CLOSED { background: var(--amber-bg); color: var(--amber-fg); }
+  .outcome { background: var(--blue-bg); color: var(--blue-fg); }
+  .mono { font-variant-numeric: tabular-nums; direction: ltr; }
+  #detail { margin-top: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: none; }
+  #detail h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  .empty { color: var(--muted); padding: 18px; text-align: center; }
+  .theme-btns { display: inline-flex; gap: 4px; }
+  .theme-btns button { padding: 6px 10px; font-size: 1.05rem; }
+  .theme-btns button.active { border-color: var(--blue-fg); color: var(--blue-fg); }
+
+  .build-badge { display: inline-block; padding: 2px 10px; border: 1px dashed var(--border); border-radius: 10px; color: var(--muted); font-size: .82rem; margin-left: 6px; }
+  html[data-font="small"] body { font-size: 15px; }
+  html[data-font="normal"] body { font-size: 17px; } html[data-font="normal"] table { font-size: 15.5px; }
+  html[data-font="large"] body { font-size: 19px; }
+  html[data-font="large"] table { font-size: 17px; }
+  html[data-font="large"] th, html[data-font="large"] td { padding: 11px 12px; }
+  html[data-font="large"] h1 { font-size: 1.55rem; }
+</style>
+</head>
+<body>
+  <h1>🧠 مغز سوم — مشاهدهٔ بیت‌یونیکس (سایه؛ هرگز سفارش)</h1>
+  <div class="sub"><span class="badge build-badge">build 2026-12-18.9</span> API-first: این صفحه فقط <span class="mono">/api/b3/*</span> را می‌خواند — هر اپ آینده (موبایل) از همان API استفاده می‌کند.</div>
+
+  <div class="cards" id="cards">
+    <div class="card"><b id="openCount">—</b><span>session باز</span></div>
+    <div class="card"><b id="closedCount">—</b><span>session بسته</span></div>
+    <div class="card"><b id="deltaMean">—</b><span>میانگین delta P&L (%)</span></div>
+    <div class="card"><b id="enabledFlag">—</b><span>وضعیت</span></div>
+  </div>
+
+  <div class="filters">
+    <label for="status">وضعیت:</label>
+    <select id="status">
+      <option value="">همه</option>
+      <option value="OPEN">باز</option>
+      <option value="CLOSED">بسته</option>
+    </select>
+    <button id="btnLoadSessions">↻ بارگذاری</button>
+    <span class="theme-btns">
+      <button id="th-dark" data-set-theme="dark" title="پوسته سیاه">🌑 سیاه</button>
+      <button id="th-light" data-set-theme="light" title="پوسته شیری">☀️ شیری</button>
+      <button id="th-gray" data-set-theme="gray" title="پوسته خاکستری">🌫 خاکستری</button>
+    </span>
+  </div>
+
+  <table>
+    <thead><tr>
+      <th>#</th><th>نماد</th><th>جهت</th><th>مبدأ</th><th>الگو</th>
+      <th>تصمیم خروج</th><th>نتیجه</th><th>delta P&L</th><th>وضعیت</th>
+    </tr></thead>
+    <tbody id="rows"><tr><td colspan="9" class="empty">در حال بارگذاری…</td></tr></tbody>
+  </table>
+
+  <h1 style="margin-top:22px">🔗 روابط بین‌مغزی — «کدام الگوی کدام مغز ← چه پاسخی در بیت‌یونیکس»</h1>
+  <div class="sub">نرخ‌ها با فاصلهٔ اطمینان ویلسون ۹۵٪؛ نمونه‌های کوچک (n&lt;12) فقط «کاندیدا» هستند، هرگز اثبات‌شده.</div>
+  <div class="filters">
+    <label for="minN">حداقل session:</label>
+    <select id="minN">
+      <option value="0">همه</option>
+      <option value="5">≥ 5</option>
+      <option value="12">≥ 12</option>
+    </select>
+    <button id="btnLoadRelations">↻ بارگذاری</button>
+  </div>
+  <table>
+    <thead><tr>
+      <th>مغز مبدأ</th><th>الگو</th><th>نمونه</th><th>موافق</th><th>مخالف</th>
+      <th>بی‌پاسخ</th><th>هر حرکتی</th><th>نرخ مطلوب</th><th>CI 95%</th>
+      <th>delta P&L میانگین</th><th>هشدار</th>
+    </tr></thead>
+    <tbody id="relRows"><tr><td colspan="11" class="empty">در حال بارگذاری…</td></tr></tbody>
+  </table>
+
+  <div id="detail">
+    <h2 id="detailTitle"></h2>
+    <div id="detailBody" class="mono" style="direction:ltr;text-align:left;font-size:.78rem"></div>
+  </div>
+
+<script src="/b3.js"></script>
+</body>
+</html>

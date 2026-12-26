@@ -1,0 +1,10 @@
+{
+  "name": "HyperFlow Desk (PAPER)",
+  "short_name": "HyperFlow",
+  "description": "Multi-user PAPER/SHADOW analytics & isolated wallets dashboard",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090e1a",
+  "theme_color": "#0b1220",
+  "orientation": "portrait-primary"
+}

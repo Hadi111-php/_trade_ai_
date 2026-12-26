@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ورود | HyperFlow Desk (PAPER)</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0b1220" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at top, #13203b, #090e1a 65%);
+      color: #e6edf7; font-family: system-ui, -apple-system, sans-serif; padding: 16px;
+    }
+    .card {
+      width: 100%; max-width: 390px; background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 16px; padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 6px; font-size: 21px; }
+    p.sub { margin: 0 0 18px; color: #94a3b8; font-size: 13px; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin: 12px 0 5px; }
+    input {
+      width: 100%; padding: 11px 12px; border-radius: 10px; font-size: 15px;
+      border: 1px solid rgba(148, 163, 184, 0.28); background: #0f172a; color: #f8fafc;
+    }
+    input:focus { outline: none; border-color: #38bdf8; }
+    button {
+      width: 100%; margin-top: 18px; padding: 12px; border: 0; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; font-size: 15px;
+      font-weight: 600; cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .err {
+      margin-top: 12px; padding: 9px 11px; border-radius: 9px; font-size: 13px;
+      background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.32);
+      display: none;
+    }
+    .foot { margin-top: 16px; font-size: 11px; color: #64748b; text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">PAPER / SHADOW ONLY</span>
+    <h1>HyperFlow Desk</h1>
+    <p class="sub">ورود امن به پنل چندکاربره و کیف پول‌های مجزای آزمایشی</p>
+    <form id="loginForm" autocomplete="on">
+      <label for="username">نام کاربری</label>
+      <input id="username" name="username" type="text" required autocomplete="username" placeholder="admin" />
+      <label for="password">رمز عبور</label>
+      <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••" />
+      <button id="submitBtn" type="submit">ورود</button>
+      <div id="errBox" class="err" role="alert"></div>
+    </form>
+    <p class="foot">کیف پول‌های واقعی غیرفعال هستند (live_enabled = false).</p>
+  </main>
+  <script src="/login.js"></script>
+</body>
+</html>

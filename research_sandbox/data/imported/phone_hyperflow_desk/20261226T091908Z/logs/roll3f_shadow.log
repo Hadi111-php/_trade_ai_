@@ -1,0 +1,240 @@
+[21:50:57 UTC] live paper round=1 modes=C,D,2F applied_to_live=False
+[21:56:16 UTC] live paper round=1 modes=C,D,2F applied_to_live=False
+[22:11:21 UTC] live paper round=2 modes=C,D,2F applied_to_live=False
+[22:26:29 UTC] live paper round=3 modes=C,D,2F applied_to_live=False
+[22:41:39 UTC] live paper round=4 modes=C,D,2F applied_to_live=False
+[22:56:49 UTC] live paper round=5 modes=C,D,2F applied_to_live=False
+[23:11:56 UTC] live paper round=6 modes=C,D,2F applied_to_live=False
+[23:27:17 UTC] live paper round=7 modes=C,D,2F applied_to_live=False
+[23:42:35 UTC] live paper round=8 modes=C,D,2F applied_to_live=False
+[23:57:45 UTC] live paper round=9 modes=C,D,2F applied_to_live=False
+[00:13:14 UTC] live paper round=10 modes=C,D,2F applied_to_live=False
+[00:28:23 UTC] live paper round=11 modes=C,D,2F applied_to_live=False
+[00:43:35 UTC] live paper round=12 modes=C,D,2F applied_to_live=False
+[00:58:45 UTC] live paper round=13 modes=C,D,2F applied_to_live=False
+[01:14:17 UTC] live paper round=14 modes=C,D,2F applied_to_live=False
+[01:29:28 UTC] live paper round=15 modes=C,D,2F applied_to_live=False
+{"status": "NETWORK_UNREACHABLE", "applied_to_live": false, "error": "<urlopen error [Errno 104] Connection reset by peer>"}
+{"status": "NETWORK_UNREACHABLE", "applied_to_live": false, "error": "The read operation timed out"}
+[13:51:52 UTC] live paper round=1 modes=C,D,2F applied_to_live=False
+[14:07:56 UTC] live paper round=1 modes=C,D,2F applied_to_live=False
+[14:21:09 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[14:27:06 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[14:32:26 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[14:47:48 UTC] live paper round=2 ok=3/3 modes=C,D,2F applied_to_live=False
+[15:02:56 UTC] live paper round=3 ok=3/3 modes=C,D,2F applied_to_live=False
+[15:18:03 UTC] live paper round=4 ok=3/3 modes=C,D,2F applied_to_live=False
+[15:20:55 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[15:30:46 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[15:45:53 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[16:01:00 UTC] live paper round=2 ok=3/3 modes=C,D,2F applied_to_live=False
+[16:16:14 UTC] BTC NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[16:17:12 UTC] live paper round=3 ok=2/3 modes=C,D,2F applied_to_live=False
+[16:32:24 UTC] live paper round=4 ok=3/3 modes=C,D,2F applied_to_live=False
+[16:47:39 UTC] live paper round=5 ok=3/3 modes=C,D,2F applied_to_live=False
+[17:02:50 UTC] live paper round=6 ok=3/3 modes=C,D,2F applied_to_live=False
+[17:17:58 UTC] live paper round=7 ok=3/3 modes=C,D,2F applied_to_live=False
+[17:33:18 UTC] live paper round=8 ok=3/3 modes=C,D,2F applied_to_live=False
+[17:48:29 UTC] live paper round=9 ok=3/3 modes=C,D,2F applied_to_live=False
+[18:03:40 UTC] BTC NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[18:03:51 UTC] ETH NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[18:03:53 UTC] live paper round=10 ok=1/3 modes=C,D,2F applied_to_live=False
+[18:19:01 UTC] live paper round=11 ok=3/3 modes=C,D,2F applied_to_live=False
+[18:34:08 UTC] live paper round=12 ok=3/3 modes=C,D,2F applied_to_live=False
+[18:49:18 UTC] live paper round=13 ok=3/3 modes=C,D,2F applied_to_live=False
+[19:04:28 UTC] live paper round=14 ok=3/3 modes=C,D,2F applied_to_live=False
+[19:19:50 UTC] ETH NETWORK_RETRY: The read operation timed out
+[19:19:52 UTC] live paper round=15 ok=2/3 modes=C,D,2F applied_to_live=False
+[19:35:01 UTC] live paper round=16 ok=3/3 modes=C,D,2F applied_to_live=False
+[19:50:09 UTC] live paper round=17 ok=3/3 modes=C,D,2F applied_to_live=False
+[20:00:40 UTC] BTC NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[20:01:21 UTC] live paper round=1 ok=2/3 modes=C,D,2F applied_to_live=False
+[20:17:05 UTC] ETH NETWORK_RETRY: The read operation timed out
+[20:17:17 UTC] SOL NETWORK_RETRY: The read operation timed out
+[20:17:17 UTC] live paper round=2 ok=1/3 modes=C,D,2F applied_to_live=False
+[20:32:39 UTC] live paper round=3 ok=3/3 modes=C,D,2F applied_to_live=False
+[20:47:57 UTC] BTC NETWORK_RETRY: The read operation timed out
+[20:48:10 UTC] ETH NETWORK_RETRY: The read operation timed out
+[20:48:21 UTC] live paper round=4 ok=1/3 modes=C,D,2F applied_to_live=False
+[21:03:29 UTC] live paper round=5 ok=3/3 modes=C,D,2F applied_to_live=False
+[21:18:35 UTC] live paper round=6 ok=3/3 modes=C,D,2F applied_to_live=False
+[21:33:42 UTC] live paper round=7 ok=3/3 modes=C,D,2F applied_to_live=False
+[21:48:57 UTC] live paper round=8 ok=3/3 modes=C,D,2F applied_to_live=False
+[22:04:03 UTC] live paper round=9 ok=3/3 modes=C,D,2F applied_to_live=False
+[22:19:08 UTC] live paper round=10 ok=3/3 modes=C,D,2F applied_to_live=False
+[22:34:18 UTC] live paper round=11 ok=3/3 modes=C,D,2F applied_to_live=False
+[22:49:24 UTC] live paper round=12 ok=3/3 modes=C,D,2F applied_to_live=False
+[23:04:34 UTC] live paper round=13 ok=3/3 modes=C,D,2F applied_to_live=False
+[23:19:45 UTC] live paper round=14 ok=3/3 modes=C,D,2F applied_to_live=False
+[23:34:51 UTC] live paper round=15 ok=3/3 modes=C,D,2F applied_to_live=False
+[23:49:57 UTC] live paper round=16 ok=3/3 modes=C,D,2F applied_to_live=False
+[00:05:10 UTC] ETH NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[00:05:12 UTC] live paper round=17 ok=2/3 modes=C,D,2F applied_to_live=False
+[00:30:32 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[00:45:46 UTC] live paper round=2 ok=3/3 modes=C,D,2F applied_to_live=False
+[01:00:54 UTC] live paper round=3 ok=3/3 modes=C,D,2F applied_to_live=False
+[01:16:00 UTC] live paper round=4 ok=3/3 modes=C,D,2F applied_to_live=False
+[01:31:07 UTC] live paper round=5 ok=3/3 modes=C,D,2F applied_to_live=False
+[01:46:14 UTC] live paper round=6 ok=3/3 modes=C,D,2F applied_to_live=False
+[02:01:19 UTC] live paper round=7 ok=3/3 modes=C,D,2F applied_to_live=False
+[02:16:34 UTC] live paper round=8 ok=3/3 modes=C,D,2F applied_to_live=False
+[02:31:40 UTC] live paper round=9 ok=3/3 modes=C,D,2F applied_to_live=False
+[02:46:30 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[03:01:35 UTC] live paper round=2 ok=3/3 modes=C,D,2F applied_to_live=False
+[03:11:14 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[03:26:24 UTC] live paper round=2 ok=3/3 modes=C,D,2F applied_to_live=False
+[03:41:30 UTC] live paper round=3 ok=3/3 modes=C,D,2F applied_to_live=False
+[03:56:37 UTC] live paper round=4 ok=3/3 modes=C,D,2F applied_to_live=False
+[04:11:43 UTC] live paper round=5 ok=3/3 modes=C,D,2F applied_to_live=False
+[04:26:48 UTC] live paper round=6 ok=3/3 modes=C,D,2F applied_to_live=False
+[04:41:54 UTC] live paper round=7 ok=3/3 modes=C,D,2F applied_to_live=False
+[04:57:03 UTC] live paper round=8 ok=3/3 modes=C,D,2F applied_to_live=False
+[05:12:09 UTC] live paper round=9 ok=3/3 modes=C,D,2F applied_to_live=False
+[05:27:14 UTC] live paper round=10 ok=3/3 modes=C,D,2F applied_to_live=False
+[05:42:46 UTC] ETH NETWORK_RETRY: The read operation timed out
+[05:42:51 UTC] live paper round=11 ok=2/3 modes=C,D,2F applied_to_live=False
+[05:57:57 UTC] live paper round=12 ok=3/3 modes=C,D,2F applied_to_live=False
+[06:13:02 UTC] live paper round=13 ok=3/3 modes=C,D,2F applied_to_live=False
+[06:16:04 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[06:31:10 UTC] live paper round=2 ok=3/3 modes=C,D,2F applied_to_live=False
+[06:46:24 UTC] live paper round=3 ok=3/3 modes=C,D,2F applied_to_live=False
+[07:01:30 UTC] live paper round=4 ok=3/3 modes=C,D,2F applied_to_live=False
+[07:16:36 UTC] live paper round=5 ok=3/3 modes=C,D,2F applied_to_live=False
+[07:31:42 UTC] live paper round=6 ok=3/3 modes=C,D,2F applied_to_live=False
+[07:46:48 UTC] live paper round=7 ok=3/3 modes=C,D,2F applied_to_live=False
+[08:02:02 UTC] live paper round=8 ok=3/3 modes=C,D,2F applied_to_live=False
+[08:17:16 UTC] live paper round=9 ok=3/3 modes=C,D,2F applied_to_live=False
+[08:32:29 UTC] live paper round=10 ok=3/3 modes=C,D,2F applied_to_live=False
+[08:47:41 UTC] BTC NETWORK_RETRY: The read operation timed out
+[08:47:45 UTC] live paper round=11 ok=2/3 modes=C,D,2F applied_to_live=False
+[09:02:54 UTC] live paper round=12 ok=3/3 modes=C,D,2F applied_to_live=False
+[09:18:10 UTC] live paper round=13 ok=3/3 modes=C,D,2F applied_to_live=False
+[09:33:21 UTC] live paper round=14 ok=3/3 modes=C,D,2F applied_to_live=False
+[09:48:39 UTC] live paper round=15 ok=3/3 modes=C,D,2F applied_to_live=False
+[10:03:47 UTC] live paper round=16 ok=3/3 modes=C,D,2F applied_to_live=False
+[10:19:00 UTC] ETH NETWORK_RETRY: <urlopen error [Errno 104] Connection reset by peer>
+[10:19:05 UTC] live paper round=17 ok=2/3 modes=C,D,2F applied_to_live=False
+[10:34:13 UTC] live paper round=18 ok=3/3 modes=C,D,2F applied_to_live=False
+[10:49:22 UTC] live paper round=19 ok=3/3 modes=C,D,2F applied_to_live=False
+[11:04:45 UTC] live paper round=20 ok=3/3 modes=C,D,2F applied_to_live=False
+[11:20:03 UTC] BTC NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[11:20:31 UTC] ETH NETWORK_RETRY: The read operation timed out
+[11:20:34 UTC] live paper round=21 ok=1/3 modes=C,D,2F applied_to_live=False
+[11:35:59 UTC] live paper round=22 ok=3/3 modes=C,D,2F applied_to_live=False
+[11:51:42 UTC] live paper round=23 ok=3/3 modes=C,D,2F applied_to_live=False
+[12:07:01 UTC] BTC NETWORK_RETRY: The read operation timed out
+[12:07:13 UTC] live paper round=24 ok=2/3 modes=C,D,2F applied_to_live=False
+[12:22:44 UTC] ETH NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[12:22:59 UTC] SOL NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[12:22:59 UTC] live paper round=25 ok=1/3 modes=C,D,2F applied_to_live=False
+[12:38:00 UTC] BTC NETWORK_RETRY: <urlopen error [Errno 103] Software caused connection abort>
+[12:38:07 UTC] SOL NETWORK_RETRY: <urlopen error [Errno 103] Software caused connection abort>
+[12:38:07 UTC] live paper round=26 ok=1/3 modes=C,D,2F applied_to_live=False
+[12:53:19 UTC] BTC NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[12:53:29 UTC] ETH NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[12:53:38 UTC] live paper round=27 ok=1/3 modes=C,D,2F applied_to_live=False
+[13:08:48 UTC] BTC NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[13:08:54 UTC] ETH NETWORK_RETRY: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>
+[13:09:13 UTC] SOL NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[13:09:13 UTC] live paper round=28 ok=0/3 modes=C,D,2F applied_to_live=False
+[13:10:10 UTC] ETH NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[13:10:20 UTC] SOL NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[13:10:20 UTC] live paper round=29 ok=1/3 modes=C,D,2F applied_to_live=False
+[13:25:26 UTC] BTC NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[13:25:40 UTC] live paper round=1 ok=2/3 modes=C,D,2F applied_to_live=False
+[13:37:04 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[13:52:11 UTC] live paper round=2 ok=3/3 modes=C,D,2F applied_to_live=False
+[14:07:18 UTC] live paper round=3 ok=3/3 modes=C,D,2F applied_to_live=False
+[14:20:23 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[14:35:29 UTC] live paper round=2 ok=3/3 modes=C,D,2F applied_to_live=False
+[14:50:42 UTC] live paper round=3 ok=3/3 modes=C,D,2F applied_to_live=False
+[15:05:53 UTC] live paper round=4 ok=3/3 modes=C,D,2F applied_to_live=False
+[15:21:12 UTC] SOL NETWORK_RETRY: The read operation timed out
+[15:21:12 UTC] live paper round=5 ok=2/3 modes=C,D,2F applied_to_live=False
+[15:36:18 UTC] live paper round=6 ok=3/3 modes=C,D,2F applied_to_live=False
+[15:51:25 UTC] live paper round=7 ok=3/3 modes=C,D,2F applied_to_live=False
+[16:06:30 UTC] live paper round=8 ok=3/3 modes=C,D,2F applied_to_live=False
+[16:21:36 UTC] live paper round=9 ok=3/3 modes=C,D,2F applied_to_live=False
+[16:36:43 UTC] live paper round=10 ok=3/3 modes=C,D,2F applied_to_live=False
+[16:51:50 UTC] live paper round=11 ok=3/3 modes=C,D,2F applied_to_live=False
+[17:06:56 UTC] live paper round=12 ok=3/3 modes=C,D,2F applied_to_live=False
+[17:22:02 UTC] live paper round=13 ok=3/3 modes=C,D,2F applied_to_live=False
+[17:31:34 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[17:46:41 UTC] live paper round=2 ok=3/3 modes=C,D,2F applied_to_live=False
+[18:01:47 UTC] live paper round=3 ok=3/3 modes=C,D,2F applied_to_live=False
+[18:10:07 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[18:30:45 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[18:46:14 UTC] ETH NETWORK_RETRY: <urlopen error _ssl.c:1015: The handshake operation timed out>
+[18:46:17 UTC] live paper round=1 ok=2/3 modes=C,D,2F applied_to_live=False
+[19:01:09 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[19:01:34 UTC] live paper round=2 ok=3/3 modes=C,D,2F applied_to_live=False
+[19:16:17 UTC] live paper round=2 ok=3/3 modes=C,D,2F applied_to_live=False
+[19:31:30 UTC] live paper round=3 ok=3/3 modes=C,D,2F applied_to_live=False
+[19:46:39 UTC] live paper round=4 ok=3/3 modes=C,D,2F applied_to_live=False
+[20:01:49 UTC] live paper round=5 ok=3/3 modes=C,D,2F applied_to_live=False
+[20:16:58 UTC] live paper round=6 ok=3/3 modes=C,D,2F applied_to_live=False
+[20:32:06 UTC] live paper round=7 ok=3/3 modes=C,D,2F applied_to_live=False
+[20:47:13 UTC] live paper round=8 ok=3/3 modes=C,D,2F applied_to_live=False
+[21:02:20 UTC] live paper round=9 ok=3/3 modes=C,D,2F applied_to_live=False
+[21:17:29 UTC] live paper round=10 ok=3/3 modes=C,D,2F applied_to_live=False
+[21:32:35 UTC] live paper round=11 ok=3/3 modes=C,D,2F applied_to_live=False
+[21:48:07 UTC] live paper round=12 ok=3/3 modes=C,D,2F applied_to_live=False
+[22:03:14 UTC] live paper round=13 ok=3/3 modes=C,D,2F applied_to_live=False
+[22:18:20 UTC] live paper round=14 ok=3/3 modes=C,D,2F applied_to_live=False
+[22:33:25 UTC] live paper round=15 ok=3/3 modes=C,D,2F applied_to_live=False
+[22:48:31 UTC] live paper round=16 ok=3/3 modes=C,D,2F applied_to_live=False
+[23:03:38 UTC] live paper round=17 ok=3/3 modes=C,D,2F applied_to_live=False
+[23:18:43 UTC] live paper round=18 ok=3/3 modes=C,D,2F applied_to_live=False
+[23:33:50 UTC] live paper round=19 ok=3/3 modes=C,D,2F applied_to_live=False
+[23:48:56 UTC] live paper round=20 ok=3/3 modes=C,D,2F applied_to_live=False
+[00:04:03 UTC] live paper round=21 ok=3/3 modes=C,D,2F applied_to_live=False
+[00:19:10 UTC] live paper round=22 ok=3/3 modes=C,D,2F applied_to_live=False
+[00:34:31 UTC] live paper round=23 ok=3/3 modes=C,D,2F applied_to_live=False
+[00:49:46 UTC] live paper round=24 ok=3/3 modes=C,D,2F applied_to_live=False
+[01:04:51 UTC] live paper round=25 ok=3/3 modes=C,D,2F applied_to_live=False
+[01:19:58 UTC] live paper round=26 ok=3/3 modes=C,D,2F applied_to_live=False
+[01:35:05 UTC] live paper round=27 ok=3/3 modes=C,D,2F applied_to_live=False
+[01:50:18 UTC] live paper round=28 ok=3/3 modes=C,D,2F applied_to_live=False
+[02:05:24 UTC] live paper round=29 ok=3/3 modes=C,D,2F applied_to_live=False
+[02:20:31 UTC] live paper round=30 ok=3/3 modes=C,D,2F applied_to_live=False
+[02:35:36 UTC] live paper round=31 ok=3/3 modes=C,D,2F applied_to_live=False
+[02:46:25 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[03:01:53 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[03:10:09 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[03:25:27 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[03:30:36 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[03:33:51 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[03:34:57 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[03:36:59 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[03:38:49 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[03:42:59 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[04:43:31 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[04:50:30 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[05:07:16 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[05:22:26 UTC] live paper round=2 ok=3/3 modes=C,D,2F applied_to_live=False
+[05:37:34 UTC] live paper round=3 ok=3/3 modes=C,D,2F applied_to_live=False
+[05:52:47 UTC] live paper round=4 ok=3/3 modes=C,D,2F applied_to_live=False
+[06:06:23 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[06:21:29 UTC] live paper round=2 ok=3/3 modes=C,D,2F applied_to_live=False
+[07:07:14 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[07:25:38 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[07:39:21 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[07:42:48 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[07:53:08 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[07:56:19 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[08:02:33 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[08:05:39 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[08:06:33 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[08:10:51 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[08:10:56 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[09:25:48 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[09:31:45 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[09:36:57 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[10:12:37 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[10:15:56 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[10:24:07 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[10:39:15 UTC] live paper round=2 ok=3/3 modes=C,D,2F applied_to_live=False
+[11:16:14 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[11:21:48 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[14:33:49 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False
+[18:53:31 UTC] live paper round=1 ok=3/3 modes=C,D,2F applied_to_live=False

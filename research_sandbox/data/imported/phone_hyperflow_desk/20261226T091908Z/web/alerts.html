@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>هشدار قیمتی صرافی | HyperFlow Desk</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0b1220" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #090e1a; color: #e6edf7;
+      font-family: system-ui, -apple-system, sans-serif; padding: 14px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 14px 16px; background: #111827; border: 1px solid #263248; border-radius: 14px;
+    }
+    h1 { margin: 0; font-size: 19px; }
+    .sub { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+    nav a {
+      color: #93c5fd; text-decoration: none; font-size: 13px; padding: 6px 10px;
+      border-radius: 8px; border: 1px solid #2b3a55; margin-inline-start: 6px;
+    }
+    .card {
+      margin-top: 14px; background: #111827; border: 1px solid #263248;
+      border-radius: 14px; padding: 16px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid #334155;
+      background: #0b1220; color: #f8fafc; font-size: 14px;
+    }
+    .btn {
+      padding: 10px 14px; border: 0; border-radius: 9px; font-weight: 600;
+      cursor: pointer; font-size: 14px; color: #fff; background: #2563eb;
+    }
+    .btn.ok { background: #059669; }
+    .btn.warn { background: #d97706; }
+    .btn.danger { background: #dc2626; padding: 6px 10px; font-size: 12px; }
+    .btn.sm { padding: 6px 10px; font-size: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+    .live-banner {
+      display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #cbd5e1;
+      margin-top: 10px;
+    }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; background: #0b1220; border: 1px solid #2e3c56;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { padding: 9px 6px; border-bottom: 1px solid #1e293b; text-align: right; }
+    th { color: #94a3b8; font-weight: 500; font-size: 12px; }
+    .st-on { color: #34d399; }
+    .st-hit { color: #fbbf24; font-weight: 700; }
+    .toast {
+      position: fixed; bottom: 16px; left: 16px; right: 16px; max-width: 520px; margin: 0 auto;
+      background: #92400e; color: #fef3c7; border: 1px solid #f59e0b; padding: 12px 14px;
+      border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.5); display: none; z-index: 99;
+    }
+    .err { color: #fca5a5; font-size: 13px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>🔔 هشدار قیمتی صرافی (بوق و اعلان)</h1>
+        <div class="sub">بررسی لحظه‌ای قیمت واقعی Bitunix Futures و Hyperliquid — فقط هشدار (بدون معاملهٔ زنده)</div>
+      </div>
+      <nav>
+        <a href="/">داشبورد اصلی</a>
+        <a href="/login">ورود / حساب</a>
+      </nav>
+    </header>
+
+    <section class="card">
+      <div class="row" style="margin-top:0; justify-content:space-between;">
+        <div class="row" style="margin-top:0;">
+          <button id="beepEnableBtn" class="btn ok" type="button">🔊 فعال‌سازی بوق و تست صدا</button>
+          <button id="notifBtn" class="btn warn" type="button">📲 اجازهٔ اعلان مرورگر</button>
+        </div>
+        <span id="statusTxt" class="pill">در حال اتصال به قیمت زنده…</span>
+      </div>
+      <div id="livePrices" class="live-banner"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 10px; font-size:15px;">افزودن هشدار جدید</h2>
+      <form id="alertForm">
+        <div class="grid">
+          <div>
+            <label for="exchange">صرافی</label>
+            <select id="exchange">
+              <option value="BITUNIX_FUTURES">Bitunix Futures</option>
+              <option value="HYPERLIQUID">Hyperliquid</option>
+            </select>
+          </div>
+          <div>
+            <label for="symbol">ارز</label>
+            <input id="symbol" type="text" value="BTC" placeholder="BTC / ETH / SOL" required />
+          </div>
+          <div>
+            <label for="condition">نوع شرط</label>
+            <select id="condition">
+              <option value="inside_range">داخل محدوده (Min تا Max)</option>
+              <option value="above">عبور به بالا (>= Min)</option>
+              <option value="below">عبور به پایین (&lt;= Max)</option>
+            </select>
+          </div>
+          <div id="minWrap">
+            <label for="minPrice">حداقل قیمت (USD)</label>
+            <input id="minPrice" type="number" step="any" placeholder="مثلاً 95000" />
+          </div>
+          <div id="maxWrap">
+            <label for="maxPrice">حداکثر قیمت (USD)</label>
+            <input id="maxPrice" type="number" step="any" placeholder="مثلاً 96000" />
+          </div>
+          <div>
+            <label for="note">یادداشت (اختیاری)</label>
+            <input id="note" type="text" maxlength="160" placeholder="مثلاً محدودهٔ مقاومت" />
+          </div>
+        </div>
+        <div class="row">
+          <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+            <input id="repeat" type="checkbox" style="width:auto;" />
+            تکرار هشدار (هر ۶۰ ثانیه)
+          </label>
+          <button class="btn" type="submit">➕ ذخیرهٔ هشدار</button>
+        </div>
+        <div id="formErr" class="err"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="row" style="margin-top:0; justify-content:space-between;">
+        <h2 style="margin:0; font-size:15px;">لیست هشدارها</h2>
+        <button id="refreshBtn" class="btn sm" type="button">بروزرسانی</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>صرافی</th>
+              <th>ارز</th>
+              <th>شرط / محدوده</th>
+              <th>یادداشت</th>
+              <th>وضعیت</th>
+              <th>تعداد بوق</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="alertsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/alerts.js"></script>
+</body>
+</html>

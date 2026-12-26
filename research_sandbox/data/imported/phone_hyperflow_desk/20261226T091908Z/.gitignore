@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+data/*.sqlite3
+data/*.sqlite3-wal
+data/*.sqlite3-shm
+data/logs/*.jsonl
+data/*.instance-mode
+data/logs/*.instance-mode
+data/live/
