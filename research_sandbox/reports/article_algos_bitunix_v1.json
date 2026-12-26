@@ -1,0 +1,269 @@
+{
+  "applied_to_live": false,
+  "bars_15m_aligned": 11712,
+  "period_split": "train Aug-Sep, val Oct, oos Nov",
+  "series": {
+    "pairz_ETH_vs_BTC": {
+      "config_count": 4,
+      "selected_on_train": {
+        "W": 192,
+        "H": 48
+      },
+      "selected": {
+        "train": {
+          "n": 76,
+          "mean_net_bps": -18.735,
+          "hit": 0.368
+        },
+        "val": {
+          "n": 38,
+          "mean_net_bps": -8.369,
+          "hit": 0.447
+        },
+        "oos": {
+          "n": 48,
+          "mean_net_bps": -14.173,
+          "hit": 0.396
+        }
+      },
+      "decision": "NOT_APPLIED"
+    },
+    "pairz_SOL_vs_BTC": {
+      "config_count": 4,
+      "selected_on_train": {
+        "W": 96,
+        "H": 48
+      },
+      "selected": {
+        "train": {
+          "n": 119,
+          "mean_net_bps": -22.383,
+          "hit": 0.496
+        },
+        "val": {
+          "n": 43,
+          "mean_net_bps": -9.382,
+          "hit": 0.605
+        },
+        "oos": {
+          "n": 47,
+          "mean_net_bps": -13.937,
+          "hit": 0.553
+        }
+      },
+      "decision": "NOT_APPLIED"
+    },
+    "leadlag_BTC_to_ETH": {
+      "config_count": 6,
+      "selected_on_train": {
+        "W": 96,
+        "k": 1.0,
+        "H": 1
+      },
+      "selected": {
+        "train": {
+          "n": 1394,
+          "mean_net_bps": -12.273,
+          "hit": 0.237
+        },
+        "val": {
+          "n": 660,
+          "mean_net_bps": -10.461,
+          "hit": 0.273
+        },
+        "oos": {
+          "n": 661,
+          "mean_net_bps": -10.994,
+          "hit": 0.272
+        }
+      },
+      "decision": "NOT_APPLIED"
+    },
+    "leadlag_BTC_to_SOL": {
+      "config_count": 6,
+      "selected_on_train": {
+        "W": 96,
+        "k": 1.0,
+        "H": 4
+      },
+      "selected": {
+        "train": {
+          "n": 722,
+          "mean_net_bps": -10.251,
+          "hit": 0.375
+        },
+        "val": {
+          "n": 350,
+          "mean_net_bps": -8.77,
+          "hit": 0.434
+        },
+        "oos": {
+          "n": 358,
+          "mean_net_bps": -10.598,
+          "hit": 0.372
+        }
+      },
+      "decision": "NOT_APPLIED"
+    },
+    "meanrev_BTC": {
+      "config_count": 4,
+      "selected_on_train": {
+        "W": 50,
+        "H": 4
+      },
+      "selected": {
+        "train": {
+          "n": 336,
+          "mean_net_bps": -12.69,
+          "hit": 0.36
+        },
+        "val": {
+          "n": 174,
+          "mean_net_bps": -8.863,
+          "hit": 0.431
+        },
+        "oos": {
+          "n": 180,
+          "mean_net_bps": -9.255,
+          "hit": 0.467
+        }
+      },
+      "decision": "NOT_APPLIED"
+    },
+    "momentum_BTC": {
+      "config_count": 4,
+      "selected_on_train": {
+        "L": 16,
+        "H": 16
+      },
+      "selected": {
+        "train": {
+          "n": 365,
+          "mean_net_bps": -5.946,
+          "hit": 0.392
+        },
+        "val": {
+          "n": 186,
+          "mean_net_bps": -11.6,
+          "hit": 0.366
+        },
+        "oos": {
+          "n": 179,
+          "mean_net_bps": -11.574,
+          "hit": 0.38
+        }
+      },
+      "decision": "NOT_APPLIED"
+    },
+    "meanrev_ETH": {
+      "config_count": 4,
+      "selected_on_train": {
+        "W": 20,
+        "H": 8
+      },
+      "selected": {
+        "train": {
+          "n": 331,
+          "mean_net_bps": -9.765,
+          "hit": 0.444
+        },
+        "val": {
+          "n": 156,
+          "mean_net_bps": -15.655,
+          "hit": 0.436
+        },
+        "oos": {
+          "n": 157,
+          "mean_net_bps": -14.66,
+          "hit": 0.529
+        }
+      },
+      "decision": "NOT_APPLIED"
+    },
+    "momentum_ETH": {
+      "config_count": 4,
+      "selected_on_train": {
+        "L": 16,
+        "H": 16
+      },
+      "selected": {
+        "train": {
+          "n": 365,
+          "mean_net_bps": -10.166,
+          "hit": 0.395
+        },
+        "val": {
+          "n": 186,
+          "mean_net_bps": -11.293,
+          "hit": 0.43
+        },
+        "oos": {
+          "n": 179,
+          "mean_net_bps": -14.915,
+          "hit": 0.38
+        }
+      },
+      "decision": "NOT_APPLIED"
+    },
+    "meanrev_SOL": {
+      "config_count": 4,
+      "selected_on_train": {
+        "W": 50,
+        "H": 4
+      },
+      "selected": {
+        "train": {
+          "n": 353,
+          "mean_net_bps": -9.247,
+          "hit": 0.473
+        },
+        "val": {
+          "n": 173,
+          "mean_net_bps": -11.299,
+          "hit": 0.457
+        },
+        "oos": {
+          "n": 180,
+          "mean_net_bps": -9.048,
+          "hit": 0.472
+        }
+      },
+      "decision": "NOT_APPLIED"
+    },
+    "momentum_SOL": {
+      "config_count": 4,
+      "selected_on_train": {
+        "L": 16,
+        "H": 16
+      },
+      "selected": {
+        "train": {
+          "n": 365,
+          "mean_net_bps": -11.829,
+          "hit": 0.427
+        },
+        "val": {
+          "n": 186,
+          "mean_net_bps": -18.984,
+          "hit": 0.414
+        },
+        "oos": {
+          "n": 179,
+          "mean_net_bps": -16.196,
+          "hit": 0.492
+        }
+      },
+      "decision": "NOT_APPLIED"
+    }
+  },
+  "buy_hold_oos_bps": {
+    "BTC": -2322.63,
+    "ETH": -2627.76,
+    "SOL": -2405.83
+  },
+  "summary": {
+    "series_tested": 10,
+    "candidates": 0,
+    "overall": "NOT_APPLIED"
+  }
+}
