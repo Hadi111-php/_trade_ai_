@@ -1,0 +1,106 @@
+{
+  "applied_to_live": false,
+  "thr": 0.3,
+  "horizon_s": 900.0,
+  "cost_bps": 12.0,
+  "train_end_utc": "2026-12-24T00:00:00Z",
+  "symbols": {
+    "BTC": {
+      "snapshots": 7799,
+      "signals_total": 118,
+      "hypotheses": {
+        "H1_momentum": {
+          "train": {
+            "n": 54,
+            "mean_net_bps": -7.016,
+            "hit_rate": 0.296
+          },
+          "oos": {
+            "n": 64,
+            "mean_net_bps": -10.446,
+            "hit_rate": 0.266
+          },
+          "pass": false
+        },
+        "H2_reversal": {
+          "train": {
+            "n": 54,
+            "mean_net_bps": -17.033,
+            "hit_rate": 0.259
+          },
+          "oos": {
+            "n": 64,
+            "mean_net_bps": -13.601,
+            "hit_rate": 0.297
+          },
+          "pass": false
+        }
+      }
+    },
+    "ETH": {
+      "snapshots": 7647,
+      "signals_total": 119,
+      "hypotheses": {
+        "H1_momentum": {
+          "train": {
+            "n": 48,
+            "mean_net_bps": -3.057,
+            "hit_rate": 0.396
+          },
+          "oos": {
+            "n": 71,
+            "mean_net_bps": -9.304,
+            "hit_rate": 0.31
+          },
+          "pass": false
+        },
+        "H2_reversal": {
+          "train": {
+            "n": 48,
+            "mean_net_bps": -21.075,
+            "hit_rate": 0.188
+          },
+          "oos": {
+            "n": 71,
+            "mean_net_bps": -14.83,
+            "hit_rate": 0.268
+          },
+          "pass": false
+        }
+      }
+    },
+    "SOL": {
+      "snapshots": 7529,
+      "signals_total": 37,
+      "hypotheses": {
+        "H1_momentum": {
+          "train": {
+            "n": 21,
+            "mean_net_bps": -18.84,
+            "hit_rate": 0.19
+          },
+          "oos": {
+            "n": 16,
+            "mean_net_bps": -28.837,
+            "hit_rate": 0.125
+          },
+          "pass": false
+        },
+        "H2_reversal": {
+          "train": {
+            "n": 21,
+            "mean_net_bps": -8.705,
+            "hit_rate": 0.333
+          },
+          "oos": {
+            "n": 16,
+            "mean_net_bps": 1.53,
+            "hit_rate": 0.5
+          },
+          "pass": false
+        }
+      }
+    }
+  },
+  "decision": "NOT_APPLIED"
+}
