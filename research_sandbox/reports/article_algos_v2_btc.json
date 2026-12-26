@@ -1,0 +1,206 @@
+{
+  "applied_to_live": false,
+  "source": "bitunix_BTC_15m (phone export, UNVERIFIED)",
+  "bars": 35200,
+  "split": {
+    "train": "2025-12-21..2026-06-30",
+    "val": "2026-07",
+    "holdout": "2026-12-01..12-22",
+    "seen_aug_nov": "reference only"
+  },
+  "strategies": {
+    "meanrev_BTC": {
+      "configs": 36,
+      "selected_on_train": {
+        "W": 100,
+        "zin": 3.0,
+        "H": 32
+      },
+      "selected": {
+        "cfg": {
+          "W": 100,
+          "zin": 3.0,
+          "H": 32
+        },
+        "train": {
+          "n": 128,
+          "net": -3.56,
+          "gross": 8.44,
+          "hit": 0.484,
+          "total_bps": -456.2
+        },
+        "val": {
+          "n": 19,
+          "net": -13.76,
+          "gross": -1.76,
+          "hit": 0.368,
+          "total_bps": -261.4
+        },
+        "holdout": {
+          "n": 10,
+          "net": -185.98,
+          "gross": -173.98,
+          "hit": 0.5,
+          "total_bps": -1859.8
+        },
+        "seen_aug_nov": {
+          "n": 86,
+          "net": 4.81,
+          "gross": 16.81,
+          "hit": 0.593,
+          "total_bps": 413.3
+        },
+        "avg_hold_bars": null
+      },
+      "validation_pass": false,
+      "holdout_pass": false,
+      "decision": "NOT_APPLIED",
+      "top5_by_train": [
+        {
+          "cfg": {
+            "W": 100,
+            "zin": 3.0,
+            "H": 32
+          },
+          "train": -3.56,
+          "val": -13.76,
+          "n_tr": 128
+        },
+        {
+          "cfg": {
+            "W": 100,
+            "zin": 2.5,
+            "H": 32
+          },
+          "train": -4.94,
+          "val": -11.42,
+          "n_tr": 183
+        },
+        {
+          "cfg": {
+            "W": 50,
+            "zin": 2.5,
+            "H": 8
+          },
+          "train": -6.78,
+          "val": -8.3,
+          "n_tr": 459
+        },
+        {
+          "cfg": {
+            "W": 20,
+            "zin": 3.0,
+            "H": 8
+          },
+          "train": -6.95,
+          "val": -2.66,
+          "n_tr": 510
+        },
+        {
+          "cfg": {
+            "W": 20,
+            "zin": 2.5,
+            "H": 8
+          },
+          "train": -7.15,
+          "val": -2.93,
+          "n_tr": 695
+        }
+      ]
+    },
+    "momentum_BTC": {
+      "configs": 12,
+      "selected_on_train": {
+        "L": 16,
+        "H": 64
+      },
+      "selected": {
+        "cfg": {
+          "L": 16,
+          "H": 64
+        },
+        "train": {
+          "n": 288,
+          "net": 1.36,
+          "gross": 13.36,
+          "hit": 0.476,
+          "total_bps": 390.4
+        },
+        "val": {
+          "n": 46,
+          "net": -1.22,
+          "gross": 10.78,
+          "hit": 0.522,
+          "total_bps": -56.1
+        },
+        "holdout": {
+          "n": 32,
+          "net": 28.84,
+          "gross": 40.84,
+          "hit": 0.531,
+          "total_bps": 922.9
+        },
+        "seen_aug_nov": {
+          "n": 183,
+          "net": 7.41,
+          "gross": 19.41,
+          "hit": 0.454,
+          "total_bps": 1355.9
+        },
+        "avg_hold_bars": null
+      },
+      "validation_pass": false,
+      "holdout_pass": true,
+      "decision": "NOT_APPLIED",
+      "top5_by_train": [
+        {
+          "cfg": {
+            "L": 16,
+            "H": 64
+          },
+          "train": 1.36,
+          "val": -1.22,
+          "n_tr": 288
+        },
+        {
+          "cfg": {
+            "L": 48,
+            "H": 64
+          },
+          "train": 0.89,
+          "val": -23.89,
+          "n_tr": 287
+        },
+        {
+          "cfg": {
+            "L": 4,
+            "H": 64
+          },
+          "train": -0.29,
+          "val": -11.94,
+          "n_tr": 288
+        },
+        {
+          "cfg": {
+            "L": 48,
+            "H": 32
+          },
+          "train": -4.34,
+          "val": -11.35,
+          "n_tr": 574
+        },
+        {
+          "cfg": {
+            "L": 16,
+            "H": 32
+          },
+          "train": -9.67,
+          "val": -18.6,
+          "n_tr": 575
+        }
+      ]
+    }
+  },
+  "total_configs_tested": 48,
+  "overall": "NOT_APPLIED"
+}
