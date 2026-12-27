@@ -1,0 +1,148 @@
+{
+  "protocol": "AB_PROTOCOL_V2.md",
+  "applied_to_live": false,
+  "gtop_cfg": [
+    "mr",
+    100,
+    2.0
+  ],
+  "rtop_cfg": {
+    "(1, 0)": [
+      "mr",
+      100,
+      2.0
+    ],
+    "(1, 1)": [
+      "mr",
+      50,
+      2.0
+    ],
+    "(0, 0)": [
+      "mom",
+      48,
+      null
+    ],
+    "(0, 1)": [
+      "mom",
+      48,
+      null
+    ]
+  },
+  "regime_vol_median_train": 0.002148530395417288,
+  "arms": {
+    "G-F": {
+      "test_jul_nov_exploratory": {
+        "n": 301,
+        "mean_net_bps": -10.43,
+        "total_bps": -3139.5,
+        "max_dd_bps": -4063.0,
+        "hit": 0.449
+      },
+      "dec2026_holdout": {
+        "n": 40,
+        "mean_net_bps": -16.81,
+        "total_bps": -672.2,
+        "max_dd_bps": -1674.1,
+        "hit": 0.475
+      },
+      "dec_ci95_mean": [
+        -103.88,
+        62.71
+      ]
+    },
+    "R-F": {
+      "test_jul_nov_exploratory": {
+        "n": 677,
+        "mean_net_bps": -14.26,
+        "total_bps": -9656.7,
+        "max_dd_bps": -10199.2,
+        "hit": 0.402
+      },
+      "dec2026_holdout": {
+        "n": 103,
+        "mean_net_bps": 11.28,
+        "total_bps": 1161.7,
+        "max_dd_bps": -1050.8,
+        "hit": 0.534
+      },
+      "dec_ci95_mean": [
+        -21.13,
+        46.69
+      ]
+    },
+    "G-R": {
+      "test_jul_nov_exploratory": {
+        "n": 901,
+        "mean_net_bps": -8.97,
+        "total_bps": -8083.0,
+        "max_dd_bps": -8272.5,
+        "hit": 0.397
+      },
+      "dec2026_holdout": {
+        "n": 128,
+        "mean_net_bps": -2.47,
+        "total_bps": -315.7,
+        "max_dd_bps": -2302.9,
+        "hit": 0.5
+      },
+      "dec_ci95_mean": [
+        -34.06,
+        31.58
+      ]
+    },
+    "R-R": {
+      "test_jul_nov_exploratory": {
+        "n": 904,
+        "mean_net_bps": -11.62,
+        "total_bps": -10500.1,
+        "max_dd_bps": -11113.1,
+        "hit": 0.393
+      },
+      "dec2026_holdout": {
+        "n": 129,
+        "mean_net_bps": -19.65,
+        "total_bps": -2534.4,
+        "max_dd_bps": -3077.1,
+        "hit": 0.504
+      },
+      "dec_ci95_mean": [
+        -51.26,
+        11.24
+      ]
+    }
+  },
+  "hypotheses": {
+    "H1_reactive_worse_dec": {
+      "diff_RF_minus_RR_ci95": [
+        -12.38,
+        79.04
+      ],
+      "supported": false
+    },
+    "H2_regime_better_dec": {
+      "diff_RF_minus_GF_ci95": [
+        -62.88,
+        125.9
+      ],
+      "supported": false
+    },
+    "H1_reactive_worse_jul_nov_exploratory": {
+      "diff_RF_minus_RR_ci95": [
+        -11.29,
+        5.72
+      ]
+    },
+    "H2_regime_better_jul_nov_exploratory": {
+      "diff_RF_minus_GF_ci95": [
+        -16.27,
+        9.55
+      ]
+    },
+    "H3_candidate_dec": {
+      "G-F": false,
+      "R-F": false,
+      "G-R": false,
+      "R-R": false
+    }
+  }
+}
