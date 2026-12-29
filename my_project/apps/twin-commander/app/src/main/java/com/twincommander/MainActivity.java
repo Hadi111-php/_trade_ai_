@@ -1,6 +1,7 @@
 package com.twincommander;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Color;
@@ -28,6 +29,7 @@ public class MainActivity extends Activity {
     private static final int PICK_LEFT = 10, PICK_RIGHT = 11;
     private final Pane[] panes = new Pane[2];
     private int activePane = 0;
+    private int termuxPickerIndex = -1;
     private TextView status;
     private LinearLayout root;
 
@@ -38,6 +40,7 @@ public class MainActivity extends Activity {
             String saved = getPreferences(0).getString("tree" + i, null);
             if (saved != null) {
                 panes[i].tree = Uri.parse(saved);
+                panes[i].location = getPreferences(0).getString("location" + i, "پوشهٔ انتخاب‌شده");
                 panes[i].stack.add(DocumentsContract.getTreeDocumentId(panes[i].tree));
                 render(i);
             }
@@ -67,7 +70,7 @@ public class MainActivity extends Activity {
         actions.addView(copy, new LinearLayout.LayoutParams(0, 48, 1));
         actions.addView(move, new LinearLayout.LayoutParams(0, 48, 1));
         root.addView(actions);
-        status = text("هر پنل را جداگانه به پوشهٔ گوشی یا TwinPane/bridge وصل کن.", 13, Color.LTGRAY);
+        status = text("برای هر پنل، «گوشی» یا «ترموکس» را بزن. فایل را انتخاب کن؛ کپی/انتقال به پنل دیگر می‌رود.", 13, Color.LTGRAY);
         root.addView(status, new LinearLayout.LayoutParams(-1, -2));
         setContentView(root);
     }
@@ -79,14 +82,17 @@ public class MainActivity extends Activity {
         pane.view.setPadding(4, 4, 4, 4);
         pane.view.setBackgroundColor(Color.rgb(27, 39, 55));
         LinearLayout bar = new LinearLayout(this);
-        Button choose = button(index == 0 ? "پنل بالا · انتخاب پوشه" : "پنل پایین · انتخاب پوشه");
+        Button phone = button("📁 گوشی");
+        Button termux = button("ترموکس");
         Button up = button("↑");
-        choose.setOnClickListener(v -> { activePane = index; pickTree(index); });
+        phone.setOnClickListener(v -> { activePane = index; pickTree(index, false); });
+        termux.setOnClickListener(v -> { activePane = index; explainTermux(index); });
         up.setOnClickListener(v -> goUp(index));
-        bar.addView(choose, new LinearLayout.LayoutParams(0, 44, 1));
-        bar.addView(up, new LinearLayout.LayoutParams(52, 44));
+        bar.addView(phone, new LinearLayout.LayoutParams(0, 48, 1));
+        bar.addView(termux, new LinearLayout.LayoutParams(0, 48, 1));
+        bar.addView(up, new LinearLayout.LayoutParams(48, 48));
         pane.view.addView(bar);
-        pane.path = text("پوشه انتخاب نشده", 12, Color.rgb(160, 205, 255));
+        pane.path = text((index == 0 ? "پنل بالا" : "پنل پایین") + " · هنوز وصل نشده", 13, Color.rgb(160, 205, 255));
         pane.view.addView(pane.path);
         pane.scroll = new ScrollView(this);
         pane.list = new LinearLayout(this);
@@ -97,7 +103,17 @@ public class MainActivity extends Activity {
         return pane;
     }
 
-    private void pickTree(int index) {
+    private void explainTermux(int index) {
+        new AlertDialog.Builder(this)
+                .setTitle("وصل‌کردن پنل به ترموکس")
+                .setMessage("ترموکس پوشهٔ خصوصی خودش را به برنامه‌های دیگر نشان نمی‌دهد. در انتخاب‌گر بعدی، حافظهٔ داخلی گوشی را باز کن و پوشهٔ TwinPane/bridge را انتخاب کن.\n\nاگر پوشه را نساخته‌ای، اول در Termux این‌ها را اجرا کن:\ntermux-setup-storage\nmkdir -p ~/storage/shared/TwinPane/bridge")
+                .setNegativeButton("بعداً", null)
+                .setPositiveButton("انتخاب پوشهٔ ترموکس", (dialog, which) -> pickTree(index, true))
+                .show();
+    }
+
+    private void pickTree(int index, boolean isTermux) {
+        termuxPickerIndex = isTermux ? index : -1;
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
@@ -117,9 +133,13 @@ public class MainActivity extends Activity {
         pane.stack.clear();
         pane.stack.add(DocumentsContract.getTreeDocumentId(tree));
         pane.selected = null;
-        getPreferences(0).edit().putString("tree" + index, tree.toString()).apply();
+        pane.location = termuxPickerIndex == index ? "ترموکس · TwinPane/bridge" : "پوشهٔ گوشی";
+        termuxPickerIndex = -1;
+        getPreferences(0).edit().putString("tree" + index, tree.toString())
+                .putString("location" + index, pane.location).apply();
         activePane = index;
         render(index);
+        status.setText(pane.location + " وصل شد. حالا پنل دیگر را هم وصل کن.");
     }
 
     private void render(int index) {
@@ -127,7 +147,7 @@ public class MainActivity extends Activity {
         pane.list.removeAllViews();
         if (pane.tree == null || pane.stack.isEmpty()) return;
         String folder = pane.stack.peekLast();
-        pane.path.setText((index == 0 ? "بالا: " : "پایین: ") + folder);
+        pane.path.setText((index == 0 ? "پنل بالا" : "پنل پایین") + " · " + pane.location + "\n" + folder);
         pane.selected = null;
         try {
             Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(pane.tree, folder);
@@ -248,6 +268,7 @@ public class MainActivity extends Activity {
     private static final class Pane {
         final int index;
         Uri tree;
+        String location = "";
         final ArrayDeque<String> stack = new ArrayDeque<>();
         Entry selected;
         LinearLayout view, list;
