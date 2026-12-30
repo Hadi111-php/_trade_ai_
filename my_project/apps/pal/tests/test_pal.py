@@ -110,10 +110,10 @@ class BusTests(unittest.TestCase):
             dict(id=2, source="hyperliquid", symbol="BTC", contract_symbol="BTC-PERP",
                  exchange_ts=1767225600000, recv_ts=1767225600260, price=100.4, size=1,
                  side="SELL", side_raw="A", trade_id="42"),
-            # duplicate trade_id 42 -> kept, flagged invalid
+            # exact replay of row 2 (same symbol, id and content) -> kept, flagged invalid
             dict(id=3, source="hyperliquid", symbol="BTC", contract_symbol="BTC-PERP",
-                 exchange_ts=1767225600300, recv_ts=1767225600310, price=100.3, size=0.5,
-                 side="BUY", side_raw="B", trade_id="42"),
+                 exchange_ts=1767225600000, recv_ts=1767225600310, price=100.4, size=1,
+                 side="SELL", side_raw="A", trade_id="42"),
             # negative price, bad side, no trade_id -> kept, flagged invalid
             dict(id=4, source="hyperliquid", symbol="BTC", contract_symbol="BTC-PERP",
                  exchange_ts=1767225600400, recv_ts=1767225600410, price=-1, size=0.1,
@@ -190,6 +190,25 @@ class BusTests(unittest.TestCase):
         self.assertIn("INVALID_SIDE", q4["fatal_issues"])
         self.assertIn("trade_id", q4["missing_fields"])
         self.assertIsNone(events[3]["sequence"])
+
+    def test_trade_id_is_scoped_per_symbol_and_replay_vs_reuse(self):
+        base = dict(source="hyperliquid", contract_symbol="X", recv_ts=1767225600250, side_raw="B")
+        db = self._db(raw_trades=[
+            # same id on another symbol: NOT a duplicate
+            dict(id=1, symbol="BTC", exchange_ts=1767225600100, price=100, size=1, side="BUY", trade_id="7", **base),
+            dict(id=2, symbol="ETH", exchange_ts=1767225600200, price=10, size=1, side="SELL", trade_id="7", **base),
+            # exact replay of row 1 on same symbol: DUPLICATE
+            dict(id=3, symbol="BTC", exchange_ts=1767225600100, price=100, size=1, side="BUY", trade_id="7", **base),
+            # same symbol+id but different content: reuse warning, stays valid
+            dict(id=4, symbol="BTC", exchange_ts=1767225600300, price=101, size=2, side="SELL", trade_id="7", **base),
+        ])
+        ev = list(RawMarketBus(db).iter_events("hyperliquid", "trades"))
+        self.assertTrue(ev[1]["data_quality"]["valid"])
+        self.assertNotIn("OUT_OF_ORDER", ev[1]["data_quality"]["warnings"])
+        self.assertFalse(ev[2]["data_quality"]["valid"])
+        self.assertIn("DUPLICATE_TRADE_ID", ev[2]["data_quality"]["fatal_issues"])
+        self.assertTrue(ev[3]["data_quality"]["valid"])
+        self.assertIn("TRADE_ID_REUSED", ev[3]["data_quality"]["warnings"])
 
     def test_crossed_and_malformed_books(self):
         db = self._db(raw_books=[

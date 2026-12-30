@@ -65,6 +65,7 @@ FATAL_ISSUES = {
     "INVALID_SIDE", "BAD_BOOK_JSON", "EMPTY_BOOK_SIDE", "CROSSED_BOOK",
     "START_TS_INVALID", "END_TS_INVALID", "INVALID_GAP_RANGE", "DUPLICATE_TRADE_ID",
 }
+# Note: trade_id memory grows with the number of trades read in one run (bounded by --limit).
 
 
 class SourceNotFound(FileNotFoundError):
@@ -190,8 +191,9 @@ def _levels(raw: Any) -> list[list[float]] | None:
 
 @dataclass
 class _StreamState:
-    last_exchange: datetime | None = None
-    seen_trade_ids: set[str] = field(default_factory=set)
+    # per symbol: trade ids are only unique within one market, not across markets
+    last_exchange: dict[str, datetime] = field(default_factory=dict)
+    seen_trades: dict[tuple[str, str], tuple] = field(default_factory=dict)
 
 
 class RawMarketBus:
@@ -283,14 +285,16 @@ class RawMarketBus:
             elif delay > self.max_receive_delay_ms:
                 warnings.append("HIGH_RECEIVE_DELAY")
         if ex_dt:
-            if state.last_exchange is not None and ex_dt < state.last_exchange:
+            sym = row["symbol"]
+            prev = state.last_exchange.get(sym)
+            if prev is not None and ex_dt < prev:
                 warnings.append("OUT_OF_ORDER")
-            state.last_exchange = ex_dt if state.last_exchange is None else max(ex_dt, state.last_exchange)
+            state.last_exchange[sym] = ex_dt if prev is None else max(ex_dt, prev)
 
         sequence: str | None = None
         payload: dict[str, Any]
         if category == "trades":
-            payload, sequence = self._trade(row, fatal, missing, state)
+            payload, sequence = self._trade(row, fatal, warnings, missing, state)
         elif category == "books":
             payload = self._book(row, fatal, warnings, missing)
         elif category == "quotes":
@@ -316,7 +320,7 @@ class RawMarketBus:
             payload=payload,
         )
 
-    def _trade(self, row: sqlite3.Row, fatal: list[str], missing: list[str],
+    def _trade(self, row: sqlite3.Row, fatal: list[str], warnings: list[str], missing: list[str],
                state: _StreamState) -> tuple[dict[str, Any], str | None]:
         price = _num(row["price"])
         size = _num(row["size"])
@@ -339,9 +343,15 @@ class RawMarketBus:
         if sequence is None:
             missing.append("trade_id")
         else:
-            if sequence in state.seen_trade_ids:
-                fatal.append("DUPLICATE_TRADE_ID")
-            state.seen_trade_ids.add(sequence)
+            key = (str(row["symbol"]), sequence)
+            fingerprint = (row["exchange_ts"], row["price"], row["size"], row["side"])
+            if key in state.seen_trades:
+                if state.seen_trades[key] == fingerprint:
+                    fatal.append("DUPLICATE_TRADE_ID")  # same trade replayed
+                else:
+                    warnings.append("TRADE_ID_REUSED")  # different trade, same id
+            else:
+                state.seen_trades[key] = fingerprint
         return {"price": price, "size": size, "side": side, "side_raw": row["side_raw"]}, sequence
 
     def _book(self, row: sqlite3.Row, fatal: list[str], warnings: list[str],
