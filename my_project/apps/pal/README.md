@@ -19,8 +19,23 @@ python3 -m unittest discover -s tests -v   # تست‌ها (از داده‌ی �
 ```
 تغییر مسیر دیتابیس: فقط `paths.raw_market_db` در `config/pal.json` (یا `--config <file>`).
 
+## فاز ۳ — ذخیره‌سازی pal.db (انجام شد)
+- `pal/store.py`: جدول‌های `pal_*` مطابق spec. فقط `pal.db` نوشته می‌شود؛ اگر مسیر pal.db با یکی از دیتابیس‌های منبع یکی باشد، اجرا رد می‌شود.
+- `ingest` ایدempotent است: هر ردیف خام یک‌بار ذخیره می‌شود (`source_identifier` یکتا). اجرای دوباره چیزی اضافه نمی‌کند.
+- هر دسته یک تراکنش است؛ خطا = rollback + ثبت در `pal_error_logs`.
+- `pal_market_events` append-only است (UPDATE و DELETE با trigger رد می‌شوند).
+- شناسه‌ی رویداد: `PAL-000001`، ... ; JSON کامل هر رویداد در ستون `event_json`.
+
+```bash
+python3 -m pal ingest                              # همه‌ی صرافی‌های فعال، همه‌ی دسته‌ها
+python3 -m pal ingest --source bitunix --category trades --limit 1000
+python3 -m pal db-status                           # شمارش‌ها و ردیف‌های نامعتبر
+```
+خروجی در `paths.database` (پیش‌فرض `pal/data/pal.db`) است.
+
 ## محدودیت‌ها
 - `timestamps.unit` فعلاً فقط `auto` است؛ واحد هر مقدار جداگانه گزارش می‌شود.
 - `timestamp_uncertainty_ms` منبع ندارد و `null` است.
 - نبود `book_update_sequence` و `all_mids`/`candles` در schema، به‌صورت `UNAVAILABLE` گزارش می‌شود.
-- هنوز الگوریتم، پایگاه داده‌ی PAL، snapshot مغزها و داشبورد پیاده نشده‌اند (فازهای ۳ تا ۷).
+- هنوز الگوریتم، snapshot مغزها و داشبورد پیاده نشده‌اند (فازهای ۴ تا ۷).
+- `pal_*` جدول‌های snapshot، الگوریتم و classification را دارد ولی هنوز داده‌ای در آن‌ها نوشته نمی‌شود.

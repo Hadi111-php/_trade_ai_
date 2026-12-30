@@ -3,6 +3,8 @@
 validate      check config, paths, and the schema of every enabled source (exit 2 if not ready)
 capabilities  print the capability map for every enabled source
 sample        print a few normalized events: --source bitunix --category trades --limit 3
+ingest        copy raw rows into pal.db (idempotent; re-running adds nothing new)
+db-status     row counts in pal.db
 """
 from __future__ import annotations
 
@@ -13,8 +15,8 @@ from pathlib import Path
 from typing import Any
 
 from . import config as pal_config
-from .bus import SOURCE_CATEGORIES, RawMarketBus, SourceNotFound, UnavailableError, capability_report, open_readonly
-from contextlib import closing
+from . import store
+from .bus import SOURCE_CATEGORIES, RawMarketBus, SourceNotFound, UnavailableError
 
 
 def _enabled_sources(cfg: dict[str, Any]) -> list[str]:
@@ -78,12 +80,73 @@ def _cmd_sample(cfg: dict[str, Any], args: argparse.Namespace) -> int:
     return 0
 
 
+ALL_CATEGORIES = ["books", "trades", "quotes", "context", "gaps"]
+
+
+def _pal_db(cfg: dict[str, Any]):
+    rp = cfg["resolved_paths"]
+    return store.connect(rp["database"], forbidden_paths=[rp["raw_market_db"], rp["brains_db"], rp["replay_price_db"]])
+
+
+def _cmd_ingest(cfg: dict[str, Any], args: argparse.Namespace) -> int:
+    bus = RawMarketBus(cfg["resolved_paths"]["raw_market_db"],
+                       max_receive_delay_ms=cfg["quality"]["max_receive_delay_ms"])
+    sources = [args.source] if args.source else _enabled_sources(cfg)
+    categories = [args.category] if args.category else ALL_CATEGORIES
+    run_id = store.new_run_id()
+    command = f"ingest source={args.source or 'all-enabled'} category={args.category or 'all'} limit={args.limit}"
+    results: dict[str, Any] = {}
+    try:
+        conn = _pal_db(cfg)
+    except store.StoreError as exc:
+        print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        return 2
+    try:
+        store.start_run(conn, run_id, command)
+        for src in sources:
+            for cat in categories:
+                if cat not in SOURCE_CATEGORIES[src] + ("gaps",):
+                    continue
+                try:
+                    results[f"{src}/{cat}"] = store.ingest(conn, bus, src, cat, run_id=run_id, limit=args.limit)
+                except UnavailableError as exc:
+                    results[f"{src}/{cat}"] = {"skipped": str(exc)}
+        store.finish_run(conn, run_id, "OK", results)
+        status = 0
+    except SourceNotFound as exc:
+        store.finish_run(conn, run_id, "FAILED", {"error": str(exc)})
+        print(json.dumps({"run_id": run_id, "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        status = 2
+    except Exception as exc:  # any other failure: logged, then reported
+        store.finish_run(conn, run_id, "FAILED", {"error": f"{type(exc).__name__}: {exc}"})
+        print(json.dumps({"run_id": run_id, "error": f"{type(exc).__name__}: {exc}"}, ensure_ascii=False), file=sys.stderr)
+        status = 2
+    finally:
+        conn.close()
+    print(json.dumps({"run_id": run_id, "results": results}, ensure_ascii=False, indent=2))
+    return status
+
+
+def _cmd_db_status(cfg: dict[str, Any]) -> int:
+    conn = _pal_db(cfg)
+    try:
+        print(json.dumps(store.status(conn), ensure_ascii=False, indent=2))
+    finally:
+        conn.close()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pal", description="PAL research lab (read-only, no execution)")
     parser.add_argument("--config", default=None, help="path to pal config (default: config/pal.json)")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("validate")
     sub.add_parser("capabilities")
+    ing = sub.add_parser("ingest", help="copy raw rows into pal.db (idempotent, read-only on sources)")
+    ing.add_argument("--source", choices=sorted(SOURCE_CATEGORIES), default=None)
+    ing.add_argument("--category", choices=ALL_CATEGORIES, default=None)
+    ing.add_argument("--limit", type=int, default=None)
+    sub.add_parser("db-status", help="row counts in pal.db")
     sample = sub.add_parser("sample")
     sample.add_argument("--source", required=True, choices=sorted(SOURCE_CATEGORIES))
     sample.add_argument("--category", required=True, choices=["books", "trades", "quotes", "context", "gaps"])
@@ -98,6 +161,10 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_validate(cfg)
     if args.command == "capabilities":
         return _cmd_capabilities(cfg)
+    if args.command == "ingest":
+        return _cmd_ingest(cfg, args)
+    if args.command == "db-status":
+        return _cmd_db_status(cfg)
     return _cmd_sample(cfg, args)
 
 
