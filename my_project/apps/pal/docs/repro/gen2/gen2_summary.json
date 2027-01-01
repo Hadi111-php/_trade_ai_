@@ -1,0 +1,4180 @@
+{
+  "dataset_file_sha256": "30ec179c1ca6417c80239425f35e6936c292bd25781503da6483f13134dd0dfc",
+  "dataset_fingerprint": "db198a8ef0cffcc0487e8f7325819ff026910e5b0ebbf41ef6f4a03b73bb2c0f",
+  "no_signal_baseline": {
+    "A_minus_B_log_spread_bps": -1.453864794205856,
+    "long_A_return_bps": -2631.3543372005597,
+    "long_B_return_bps": -2629.900472406354,
+    "note": "no-signal baseline on the same test interval; gross, before costs"
+  },
+  "plan_file_sha256": "ac3853794375abe9b0431855db7377f1a2e75fe6d7438546808d79ea35b8164a",
+  "plan_id": "GEN2-PLAN-2026-12-30-01",
+  "record_files": [
+    {
+      "file": "ALG-G2-01@1.0.0.json",
+      "record_sha256": "bac5cb1ebd60be2472b14973685a68527eb211b3eee0e05f6506ba9e63d83ae5"
+    },
+    {
+      "file": "ALG-G2-02@1.0.0.json",
+      "record_sha256": "ef4c843ed42ed983f96b70554c20d93ddd146192c46234ecbcac14552e294706"
+    },
+    {
+      "file": "ALG-G2-03@1.0.0.json",
+      "record_sha256": "b7b3d53dc363bc99e1bdc13c0779efdaa671e1eb936e8fd2fcb059c2773462fc"
+    },
+    {
+      "file": "ALG-G2-04@1.0.0.json",
+      "record_sha256": "460d7a779b999a540ab6500049ad900078a8740f9e118081e7bc3a313c8a8ca9"
+    },
+    {
+      "file": "ALG-G2-05@1.0.0.json",
+      "record_sha256": "ad860f6a569e9eda15ab2acc6394dad4354df8d24055e190da532b4aed0f6bce"
+    },
+    {
+      "file": "ALG-G2-06@1.0.0.json",
+      "record_sha256": "34da6ec588aa9029fbdf2d06d49c2c13b7e4c34a437b396f24dc8b11af6aae51"
+    },
+    {
+      "file": "ALG-G2-07@1.0.0.json",
+      "record_sha256": "ce7d048f3e88d9688152371faea7dd7a72a11aaf718c785e1a453e370e1b2400"
+    },
+    {
+      "file": "ALG-G2-08@1.0.0.json",
+      "record_sha256": "65c39edd69587ffdfa568aa6020d55429d83abc8d581afa0d3b766acc0887792"
+    },
+    {
+      "file": "BASELINE-NULL-01@1.0.0.json",
+      "record_sha256": "603a023a206a8761d5650bfd05836a6ffb929d62f8e56db404a3d71ac7f2e3ee"
+    },
+    {
+      "file": "SYN-ALG-01@1.1.0.json",
+      "record_sha256": "1227189a62f274a974cb939751f8b8ff9f3c3b2aad3a7ddf815944ba66d42e2d"
+    },
+    {
+      "file": "SYN-ALG-02@1.1.0.json",
+      "record_sha256": "471963cad200ee36c48a737f1cbb4897775587e6bcb8ba13836199be9dc2d13e"
+    },
+    {
+      "file": "SYN-ALG-05@1.1.0.json",
+      "record_sha256": "381434237f8d9d6f9095a84381a08637d53aee4802c3a0f6bfefa218e388d526"
+    },
+    {
+      "file": "SYN-ALG-06@1.1.0.json",
+      "record_sha256": "9fa4a474d910c3d1d8126d6a04aa42dba9a76203a70913498882e29406b7dbf2"
+    },
+    {
+      "file": "SYN-ALG-07@1.2.0.json",
+      "record_sha256": "10a5ce19b07370354643888cce522433a23bd54bc2d8b8e11bde184ec55fa442"
+    }
+  ],
+  "rows": [
+    {
+      "algorithm": "ALG-G2-01@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-01@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-01@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.641640651057674,
+        -21.981693100376557
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.29243157220667215,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 180.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 2385,
+        "pct_holding_differs_from_horizon": 0.33542976939203356
+      },
+      "horizon_s": 60,
+      "n": 2385,
+      "net_mean_bps": -22.292431572206688,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 2713,
+      "status": "OK",
+      "t_stat": -131.9723236308189
+    },
+    {
+      "algorithm": "ALG-G2-01@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.92377218319767,
+        -21.72307557863265
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.31755936963269077,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 300.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 2181,
+        "pct_holding_differs_from_horizon": 0.18340210912425492
+      },
+      "horizon_s": 180,
+      "n": 2181,
+      "net_mean_bps": -22.317559369632722,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 2713,
+      "status": "OK",
+      "t_stat": -72.4703753081484
+    },
+    {
+      "algorithm": "ALG-G2-01@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -23.684628656192725,
+        -22.08796132097316
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.8738924585849231,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 420.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 2003,
+        "pct_holding_differs_from_horizon": 0.24962556165751373
+      },
+      "horizon_s": 300,
+      "n": 2003,
+      "net_mean_bps": -22.873892458584937,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 2713,
+      "status": "OK",
+      "t_stat": -58.03973582778242
+    },
+    {
+      "algorithm": "ALG-G2-01@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -24.733269395676583,
+        -21.69438424780868
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -1.1499084558762638,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 1020.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 1484,
+        "pct_holding_differs_from_horizon": 0.33692722371967654
+      },
+      "horizon_s": 900,
+      "n": 1484,
+      "net_mean_bps": -23.149908455876268,
+      "p_holm": 1.7797272077853154e-197,
+      "role": "candidate",
+      "signals": 2713,
+      "status": "OK",
+      "t_stat": -30.049376269498715
+    },
+    {
+      "algorithm": "ALG-G2-01@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-01@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-01@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.10050188642083,
+        -42.809223100820105
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.0497687803218845,
+      "hedged_trades": 2385,
+      "holding": {
+        "holding_s_max": 240.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 2385,
+        "pct_holding_differs_from_horizon": 1.1320754716981132
+      },
+      "horizon_s": 60,
+      "n": 2385,
+      "net_mean_bps": -42.95023121967813,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 2713,
+      "status": "OK",
+      "t_stat": -572.8425821828446
+    },
+    {
+      "algorithm": "ALG-G2-01@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.04770829921803,
+        -42.7127328883138
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.1133755531808421,
+      "hedged_trades": 2181,
+      "holding": {
+        "holding_s_max": 420.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 2181,
+        "pct_holding_differs_from_horizon": 1.1462631820265934
+      },
+      "horizon_s": 180,
+      "n": 2181,
+      "net_mean_bps": -42.88662444681929,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 2713,
+      "status": "OK",
+      "t_stat": -496.03414363370473
+    },
+    {
+      "algorithm": "ALG-G2-01@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -42.91814718691721,
+        -42.601854631298146
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.2478185480204128,
+      "hedged_trades": 2003,
+      "holding": {
+        "holding_s_max": 480.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 2003,
+        "pct_holding_differs_from_horizon": 1.3479780329505742
+      },
+      "horizon_s": 300,
+      "n": 2003,
+      "net_mean_bps": -42.75218145197951,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 2713,
+      "status": "OK",
+      "t_stat": -537.614788275168
+    },
+    {
+      "algorithm": "ALG-G2-01@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -42.786034154509366,
+        -42.40657411814724
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.3863843469436548,
+      "hedged_trades": 1484,
+      "holding": {
+        "holding_s_max": 1080.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 1484,
+        "pct_holding_differs_from_horizon": 1.4150943396226414
+      },
+      "horizon_s": 900,
+      "n": 1484,
+      "net_mean_bps": -42.6136156530564,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 2713,
+      "status": "OK",
+      "t_stat": -429.80106052504067
+    },
+    {
+      "algorithm": "ALG-G2-02@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-02@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-02@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.210750956272786,
+        -20.584564760074024
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": 0.541360849378032,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 180.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 569,
+        "pct_holding_differs_from_horizon": 0.1757469244288225
+      },
+      "horizon_s": 60,
+      "n": 569,
+      "net_mean_bps": -21.45863915062196,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 597,
+      "status": "OK",
+      "t_stat": -55.226132231370535
+    },
+    {
+      "algorithm": "ALG-G2-02@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.385652864402005,
+        -19.94544996352532
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": 0.7822734771781987,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 300.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 543,
+        "pct_holding_differs_from_horizon": 0.3683241252302026
+      },
+      "horizon_s": 180,
+      "n": 543,
+      "net_mean_bps": -21.2177265228218,
+      "p_holm": 6.635018271688983e-271,
+      "role": "candidate",
+      "signals": 597,
+      "status": "OK",
+      "t_stat": -35.23130010653181
+    },
+    {
+      "algorithm": "ALG-G2-02@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.123367098115875,
+        -19.389631560593937
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": 1.199523313900071,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 420.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 530,
+        "pct_holding_differs_from_horizon": 0.18867924528301888
+      },
+      "horizon_s": 300,
+      "n": 530,
+      "net_mean_bps": -20.80047668609992,
+      "p_holm": 2.2145046978546514e-183,
+      "role": "candidate",
+      "signals": 597,
+      "status": "OK",
+      "t_stat": -28.94054517114237
+    },
+    {
+      "algorithm": "ALG-G2-02@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.25685667118893,
+        -16.798918027015088
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": 2.557546256147134,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 1020.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 479,
+        "pct_holding_differs_from_horizon": 0.20876826722338204
+      },
+      "horizon_s": 900,
+      "n": 479,
+      "net_mean_bps": -19.44245374385287,
+      "p_holm": 1.1231296382513022e-43,
+      "role": "candidate",
+      "signals": 597,
+      "status": "OK",
+      "t_stat": -13.858944933361125
+    },
+    {
+      "algorithm": "ALG-G2-02@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-02@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-02@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.25520591199954,
+        -42.87537744642193
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": -0.061179941334483574,
+      "hedged_trades": 569,
+      "holding": {
+        "holding_s_max": 180.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 569,
+        "pct_holding_differs_from_horizon": 1.5817223198594024
+      },
+      "horizon_s": 60,
+      "n": 569,
+      "net_mean_bps": -43.06117994133451,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 597,
+      "status": "OK",
+      "t_stat": -438.64861554419116
+    },
+    {
+      "algorithm": "ALG-G2-02@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.212445504843245,
+        -42.70498727931175
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.06462758351855831,
+      "hedged_trades": 543,
+      "holding": {
+        "holding_s_max": 360.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 543,
+        "pct_holding_differs_from_horizon": 1.6574585635359116
+      },
+      "horizon_s": 180,
+      "n": 543,
+      "net_mean_bps": -42.935372416481414,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 597,
+      "status": "OK",
+      "t_stat": -352.0512012555905
+    },
+    {
+      "algorithm": "ALG-G2-02@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.06186144435732,
+        -42.65388850399822
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.14120822080916612,
+      "hedged_trades": 530,
+      "holding": {
+        "holding_s_max": 420.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 530,
+        "pct_holding_differs_from_horizon": 0.9433962264150944
+      },
+      "horizon_s": 300,
+      "n": 530,
+      "net_mean_bps": -42.85879177919078,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 597,
+      "status": "OK",
+      "t_stat": -421.5185047552927
+    },
+    {
+      "algorithm": "ALG-G2-02@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.071372844952585,
+        -42.607032245048536
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.1727471872276314,
+      "hedged_trades": 479,
+      "holding": {
+        "holding_s_max": 1080.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 479,
+        "pct_holding_differs_from_horizon": 1.2526096033402923
+      },
+      "horizon_s": 900,
+      "n": 479,
+      "net_mean_bps": -42.82725281277239,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 597,
+      "status": "OK",
+      "t_stat": -362.6184944372296
+    },
+    {
+      "algorithm": "ALG-G2-03@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-03@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-03@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.678488479289232,
+        -21.949614988867403
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.3129561446624575,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 180.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 2027,
+        "pct_holding_differs_from_horizon": 0.1973359644795264
+      },
+      "horizon_s": 60,
+      "n": 2027,
+      "net_mean_bps": -22.312956144662465,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 3048,
+      "status": "OK",
+      "t_stat": -124.89739393527111
+    },
+    {
+      "algorithm": "ALG-G2-03@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -23.10456941725729,
+        -21.94614721027331
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.5333279976037733,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 300.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 1930,
+        "pct_holding_differs_from_horizon": 0.25906735751295334
+      },
+      "horizon_s": 180,
+      "n": 1930,
+      "net_mean_bps": -22.53332799760376,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 3048,
+      "status": "OK",
+      "t_stat": -77.320629948638
+    },
+    {
+      "algorithm": "ALG-G2-03@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -23.774283124228262,
+        -22.25840946143878
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -1.0160367687014682,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 420.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 1806,
+        "pct_holding_differs_from_horizon": 0.33222591362126247
+      },
+      "horizon_s": 300,
+      "n": 1806,
+      "net_mean_bps": -23.016036768701447,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 3048,
+      "status": "OK",
+      "t_stat": -59.286294808893146
+    },
+    {
+      "algorithm": "ALG-G2-03@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -24.534262473227347,
+        -21.450967516350847
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.9964725071647181,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 1020.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 1407,
+        "pct_holding_differs_from_horizon": 0.14214641080312723
+      },
+      "horizon_s": 900,
+      "n": 1407,
+      "net_mean_bps": -22.9964725071647,
+      "p_holm": 1.1064801905449479e-194,
+      "role": "candidate",
+      "signals": 3048,
+      "status": "OK",
+      "t_stat": -29.83031334427601
+    },
+    {
+      "algorithm": "ALG-G2-03@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-03@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-03@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.2544784383596,
+        -42.9280566541497
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": -0.09084476019773449,
+      "hedged_trades": 2027,
+      "holding": {
+        "holding_s_max": 240.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 2027,
+        "pct_holding_differs_from_horizon": 1.23334977799704
+      },
+      "horizon_s": 60,
+      "n": 2027,
+      "net_mean_bps": -43.09084476019773,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 3048,
+      "status": "OK",
+      "t_stat": -513.7544489908884
+    },
+    {
+      "algorithm": "ALG-G2-03@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.25792414807691,
+        -42.924858065940874
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": -0.0936487213263802,
+      "hedged_trades": 1930,
+      "holding": {
+        "holding_s_max": 420.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 1930,
+        "pct_holding_differs_from_horizon": 1.2435233160621761
+      },
+      "horizon_s": 180,
+      "n": 1930,
+      "net_mean_bps": -43.093648721326375,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 3048,
+      "status": "OK",
+      "t_stat": -485.46555987442093
+    },
+    {
+      "algorithm": "ALG-G2-03@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.13092158197915,
+        -42.75183056517643
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.0646536438347391,
+      "hedged_trades": 1806,
+      "holding": {
+        "holding_s_max": 480.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 1806,
+        "pct_holding_differs_from_horizon": 1.4396456256921373
+      },
+      "horizon_s": 300,
+      "n": 1806,
+      "net_mean_bps": -42.93534635616532,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 3048,
+      "status": "OK",
+      "t_stat": -432.838682541054
+    },
+    {
+      "algorithm": "ALG-G2-03@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.15227305046886,
+        -42.745713999523645
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.054798847064475374,
+      "hedged_trades": 1407,
+      "holding": {
+        "holding_s_max": 1080.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 1407,
+        "pct_holding_differs_from_horizon": 0.8528784648187633
+      },
+      "horizon_s": 900,
+      "n": 1407,
+      "net_mean_bps": -42.945201152935525,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 3048,
+      "status": "OK",
+      "t_stat": -405.2137805104401
+    },
+    {
+      "algorithm": "ALG-G2-04@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-04@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-04@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.262000588704915,
+        -21.838859171583263
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.046522839660163316,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 240.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 6194,
+        "pct_holding_differs_from_horizon": 0.16144656118824668
+      },
+      "horizon_s": 60,
+      "n": 6194,
+      "net_mean_bps": -22.046522839660167,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 9752,
+      "status": "OK",
+      "t_stat": -204.6970191384343
+    },
+    {
+      "algorithm": "ALG-G2-04@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.39250027995482,
+        -21.576658756151566
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": 0.015254453943140758,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 360.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 4267,
+        "pct_holding_differs_from_horizon": 0.3280993672369346
+      },
+      "horizon_s": 180,
+      "n": 4267,
+      "net_mean_bps": -21.984745546056892,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 9752,
+      "status": "OK",
+      "t_stat": -102.67469821950014
+    },
+    {
+      "algorithm": "ALG-G2-04@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.718877872905246,
+        -21.47762851955831
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.06712680785636471,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 480.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 3370,
+        "pct_holding_differs_from_horizon": 0.23738872403560832
+      },
+      "horizon_s": 300,
+      "n": 3370,
+      "net_mean_bps": -22.067126807856294,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 9752,
+      "status": "OK",
+      "t_stat": -74.57589864862454
+    },
+    {
+      "algorithm": "ALG-G2-04@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -23.209799143692145,
+        -20.544146490240184
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": 0.15289972510565367,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 1020.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 1802,
+        "pct_holding_differs_from_horizon": 0.22197558268590456
+      },
+      "horizon_s": 900,
+      "n": 1802,
+      "net_mean_bps": -21.847100274894334,
+      "p_holm": 1.4173337863322757e-207,
+      "role": "candidate",
+      "signals": 9752,
+      "status": "OK",
+      "t_stat": -30.816510805669083
+    },
+    {
+      "algorithm": "ALG-G2-04@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-04@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-04@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.07882190283438,
+        -42.89664577758072
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.016962961120229554,
+      "hedged_trades": 6194,
+      "holding": {
+        "holding_s_max": 240.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 6194,
+        "pct_holding_differs_from_horizon": 0.8556667742977074
+      },
+      "horizon_s": 60,
+      "n": 6194,
+      "net_mean_bps": -42.98303703887984,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 9752,
+      "status": "OK",
+      "t_stat": -938.5940993678124
+    },
+    {
+      "algorithm": "ALG-G2-04@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -42.99794735271987,
+        -42.78057000143069
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.11114159344207246,
+      "hedged_trades": 4267,
+      "holding": {
+        "holding_s_max": 420.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 4267,
+        "pct_holding_differs_from_horizon": 1.1014764471525662
+      },
+      "horizon_s": 180,
+      "n": 4267,
+      "net_mean_bps": -42.888858406557866,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 9752,
+      "status": "OK",
+      "t_stat": -770.3048214700568
+    },
+    {
+      "algorithm": "ALG-G2-04@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.01937860876254,
+        -42.753723371463714
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.11732509089424632,
+      "hedged_trades": 3370,
+      "holding": {
+        "holding_s_max": 480.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 3370,
+        "pct_holding_differs_from_horizon": 0.9792284866468842
+      },
+      "horizon_s": 300,
+      "n": 3370,
+      "net_mean_bps": -42.882674909105745,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 9752,
+      "status": "OK",
+      "t_stat": -638.7919677445658
+    },
+    {
+      "algorithm": "ALG-G2-04@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -42.833196009832854,
+        -42.5049866917687
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.32322303612665026,
+      "hedged_trades": 1802,
+      "holding": {
+        "holding_s_max": 1080.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 1802,
+        "pct_holding_differs_from_horizon": 0.9988901220865705
+      },
+      "horizon_s": 900,
+      "n": 1802,
+      "net_mean_bps": -42.67677696387344,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 9752,
+      "status": "OK",
+      "t_stat": -496.05873473002265
+    },
+    {
+      "algorithm": "ALG-G2-05@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-05@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-05@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 60,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-05@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 180,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-05@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 300,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-05@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 900,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-05@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-05@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-05@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 60,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-05@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 180,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-05@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 300,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-05@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 900,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-06@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-06@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-06@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -21.48192827178517,
+        -20.71910466200127
+      ],
+      "cost_mean_bps": 21.000000000000004,
+      "gross_mean_bps": -0.10015462311007423,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 60.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 1097,
+        "pct_holding_differs_from_horizon": 0.0
+      },
+      "horizon_s": 60,
+      "n": 1097,
+      "net_mean_bps": -21.100154623110058,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 1188,
+      "status": "OK",
+      "t_stat": -108.89020764156089
+    },
+    {
+      "algorithm": "ALG-G2-06@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -21.529315391289995,
+        -19.954373671630997
+      ],
+      "cost_mean_bps": 21.000000000000004,
+      "gross_mean_bps": 0.22523460972940038,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 180.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 990,
+        "pct_holding_differs_from_horizon": 0.0
+      },
+      "horizon_s": 180,
+      "n": 990,
+      "net_mean_bps": -20.774765390270602,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 1188,
+      "status": "OK",
+      "t_stat": -52.994734893661956
+    },
+    {
+      "algorithm": "ALG-G2-06@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -21.423869717237825,
+        -19.33389164136052
+      ],
+      "cost_mean_bps": 21.000000000000004,
+      "gross_mean_bps": 0.6020203083561346,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 300.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 938,
+        "pct_holding_differs_from_horizon": 0.0
+      },
+      "horizon_s": 300,
+      "n": 938,
+      "net_mean_bps": -20.397979691643904,
+      "p_holm": 2.000638663287408e-307,
+      "role": "candidate",
+      "signals": 1188,
+      "status": "OK",
+      "t_stat": -37.55630941330762
+    },
+    {
+      "algorithm": "ALG-G2-06@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -21.01708879157694,
+        -16.65506127259466
+      ],
+      "cost_mean_bps": 21.000000000000004,
+      "gross_mean_bps": 2.0284679825502847,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 900.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 746,
+        "pct_holding_differs_from_horizon": 0.0
+      },
+      "horizon_s": 900,
+      "n": 746,
+      "net_mean_bps": -18.971532017449714,
+      "p_holm": 2.0392543850414324e-73,
+      "role": "candidate",
+      "signals": 1188,
+      "status": "OK",
+      "t_stat": -18.18490336899987
+    },
+    {
+      "algorithm": "ALG-G2-06@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-06@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-06@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -21.48192827178517,
+        -20.71910466200127
+      ],
+      "cost_mean_bps": 21.000000000000004,
+      "gross_mean_bps": -0.10015462311007423,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 60.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 1097,
+        "pct_holding_differs_from_horizon": 0.0
+      },
+      "horizon_s": 60,
+      "n": 1097,
+      "net_mean_bps": -21.100154623110058,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 1188,
+      "status": "OK",
+      "t_stat": -108.89020764156089
+    },
+    {
+      "algorithm": "ALG-G2-06@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -21.529315391289995,
+        -19.954373671630997
+      ],
+      "cost_mean_bps": 21.000000000000004,
+      "gross_mean_bps": 0.22523460972940038,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 180.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 990,
+        "pct_holding_differs_from_horizon": 0.0
+      },
+      "horizon_s": 180,
+      "n": 990,
+      "net_mean_bps": -20.774765390270602,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 1188,
+      "status": "OK",
+      "t_stat": -52.994734893661956
+    },
+    {
+      "algorithm": "ALG-G2-06@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -21.423869717237825,
+        -19.33389164136052
+      ],
+      "cost_mean_bps": 21.000000000000004,
+      "gross_mean_bps": 0.6020203083561346,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 300.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 938,
+        "pct_holding_differs_from_horizon": 0.0
+      },
+      "horizon_s": 300,
+      "n": 938,
+      "net_mean_bps": -20.397979691643904,
+      "p_holm": 2.000638663287408e-307,
+      "role": "candidate",
+      "signals": 1188,
+      "status": "OK",
+      "t_stat": -37.55630941330762
+    },
+    {
+      "algorithm": "ALG-G2-06@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -21.01708879157694,
+        -16.65506127259466
+      ],
+      "cost_mean_bps": 21.000000000000004,
+      "gross_mean_bps": 2.0284679825502847,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 900.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 746,
+        "pct_holding_differs_from_horizon": 0.0
+      },
+      "horizon_s": 900,
+      "n": 746,
+      "net_mean_bps": -18.971532017449714,
+      "p_holm": 2.0392543850414324e-73,
+      "role": "candidate",
+      "signals": 1188,
+      "status": "OK",
+      "t_stat": -18.18490336899987
+    },
+    {
+      "algorithm": "ALG-G2-07@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-07@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-07@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 60,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-07@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 180,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-07@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 300,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-07@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 900,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-07@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-07@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-07@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 60,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-07@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 180,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-07@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 300,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-07@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 900,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NO_SIGNALS",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-08@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-08@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-08@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.799682824883675,
+        -21.8493127547965
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.28310213822784547,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 180.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 1032,
+        "pct_holding_differs_from_horizon": 0.1937984496124031
+      },
+      "horizon_s": 60,
+      "n": 1032,
+      "net_mean_bps": -22.28310213822784,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 1126,
+      "status": "OK",
+      "t_stat": -88.21768099887439
+    },
+    {
+      "algorithm": "ALG-G2-08@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -23.301569395269553,
+        -21.678660271135893
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.5168315551311858,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 300.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 1003,
+        "pct_holding_differs_from_horizon": 0.19940179461615154
+      },
+      "horizon_s": 180,
+      "n": 1003,
+      "net_mean_bps": -22.51683155513119,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 1126,
+      "status": "OK",
+      "t_stat": -55.839718017451595
+    },
+    {
+      "algorithm": "ALG-G2-08@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -24.345162323051866,
+        -22.34649912254969
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -1.2816080186101346,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 420.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 978,
+        "pct_holding_differs_from_horizon": 0.3067484662576687
+      },
+      "horizon_s": 300,
+      "n": 978,
+      "net_mean_bps": -23.281608018610104,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 1126,
+      "status": "OK",
+      "t_stat": -44.40326636699706
+    },
+    {
+      "algorithm": "ALG-G2-08@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -25.25439295150169,
+        -21.28103850574781
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -1.475209020821616,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 1020.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 861,
+        "pct_holding_differs_from_horizon": 0.34843205574912894
+      },
+      "horizon_s": 900,
+      "n": 861,
+      "net_mean_bps": -23.475209020821623,
+      "p_holm": 8.276504781559973e-117,
+      "role": "candidate",
+      "signals": 1126,
+      "status": "OK",
+      "t_stat": -23.044885056373083
+    },
+    {
+      "algorithm": "ALG-G2-08@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-08@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "candidate",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "ALG-G2-08@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -22.799682824883675,
+        -21.8493127547965
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.28310213822784547,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 180.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 1032,
+        "pct_holding_differs_from_horizon": 0.1937984496124031
+      },
+      "horizon_s": 60,
+      "n": 1032,
+      "net_mean_bps": -22.28310213822784,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 1126,
+      "status": "OK",
+      "t_stat": -88.21768099887439
+    },
+    {
+      "algorithm": "ALG-G2-08@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -23.301569395269553,
+        -21.678660271135893
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.5168315551311858,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 300.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 1003,
+        "pct_holding_differs_from_horizon": 0.19940179461615154
+      },
+      "horizon_s": 180,
+      "n": 1003,
+      "net_mean_bps": -22.51683155513119,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 1126,
+      "status": "OK",
+      "t_stat": -55.839718017451595
+    },
+    {
+      "algorithm": "ALG-G2-08@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -24.345162323051866,
+        -22.34649912254969
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -1.2816080186101346,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 420.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 978,
+        "pct_holding_differs_from_horizon": 0.3067484662576687
+      },
+      "horizon_s": 300,
+      "n": 978,
+      "net_mean_bps": -23.281608018610104,
+      "p_holm": 0.0,
+      "role": "candidate",
+      "signals": 1126,
+      "status": "OK",
+      "t_stat": -44.40326636699706
+    },
+    {
+      "algorithm": "ALG-G2-08@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -25.25439295150169,
+        -21.28103850574781
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -1.475209020821616,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 1020.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 861,
+        "pct_holding_differs_from_horizon": 0.34843205574912894
+      },
+      "horizon_s": 900,
+      "n": 861,
+      "net_mean_bps": -23.475209020821623,
+      "p_holm": 8.276504781559973e-117,
+      "role": "candidate",
+      "signals": 1126,
+      "status": "OK",
+      "t_stat": -23.044885056373083
+    },
+    {
+      "algorithm": "BASELINE-NULL-01@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "BASELINE-NULL-01@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "BASELINE-NULL-01@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.134307012671897,
+        -21.910058888819087
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.02421947188142951,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 240.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 20460,
+        "pct_holding_differs_from_horizon": 0.2785923753665689
+      },
+      "horizon_s": 60,
+      "n": 20460,
+      "net_mean_bps": -22.024219471881512,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 43156,
+      "status": "OK",
+      "t_stat": -392.32619666263844
+    },
+    {
+      "algorithm": "BASELINE-NULL-01@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.378030751365884,
+        -21.8400037001395
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.11570360130869911,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 360.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 10505,
+        "pct_holding_differs_from_horizon": 0.23798191337458352
+      },
+      "horizon_s": 180,
+      "n": 10505,
+      "net_mean_bps": -22.115703601308624,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 43156,
+      "status": "OK",
+      "t_stat": -166.04917320357697
+    },
+    {
+      "algorithm": "BASELINE-NULL-01@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.14985949106119,
+        -21.342440459851566
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": 0.27609139702651103,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 480.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 7071,
+        "pct_holding_differs_from_horizon": 0.24041861122896338
+      },
+      "horizon_s": 300,
+      "n": 7071,
+      "net_mean_bps": -21.723908602973438,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 43156,
+      "status": "OK",
+      "t_stat": -103.83907906819215
+    },
+    {
+      "algorithm": "BASELINE-NULL-01@1.0.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -23.767481168817177,
+        -21.487267498115017
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.6657475804318478,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 1020.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 2679,
+        "pct_holding_differs_from_horizon": 0.2612915266890631
+      },
+      "horizon_s": 900,
+      "n": 2679,
+      "net_mean_bps": -22.665747580431834,
+      "p_holm": 1.239413e-318,
+      "role": "baseline",
+      "signals": 43156,
+      "status": "OK",
+      "t_stat": -38.239581552462546
+    },
+    {
+      "algorithm": "BASELINE-NULL-01@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "BASELINE-NULL-01@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "BASELINE-NULL-01@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -22.134307012671897,
+        -21.910058888819087
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.02421947188142951,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 240.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 20460,
+        "pct_holding_differs_from_horizon": 0.2785923753665689
+      },
+      "horizon_s": 60,
+      "n": 20460,
+      "net_mean_bps": -22.024219471881512,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 43156,
+      "status": "OK",
+      "t_stat": -392.32619666263844
+    },
+    {
+      "algorithm": "BASELINE-NULL-01@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -22.378030751365884,
+        -21.8400037001395
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.11570360130869911,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 360.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 10505,
+        "pct_holding_differs_from_horizon": 0.23798191337458352
+      },
+      "horizon_s": 180,
+      "n": 10505,
+      "net_mean_bps": -22.115703601308624,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 43156,
+      "status": "OK",
+      "t_stat": -166.04917320357697
+    },
+    {
+      "algorithm": "BASELINE-NULL-01@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -22.14985949106119,
+        -21.342440459851566
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": 0.27609139702651103,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 480.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 7071,
+        "pct_holding_differs_from_horizon": 0.24041861122896338
+      },
+      "horizon_s": 300,
+      "n": 7071,
+      "net_mean_bps": -21.723908602973438,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 43156,
+      "status": "OK",
+      "t_stat": -103.83907906819215
+    },
+    {
+      "algorithm": "BASELINE-NULL-01@1.0.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -23.767481168817177,
+        -21.487267498115017
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.6657475804318478,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 1020.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 2679,
+        "pct_holding_differs_from_horizon": 0.2612915266890631
+      },
+      "horizon_s": 900,
+      "n": 2679,
+      "net_mean_bps": -22.665747580431834,
+      "p_holm": 1.239413e-318,
+      "role": "baseline",
+      "signals": 43156,
+      "status": "OK",
+      "t_stat": -38.239581552462546
+    },
+    {
+      "algorithm": "SYN-ALG-01@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-01@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-01@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.351510515496148,
+        -21.95042249996799
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.15592771616427545,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 240.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 6652,
+        "pct_holding_differs_from_horizon": 0.22549609140108237
+      },
+      "horizon_s": 60,
+      "n": 6652,
+      "net_mean_bps": -22.15592771616427,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 8391,
+      "status": "OK",
+      "t_stat": -222.46922900878408
+    },
+    {
+      "algorithm": "SYN-ALG-01@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.453746918558753,
+        -21.67504944172452
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.04275780098237828,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 360.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 5298,
+        "pct_holding_differs_from_horizon": 0.16987542468856173
+      },
+      "horizon_s": 180,
+      "n": 5298,
+      "net_mean_bps": -22.042757800982365,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 8391,
+      "status": "OK",
+      "t_stat": -114.82119511695994
+    },
+    {
+      "algorithm": "SYN-ALG-01@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.703655566418984,
+        -21.63699229441425
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.15076360767846153,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 420.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 4417,
+        "pct_holding_differs_from_horizon": 0.2490378084672855
+      },
+      "horizon_s": 300,
+      "n": 4417,
+      "net_mean_bps": -22.150763607678435,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 8391,
+      "status": "OK",
+      "t_stat": -82.9596830761014
+    },
+    {
+      "algorithm": "SYN-ALG-01@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -24.047615189075973,
+        -21.40238142564137
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.7088133045523725,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 1020.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 2171,
+        "pct_holding_differs_from_horizon": 0.1381851681252879
+      },
+      "horizon_s": 900,
+      "n": 2171,
+      "net_mean_bps": -22.708813304552322,
+      "p_holm": 8.843344924150239e-277,
+      "role": "baseline",
+      "signals": 8391,
+      "status": "OK",
+      "t_stat": -35.61558477321657
+    },
+    {
+      "algorithm": "SYN-ALG-01@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-01@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-01@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.0829963666603,
+        -42.91435015033461
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.0016554528589717715,
+      "hedged_trades": 6652,
+      "holding": {
+        "holding_s_max": 300.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 6652,
+        "pct_holding_differs_from_horizon": 0.9320505111244738
+      },
+      "horizon_s": 60,
+      "n": 6652,
+      "net_mean_bps": -42.99834454714113,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 8391,
+      "status": "OK",
+      "t_stat": -1008.4857556575016
+    },
+    {
+      "algorithm": "SYN-ALG-01@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.05554213075038,
+        -42.86086249074025
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.04813329944178024,
+      "hedged_trades": 5298,
+      "holding": {
+        "holding_s_max": 480.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 5298,
+        "pct_holding_differs_from_horizon": 0.9437523593808984
+      },
+      "horizon_s": 180,
+      "n": 5298,
+      "net_mean_bps": -42.951866700558135,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 8391,
+      "status": "OK",
+      "t_stat": -868.1296361649366
+    },
+    {
+      "algorithm": "SYN-ALG-01@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.013651525310394,
+        -42.81916206919932
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.08723576848609237,
+      "hedged_trades": 4417,
+      "holding": {
+        "holding_s_max": 540.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 4417,
+        "pct_holding_differs_from_horizon": 1.0640706361784016
+      },
+      "horizon_s": 300,
+      "n": 4417,
+      "net_mean_bps": -42.91276423151376,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 8391,
+      "status": "OK",
+      "t_stat": -884.2200891599956
+    },
+    {
+      "algorithm": "SYN-ALG-01@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.03588632773008,
+        -42.69329458859177
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.14213738996640446,
+      "hedged_trades": 2171,
+      "holding": {
+        "holding_s_max": 1140.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 2171,
+        "pct_holding_differs_from_horizon": 1.243666513127591
+      },
+      "horizon_s": 900,
+      "n": 2171,
+      "net_mean_bps": -42.85786261003359,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 8391,
+      "status": "OK",
+      "t_stat": -486.6610169056377
+    },
+    {
+      "algorithm": "SYN-ALG-02@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-02@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-02@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.410475517101258,
+        -22.12660957223867
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.26996755115045035,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 240.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 10236,
+        "pct_holding_differs_from_horizon": 0.25400547088706527
+      },
+      "horizon_s": 60,
+      "n": 10236,
+      "net_mean_bps": -22.26996755115036,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 14860,
+      "status": "OK",
+      "t_stat": -282.8703213600381
+    },
+    {
+      "algorithm": "SYN-ALG-02@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.423144639631282,
+        -21.80989101599039
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.10216461664099172,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 360.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 7075,
+        "pct_holding_differs_from_horizon": 0.1978798586572438
+      },
+      "horizon_s": 180,
+      "n": 7075,
+      "net_mean_bps": -22.102164616641023,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 14860,
+      "status": "OK",
+      "t_stat": -134.77441466812317
+    },
+    {
+      "algorithm": "SYN-ALG-02@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.711834238268477,
+        -21.762469231212087
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.23535896341398924,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 480.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 5423,
+        "pct_holding_differs_from_horizon": 0.3503595795685045
+      },
+      "horizon_s": 300,
+      "n": 5423,
+      "net_mean_bps": -22.23535896341405,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 14860,
+      "status": "OK",
+      "t_stat": -95.72961191105873
+    },
+    {
+      "algorithm": "SYN-ALG-02@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -23.764602143091334,
+        -21.299669127099293
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.47087155179527235,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 1020.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 2399,
+        "pct_holding_differs_from_horizon": 0.3751563151313047
+      },
+      "horizon_s": 900,
+      "n": 2399,
+      "net_mean_bps": -22.470871551795238,
+      "p_holm": 4.2100466204981947e-284,
+      "role": "baseline",
+      "signals": 14860,
+      "status": "OK",
+      "t_stat": -36.08792272619555
+    },
+    {
+      "algorithm": "SYN-ALG-02@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-02@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-02@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.09608355915315,
+        -42.969911107906974
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": -0.03336283353896224,
+      "hedged_trades": 10236,
+      "holding": {
+        "holding_s_max": 300.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 10236,
+        "pct_holding_differs_from_horizon": 0.810863618601016
+      },
+      "horizon_s": 60,
+      "n": 10236,
+      "net_mean_bps": -43.033362833539194,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 14860,
+      "status": "OK",
+      "t_stat": -1363.547399210948
+    },
+    {
+      "algorithm": "SYN-ALG-02@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.09763619963215,
+        -42.93460505254721
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": -0.013645777717885813,
+      "hedged_trades": 7075,
+      "holding": {
+        "holding_s_max": 360.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 7075,
+        "pct_holding_differs_from_horizon": 0.8763250883392226
+      },
+      "horizon_s": 180,
+      "n": 7075,
+      "net_mean_bps": -43.01364577771776,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 14860,
+      "status": "OK",
+      "t_stat": -1079.1908527362405
+    },
+    {
+      "algorithm": "SYN-ALG-02@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.02960369041709,
+        -42.839783636067594
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.06456581333017365,
+      "hedged_trades": 5423,
+      "holding": {
+        "holding_s_max": 480.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 5423,
+        "pct_holding_differs_from_horizon": 1.032638760833487
+      },
+      "horizon_s": 300,
+      "n": 5423,
+      "net_mean_bps": -42.93543418666986,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 14860,
+      "status": "OK",
+      "t_stat": -878.5576785438911
+    },
+    {
+      "algorithm": "SYN-ALG-02@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.175136647145486,
+        -42.88966615459804
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": -0.029106095191121513,
+      "hedged_trades": 2399,
+      "holding": {
+        "holding_s_max": 1080.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 2399,
+        "pct_holding_differs_from_horizon": 1.0837849103793247
+      },
+      "horizon_s": 900,
+      "n": 2399,
+      "net_mean_bps": -43.029106095191054,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 14860,
+      "status": "OK",
+      "t_stat": -574.3644612544066
+    },
+    {
+      "algorithm": "SYN-ALG-05@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-05@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-05@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.232793324409943,
+        -21.99054575883704
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.11408642311503663,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 240.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 17337,
+        "pct_holding_differs_from_horizon": 0.29416854127011594
+      },
+      "horizon_s": 60,
+      "n": 17337,
+      "net_mean_bps": -22.114086423115175,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 30984,
+      "status": "OK",
+      "t_stat": -357.0171850148415
+    },
+    {
+      "algorithm": "SYN-ALG-05@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.472509071476427,
+        -21.913574484499783
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.1915483787029971,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 360.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 9519,
+        "pct_holding_differs_from_horizon": 0.18909549322407815
+      },
+      "horizon_s": 180,
+      "n": 9519,
+      "net_mean_bps": -22.19154837870299,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 30984,
+      "status": "OK",
+      "t_stat": -160.69633492607917
+    },
+    {
+      "algorithm": "SYN-ALG-05@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.30241873127652,
+        -21.52022049189617
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": 0.09037263924066001,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 480.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 6584,
+        "pct_holding_differs_from_horizon": 0.19744835965978128
+      },
+      "horizon_s": 300,
+      "n": 6584,
+      "net_mean_bps": -21.909627360759316,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 30984,
+      "status": "OK",
+      "t_stat": -102.54277680640133
+    },
+    {
+      "algorithm": "SYN-ALG-05@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -23.56337972944206,
+        -21.172190470618496
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.3451691936985068,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 1080.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 2605,
+        "pct_holding_differs_from_horizon": 0.15355086372360843
+      },
+      "horizon_s": 900,
+      "n": 2605,
+      "net_mean_bps": -22.345169193698442,
+      "p_holm": 1.2008457581738658e-296,
+      "role": "baseline",
+      "signals": 30984,
+      "status": "OK",
+      "t_stat": -36.88511565648039
+    },
+    {
+      "algorithm": "SYN-ALG-05@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-05@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-05@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -22.232793324409943,
+        -21.99054575883704
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.11408642311503663,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 240.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 17337,
+        "pct_holding_differs_from_horizon": 0.29416854127011594
+      },
+      "horizon_s": 60,
+      "n": 17337,
+      "net_mean_bps": -22.114086423115175,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 30984,
+      "status": "OK",
+      "t_stat": -357.0171850148415
+    },
+    {
+      "algorithm": "SYN-ALG-05@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -22.472509071476427,
+        -21.913574484499783
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.1915483787029971,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 360.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 9519,
+        "pct_holding_differs_from_horizon": 0.18909549322407815
+      },
+      "horizon_s": 180,
+      "n": 9519,
+      "net_mean_bps": -22.19154837870299,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 30984,
+      "status": "OK",
+      "t_stat": -160.69633492607917
+    },
+    {
+      "algorithm": "SYN-ALG-05@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -22.30241873127652,
+        -21.52022049189617
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": 0.09037263924066001,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 480.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 6584,
+        "pct_holding_differs_from_horizon": 0.19744835965978128
+      },
+      "horizon_s": 300,
+      "n": 6584,
+      "net_mean_bps": -21.909627360759316,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 30984,
+      "status": "OK",
+      "t_stat": -102.54277680640133
+    },
+    {
+      "algorithm": "SYN-ALG-05@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -23.56337972944206,
+        -21.172190470618496
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.3451691936985068,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 1080.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 2605,
+        "pct_holding_differs_from_horizon": 0.15355086372360843
+      },
+      "horizon_s": 900,
+      "n": 2605,
+      "net_mean_bps": -22.345169193698442,
+      "p_holm": 1.2008457581738658e-296,
+      "role": "baseline",
+      "signals": 30984,
+      "status": "OK",
+      "t_stat": -36.88511565648039
+    },
+    {
+      "algorithm": "SYN-ALG-06@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-06@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-06@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.48107010703291,
+        -22.124540336499628
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.30203222424635384,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 180.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 7845,
+        "pct_holding_differs_from_horizon": 0.17845761631612492
+      },
+      "horizon_s": 60,
+      "n": 7845,
+      "net_mean_bps": -22.302032224246506,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 9772,
+      "status": "OK",
+      "t_stat": -249.61142766416083
+    },
+    {
+      "algorithm": "SYN-ALG-06@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.76592992282921,
+        -22.0669856532885
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.4238403969010067,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 300.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 5971,
+        "pct_holding_differs_from_horizon": 0.16747613465081226
+      },
+      "horizon_s": 180,
+      "n": 5971,
+      "net_mean_bps": -22.423840396900943,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 9772,
+      "status": "OK",
+      "t_stat": -124.90351649313577
+    },
+    {
+      "algorithm": "SYN-ALG-06@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.999279122506408,
+        -22.048195657550394
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.5180669121659767,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 420.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 4770,
+        "pct_holding_differs_from_horizon": 0.23060796645702306
+      },
+      "horizon_s": 300,
+      "n": 4770,
+      "net_mean_bps": -22.51806691216602,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 9772,
+      "status": "OK",
+      "t_stat": -91.24858661585338
+    },
+    {
+      "algorithm": "SYN-ALG-06@1.1.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -24.01148716121518,
+        -21.560539293057772
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": -0.7476285771202843,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 1020.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 2248,
+        "pct_holding_differs_from_horizon": 0.17793594306049823
+      },
+      "horizon_s": 900,
+      "n": 2248,
+      "net_mean_bps": -22.747628577120228,
+      "p_holm": 6.101952694542488e-293,
+      "role": "baseline",
+      "signals": 9772,
+      "status": "OK",
+      "t_stat": -36.64930678140762
+    },
+    {
+      "algorithm": "SYN-ALG-06@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-06@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-06@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.09493462617734,
+        -42.937813239662894
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": -0.018196059653531875,
+      "hedged_trades": 7845,
+      "holding": {
+        "holding_s_max": 300.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 7845,
+        "pct_holding_differs_from_horizon": 0.8540471637985978
+      },
+      "horizon_s": 60,
+      "n": 7845,
+      "net_mean_bps": -43.01819605965358,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 9772,
+      "status": "OK",
+      "t_stat": -1111.0392612606502
+    },
+    {
+      "algorithm": "SYN-ALG-06@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.06938594086726,
+        -42.88160174340035
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.02584347486630418,
+      "hedged_trades": 5971,
+      "holding": {
+        "holding_s_max": 480.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 5971,
+        "pct_holding_differs_from_horizon": 0.887623513649305
+      },
+      "horizon_s": 180,
+      "n": 5971,
+      "net_mean_bps": -42.97415652513354,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 9772,
+      "status": "OK",
+      "t_stat": -905.8778033492694
+    },
+    {
+      "algorithm": "SYN-ALG-06@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -42.953275610673195,
+        -42.76651190348931
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.1348711199904481,
+      "hedged_trades": 4770,
+      "holding": {
+        "holding_s_max": 540.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 4770,
+        "pct_holding_differs_from_horizon": 1.1949685534591195
+      },
+      "horizon_s": 300,
+      "n": 4770,
+      "net_mean_bps": -42.865128880009436,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 9772,
+      "status": "OK",
+      "t_stat": -865.1499360252964
+    },
+    {
+      "algorithm": "SYN-ALG-06@1.1.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.14949214696734,
+        -42.848743081730134
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.0008335932829144205,
+      "hedged_trades": 2248,
+      "holding": {
+        "holding_s_max": 1140.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 2248,
+        "pct_holding_differs_from_horizon": 1.201067615658363
+      },
+      "horizon_s": 900,
+      "n": 2248,
+      "net_mean_bps": -42.999166406717066,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 9772,
+      "status": "OK",
+      "t_stat": -549.9173125304027
+    },
+    {
+      "algorithm": "SYN-ALG-07@1.2.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-07@1.2.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-07@1.2.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.091970659856585,
+        -21.85394129675613
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": 0.02749474716120363,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 240.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 17035,
+        "pct_holding_differs_from_horizon": 0.1702377458174347
+      },
+      "horizon_s": 60,
+      "n": 17035,
+      "net_mean_bps": -21.972505252838737,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 31489,
+      "status": "OK",
+      "t_stat": -357.9115738047626
+    },
+    {
+      "algorithm": "SYN-ALG-07@1.2.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.10641535197695,
+        -21.56600797260734
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": 0.16213229500757376,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 360.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 9470,
+        "pct_holding_differs_from_horizon": 0.22175290390707497
+      },
+      "horizon_s": 180,
+      "n": 9470,
+      "net_mean_bps": -21.837867704992433,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 31489,
+      "status": "OK",
+      "t_stat": -156.9870549824606
+    },
+    {
+      "algorithm": "SYN-ALG-07@1.2.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -22.39073399647967,
+        -21.55355890620961
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": 0.015538814004928996,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 480.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 6573,
+        "pct_holding_differs_from_horizon": 0.3194888178913738
+      },
+      "horizon_s": 300,
+      "n": 6573,
+      "net_mean_bps": -21.984461185995034,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 31489,
+      "status": "OK",
+      "t_stat": -100.98261603806935
+    },
+    {
+      "algorithm": "SYN-ALG-07@1.2.0",
+      "arm": "base",
+      "causal": "OK",
+      "ci95": [
+        -23.07074978226265,
+        -20.79377615721489
+      ],
+      "cost_mean_bps": 21.999999999999996,
+      "gross_mean_bps": 0.1046163440734279,
+      "hedged_trades": 0,
+      "holding": {
+        "holding_s_max": 1020.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 2607,
+        "pct_holding_differs_from_horizon": 0.07671653241273495
+      },
+      "horizon_s": 900,
+      "n": 2607,
+      "net_mean_bps": -21.89538365592657,
+      "p_holm": 3.855129389028358e-304,
+      "role": "baseline",
+      "signals": 31489,
+      "status": "OK",
+      "t_stat": -37.351363459757735
+    },
+    {
+      "algorithm": "SYN-ALG-07@1.2.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 10,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-07@1.2.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        null,
+        null
+      ],
+      "cost_mean_bps": null,
+      "gross_mean_bps": null,
+      "hedged_trades": null,
+      "holding": null,
+      "horizon_s": 30,
+      "n": null,
+      "net_mean_bps": null,
+      "p_holm": null,
+      "role": "baseline",
+      "signals": null,
+      "status": "NOT_TESTABLE_YET",
+      "t_stat": null
+    },
+    {
+      "algorithm": "SYN-ALG-07@1.2.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.05419827851121,
+        -42.965817188191814
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": -0.009218639487244449,
+      "hedged_trades": 17035,
+      "holding": {
+        "holding_s_max": 300.0,
+        "holding_s_median": 60.0,
+        "holding_s_min": 60.0,
+        "n": 17035,
+        "pct_holding_differs_from_horizon": 0.7279131200469622
+      },
+      "horizon_s": 60,
+      "n": 17035,
+      "net_mean_bps": -43.00921863948716,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 31489,
+      "status": "OK",
+      "t_stat": -1901.7219028029956
+    },
+    {
+      "algorithm": "SYN-ALG-07@1.2.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.050212264551064,
+        -42.931221304592285
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.00942925289744409,
+      "hedged_trades": 9470,
+      "holding": {
+        "holding_s_max": 360.0,
+        "holding_s_median": 180.0,
+        "holding_s_min": 180.0,
+        "n": 9470,
+        "pct_holding_differs_from_horizon": 0.7497360084477297
+      },
+      "horizon_s": 180,
+      "n": 9470,
+      "net_mean_bps": -42.99057074710248,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 31489,
+      "status": "OK",
+      "t_stat": -1352.847638453242
+    },
+    {
+      "algorithm": "SYN-ALG-07@1.2.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.042862057433254,
+        -42.89287365856816
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": 0.032862967797368164,
+      "hedged_trades": 6573,
+      "holding": {
+        "holding_s_max": 480.0,
+        "holding_s_median": 300.0,
+        "holding_s_min": 300.0,
+        "n": 6573,
+        "pct_holding_differs_from_horizon": 0.9736802069070439
+      },
+      "horizon_s": 300,
+      "n": 6573,
+      "net_mean_bps": -42.967137032202565,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 31489,
+      "status": "OK",
+      "t_stat": -1181.6574702867745
+    },
+    {
+      "algorithm": "SYN-ALG-07@1.2.0",
+      "arm": "hedged",
+      "causal": "OK",
+      "ci95": [
+        -43.161488585113254,
+        -42.95258322495189
+      ],
+      "cost_mean_bps": 43.0,
+      "gross_mean_bps": -0.054531875385604535,
+      "hedged_trades": 2607,
+      "holding": {
+        "holding_s_max": 1080.0,
+        "holding_s_median": 900.0,
+        "holding_s_min": 900.0,
+        "n": 2607,
+        "pct_holding_differs_from_horizon": 0.46029919447640966
+      },
+      "horizon_s": 900,
+      "n": 2607,
+      "net_mean_bps": -43.05453187538559,
+      "p_holm": 0.0,
+      "role": "baseline",
+      "signals": 31489,
+      "status": "OK",
+      "t_stat": -853.8069454198317
+    }
+  ],
+  "test_period": [
+    "2026-11-01T00:00:00Z",
+    "2026-12-01T00:00:00Z"
+  ]
+}
