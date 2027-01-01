@@ -83,6 +83,7 @@ Summary of net results at h=60 (base / hedged, bps): ALG-01 −22.03 / −42.99;
 1. One dataset (BTC, four months), one parameter rule, no sub-sampling or replication across months or symbols.
 2. No parameter search. Any future search needs multiple-testing correction.
 3. SYN-ALG-07 latency sensitivity was **not run** (about 23 minutes per pass); only ALG-01, 02, and 05 have latency results.
+   *ALG-07 provenance check (2026-12-30):* the manifest ALG-07 entry was transcribed by hand from the on-disk record `experiments/lab/EXP-22fed2a43b844d01.json` (record_sha256 `d2c3adb8…a1b7`, file sha256 `55511566…4244`). The figures in §4 and in `docs/repro/offline_pair_results.md` were compared with that record: base h=60 n=71,685, net −22.04, gross −0.04; hedged h=60 net −43.00; all four horizons match. No driver re-run was made. The record is git-ignored, so the comparison is repeatable only while that file is present.
 4. Dropped Bitunix bars (4.4%) may include real prices; the bad-OHLC rule (e.g. high < open) was not checked against an external source. Effect on features that use stale last-available prices across gaps is **not measured**.
 5. Horizon labels are contaminated for about 4.5% of Bitunix trades (holds of 120–180 s labelled 60 s); kept, not corrected.
 6. Funding is not modeled. Maker fills, partial fills, margin, liquidation, and position sizing are not modeled. Net figures are therefore optimistic.
