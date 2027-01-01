@@ -1,0 +1,295 @@
+{
+  "dataset_sha256_fingerprint": "db198a8ef0cffcc0487e8f7325819ff026910e5b0ebbf41ef6f4a03b73bb2c0f",
+  "timing": {
+    "bitunix": {
+      "raw_rows": 175680,
+      "dropped_bad_ohlc_or_nonpositive": 7660,
+      "expected_avail_points": 168020,
+      "dataset_avail_points": 168020,
+      "rule": "avail_ms = ts_open_s*1000 + 60000 (bar close)",
+      "mismatches": 0
+    },
+    "bybit": {
+      "raw_rows": 175680,
+      "dropped_bad_ohlc_or_nonpositive": 0,
+      "expected_avail_points": 175680,
+      "dataset_avail_points": 175680,
+      "rule": "avail_ms = ts_open_s*1000 + 60000 (bar close)",
+      "mismatches": 0
+    }
+  },
+  "gaps_in_kept_series": {
+    "bitunix": {
+      "bars": 168020,
+      "consecutive_minute_steps": 160728,
+      "steps_2min": 6947,
+      "steps_3plus_min": 344,
+      "missing_minutes_total": 7660,
+      "max_gap_minutes": 5
+    },
+    "bybit": {
+      "bars": 175680,
+      "consecutive_minute_steps": 175679,
+      "steps_2min": 0,
+      "steps_3plus_min": 0,
+      "missing_minutes_total": 0,
+      "max_gap_minutes": 1
+    }
+  },
+  "latency_sensitivity": {
+    "SYN-ALG-01@1.1.0": {
+      "signals": 53874,
+      "params": {
+        "sample_s": 60.0,
+        "window_s": 300.0,
+        "z_threshold": 2.0
+      },
+      "h60": {
+        "latency_0s": {
+          "base": {
+            "n": 8406,
+            "net_mean_bps": -22.032,
+            "gross_mean_bps": -0.032,
+            "holding": {
+              "n": 8406,
+              "mean_s": 62.85,
+              "min_s": 60.0,
+              "max_s": 180.0,
+              "n_exact_60s": 8030,
+              "n_over_60s": 376,
+              "net_mean_exact60_bps": -21.973,
+              "net_mean_over60_bps": -23.296,
+              "gross_mean_exact60_bps": 0.027,
+              "gross_mean_over60_bps": -1.296
+            }
+          },
+          "hedged": {
+            "n": 8406,
+            "net_mean_bps": -42.993,
+            "gross_mean_bps": 0.007,
+            "holding": {
+              "n": 8406,
+              "mean_s": 67.93,
+              "min_s": 60.0,
+              "max_s": 240.0,
+              "n_exact_60s": 7386,
+              "n_over_60s": 1020,
+              "net_mean_exact60_bps": -42.963,
+              "net_mean_over60_bps": -43.214,
+              "gross_mean_exact60_bps": 0.037,
+              "gross_mean_over60_bps": -0.214
+            }
+          }
+        },
+        "latency_60s": {
+          "base": {
+            "n": 8400,
+            "net_mean_bps": -21.942,
+            "gross_mean_bps": 0.058
+          },
+          "hedged": {
+            "n": 8400,
+            "net_mean_bps": -42.967,
+            "gross_mean_bps": 0.033
+          }
+        },
+        "latency_120s": {
+          "base": {
+            "n": 8511,
+            "net_mean_bps": -22.147,
+            "gross_mean_bps": -0.147
+          },
+          "hedged": {
+            "n": 8511,
+            "net_mean_bps": -43.028,
+            "gross_mean_bps": -0.028
+          }
+        }
+      }
+    },
+    "SYN-ALG-02@1.1.0": {
+      "signals": 23796,
+      "params": {
+        "sample_s": 60.0,
+        "window_s": 300.0,
+        "z_threshold": 2.0
+      },
+      "h60": {
+        "latency_0s": {
+          "base": {
+            "n": 3883,
+            "net_mean_bps": -21.881,
+            "gross_mean_bps": 0.119,
+            "holding": {
+              "n": 3883,
+              "mean_s": 62.78,
+              "min_s": 60.0,
+              "max_s": 180.0,
+              "n_exact_60s": 3711,
+              "n_over_60s": 172,
+              "net_mean_exact60_bps": -21.885,
+              "net_mean_over60_bps": -21.781,
+              "gross_mean_exact60_bps": 0.115,
+              "gross_mean_over60_bps": 0.219
+            }
+          },
+          "hedged": {
+            "n": 3883,
+            "net_mean_bps": -42.931,
+            "gross_mean_bps": 0.069,
+            "holding": {
+              "n": 3883,
+              "mean_s": 67.83,
+              "min_s": 60.0,
+              "max_s": 180.0,
+              "n_exact_60s": 3409,
+              "n_over_60s": 474,
+              "net_mean_exact60_bps": -42.977,
+              "net_mean_over60_bps": -42.605,
+              "gross_mean_exact60_bps": 0.023,
+              "gross_mean_over60_bps": 0.395
+            }
+          }
+        },
+        "latency_60s": {
+          "base": {
+            "n": 3883,
+            "net_mean_bps": -21.96,
+            "gross_mean_bps": 0.04
+          },
+          "hedged": {
+            "n": 3883,
+            "net_mean_bps": -42.932,
+            "gross_mean_bps": 0.068
+          }
+        },
+        "latency_120s": {
+          "base": {
+            "n": 3891,
+            "net_mean_bps": -21.928,
+            "gross_mean_bps": 0.072
+          },
+          "hedged": {
+            "n": 3891,
+            "net_mean_bps": -42.992,
+            "gross_mean_bps": 0.008
+          }
+        }
+      }
+    },
+    "SYN-ALG-05@1.1.0": {
+      "signals": 96792,
+      "params": {
+        "k_sigma": 2.0,
+        "min_corr": 0.5,
+        "sample_s": 60.0,
+        "window_s": 300.0
+      },
+      "h60": {
+        "latency_0s": {
+          "base": {
+            "n": 14384,
+            "net_mean_bps": -22.098,
+            "gross_mean_bps": -0.098,
+            "holding": {
+              "n": 14384,
+              "mean_s": 62.52,
+              "min_s": 60.0,
+              "max_s": 180.0,
+              "n_exact_60s": 13803,
+              "n_over_60s": 581,
+              "net_mean_exact60_bps": -22.078,
+              "net_mean_over60_bps": -22.574,
+              "gross_mean_exact60_bps": -0.078,
+              "gross_mean_over60_bps": -0.574
+            }
+          },
+          "hedged": {
+            "n": 14384,
+            "net_mean_bps": -22.098,
+            "gross_mean_bps": -0.098,
+            "holding": {
+              "n": 14384,
+              "mean_s": 62.52,
+              "min_s": 60.0,
+              "max_s": 180.0,
+              "n_exact_60s": 13803,
+              "n_over_60s": 581,
+              "net_mean_exact60_bps": -22.078,
+              "net_mean_over60_bps": -22.574,
+              "gross_mean_exact60_bps": -0.078,
+              "gross_mean_over60_bps": -0.574
+            }
+          }
+        },
+        "latency_60s": {
+          "base": {
+            "n": 14409,
+            "net_mean_bps": -21.948,
+            "gross_mean_bps": 0.052
+          },
+          "hedged": {
+            "n": 14409,
+            "net_mean_bps": -21.948,
+            "gross_mean_bps": 0.052
+          }
+        },
+        "latency_120s": {
+          "base": {
+            "n": 14362,
+            "net_mean_bps": -22.025,
+            "gross_mean_bps": -0.025
+          },
+          "hedged": {
+            "n": 14362,
+            "net_mean_bps": -22.025,
+            "gross_mean_bps": -0.025
+          }
+        }
+      }
+    },
+    "SYN-ALG-06@1.1.0": {
+      "signals": 0,
+      "params": {
+        "halflife_s": 60.0,
+        "sample_s": 60.0,
+        "window_s": 300.0,
+        "z_threshold": 2.0
+      },
+      "h60": {
+        "latency_0s": {
+          "base": {
+            "status": "NO_SIGNALS"
+          },
+          "hedged": {
+            "status": "NO_SIGNALS"
+          }
+        },
+        "latency_60s": {
+          "base": {
+            "status": "NO_SIGNALS"
+          },
+          "hedged": {
+            "status": "NO_SIGNALS"
+          }
+        },
+        "latency_120s": {
+          "base": {
+            "status": "NO_SIGNALS"
+          },
+          "hedged": {
+            "status": "NO_SIGNALS"
+          }
+        }
+      }
+    }
+  },
+  "cost_audit": {
+    "cost_model": "cm_v1",
+    "funding": "UNAVAILABLE",
+    "slippage_bps_per_side": 5,
+    "bitunix_round_trip_bps": 22.0,
+    "bybit_round_trip_bps": 21.0,
+    "note": "base arm primary=Bitunix -> 22 bps; hedged = Bitunix + Bybit -> 43 bps; funding excluded"
+  }
+}

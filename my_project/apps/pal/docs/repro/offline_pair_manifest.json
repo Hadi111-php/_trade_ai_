@@ -1,0 +1,104 @@
+{
+  "dataset": {
+    "path": "data/lab/offline/offline_btc_bitunix_bybit_2026_08_11.json.gz",
+    "sha256": "30ec179c1ca6417c80239425f35e6936c292bd25781503da6483f13134dd0dfc",
+    "source_manifests": [
+      "manifests/bitunix_btc_1m_manifest.json",
+      "manifests/bybit_1m_manifest.json"
+    ],
+    "source_manifest_sha256": {
+      "manifests/bitunix_btc_1m_manifest.json": "d958b6e4b3904ad4ee599703c49308de4495bd25f4a5d5f3be3360e06b6221d6",
+      "manifests/bybit_1m_manifest.json": "360af1261485a0c28f0df8e97ae8ec97b507544bf70851907b908af0eade23f2"
+    }
+  },
+  "command": "python3 scripts/reproduce_offline_pair.py",
+  "runs": [
+    {
+      "algorithm": "SYN-ALG-01@1.1.0",
+      "experiment_id": "EXP-bd9f5fca9a284fa7",
+      "status": "OK",
+      "problems": [],
+      "params": {
+        "sample_s": 60,
+        "window_s": 300.0,
+        "z_threshold": 2.0
+      }
+    },
+    {
+      "algorithm": "SYN-ALG-02@1.1.0",
+      "experiment_id": "EXP-f086eb76cb894c7e",
+      "status": "OK",
+      "problems": [],
+      "params": {
+        "sample_s": 60,
+        "window_s": 300.0,
+        "z_threshold": 2.0
+      }
+    },
+    {
+      "algorithm": "SYN-ALG-03@1.1.0",
+      "experiment_id": "EXP-b0fb75620baa4855",
+      "status": "NOT_TESTABLE_YET",
+      "problems": [
+        "roles ['C'] not available in dataset 'offline_btc_bitunix_bybit_2026_08_11'; needs ['A', 'B', 'C']"
+      ],
+      "params": {
+        "max_lag": 5,
+        "min_corr": 0.3,
+        "sample_s": 60,
+        "window_s": 300.0
+      }
+    },
+    {
+      "algorithm": "SYN-ALG-04@1.1.0",
+      "experiment_id": "EXP-1355694f9a284c01",
+      "status": "NOT_TESTABLE_YET",
+      "problems": [
+        "roles ['C'] not available in dataset 'offline_btc_bitunix_bybit_2026_08_11'; needs ['A', 'B', 'C']"
+      ],
+      "params": {
+        "sample_s": 60,
+        "window_s": 300.0,
+        "z_threshold": 2.0
+      }
+    },
+    {
+      "algorithm": "SYN-ALG-05@1.1.0",
+      "experiment_id": "EXP-9c1bfbbd5ac64998",
+      "status": "OK",
+      "problems": [],
+      "params": {
+        "k_sigma": 2.0,
+        "min_corr": 0.5,
+        "sample_s": 60,
+        "window_s": 300.0
+      }
+    },
+    {
+      "algorithm": "SYN-ALG-06@1.1.0",
+      "experiment_id": "EXP-89e89e7f8800449a",
+      "status": "OK",
+      "problems": [],
+      "params": {
+        "halflife_s": 60,
+        "sample_s": 60,
+        "window_s": 300.0,
+        "z_threshold": 2.0
+      }
+    },
+    {
+      "algorithm": "SYN-ALG-07@1.2.0",
+      "experiment_id": "EXP-22fed2a43b844d01",
+      "status": "OK",
+      "problems": [],
+      "params": {
+        "history_s": 600,
+        "learn_horizon_s": 60,
+        "margin": 0.1,
+        "sample_s": 60,
+        "window_s": 300
+      },
+      "note": "run in background with the same rule as reproduce_offline_pair.py (params identical)"
+    }
+  ]
+}

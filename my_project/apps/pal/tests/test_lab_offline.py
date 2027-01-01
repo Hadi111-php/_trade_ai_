@@ -96,6 +96,18 @@ class OfflineLoaderTests(unittest.TestCase):
         self.assertEqual(counts["duplicate_identical"], 1)
 
 
+class DeterministicWriteTests(unittest.TestCase):
+    def test_dataset_file_bytes_are_reproducible(self):
+        from pal.lab.offline import write_dataset
+        ds = tiny_ds([obs("V", t * 1000, 100.0 + t) for t in range(5)], label="REAL", name="det")
+        with tempfile.TemporaryDirectory() as td:
+            a, b = Path(td) / "a.json.gz", Path(td) / "b.json.gz"
+            write_dataset(ds, a)
+            write_dataset(ds, b)
+            self.assertEqual(_sha(a), _sha(b))           # gzip mtime fixed at 0
+            self.assertEqual(gzip.open(a, "rt", encoding="utf-8").read()[:1], "{")
+
+
 class TwoArmPolicyTests(unittest.TestCase):
     def test_both_arms_share_entries_and_costs(self):
         ds = tiny_ds([obs("V", t * 1000, 100.0 + t * 0.1) for t in range(0, 400)])

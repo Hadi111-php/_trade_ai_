@@ -167,8 +167,10 @@ def write_dataset(ds: Dataset, path: Path) -> Path:
            "observations": [{"venue": v, "symbol": s, "exchange_ts_ms": ex, "receive_ts_ms": rc, "price": px}
                             for v in ds.venues() for s in ds.symbols()
                             for ex, rc, px in _iter_series(ds, v, s)]}
-    with _gz.open(path, "wt", encoding="utf-8") as f:
-        json.dump(doc, f)
+    # mtime=0 makes the gzip bytes deterministic, so the file sha256 is reproducible across rebuilds
+    payload = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+    with open(path, "wb") as raw, _gz.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as f:
+        f.write(payload)
     return path
 
 
