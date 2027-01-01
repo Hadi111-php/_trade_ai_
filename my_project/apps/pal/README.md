@@ -39,3 +39,19 @@ python3 -m pal db-status                           # شمارش‌ها و ردی
 - نبود `book_update_sequence` و `all_mids`/`candles` در schema، به‌صورت `UNAVAILABLE` گزارش می‌شود.
 - هنوز الگوریتم، snapshot مغزها و داشبورد پیاده نشده‌اند (فازهای ۴ تا ۷).
 - `pal_*` جدول‌های snapshot، الگوریتم و classification را دارد ولی هنوز داده‌ای در آن‌ها نوشته نمی‌شود.
+
+
+## آزمایشگاه الگوریتمی (`pal lab`) — فقط SYNTHETIC
+مستندات: `docs/LAB_ARCHITECTURE.md`.
+```bash
+cd my_project/apps/pal
+python3 -m pal lab list
+python3 -m pal lab register-builtins
+python3 -m pal lab synth --seed 11 --duration-s 1800 --mode planted
+python3 -m pal lab run --algorithm SYN-ALG-01 --version 1.0.0 --dataset data/lab/synthetic/synthetic_planted_s11_1800s.json.gz
+python3 -m pal lab sweep --algorithm SYN-ALG-01 --version 1.0.0 --dataset <file>
+python3 -m pal lab replicate --algorithm SYN-ALG-01 --version 1.0.0 --seeds 21,22,23 --duration-s 3600
+python3 -m pal lab report
+python3 -m pal lab demo
+```
+داده‌ی واقعی رد می‌شود (`lab.real_data_enabled=false`). هیچ اتصال صرافی یا نوشتن روی DB منبع انجام نمی‌شود.

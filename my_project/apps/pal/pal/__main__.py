@@ -5,6 +5,7 @@ capabilities  print the capability map for every enabled source
 sample        print a few normalized events: --source bitunix --category trades --limit 3
 ingest        copy raw rows into pal.db (idempotent; re-running adds nothing new)
 db-status     row counts in pal.db
+lab           algorithmic lab: registry, run, sweep, report, demo (synthetic only)
 """
 from __future__ import annotations
 
@@ -151,12 +152,17 @@ def main(argv: list[str] | None = None) -> int:
     sample.add_argument("--source", required=True, choices=sorted(SOURCE_CATEGORIES))
     sample.add_argument("--category", required=True, choices=["books", "trades", "quotes", "context", "gaps"])
     sample.add_argument("--limit", type=int, default=3)
+    lab_p = sub.add_parser("lab", help="algorithmic lab (synthetic fixtures only)")
+    lab_p.add_argument("lab_args", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     try:
         cfg = pal_config.load(args.config)
     except pal_config.ConfigError as exc:
         print(json.dumps({"config": "INVALID", "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 1
+    if args.command == "lab":
+        from .lab import cli as lab_cli
+        return lab_cli.main(cfg, args.lab_args)
     if args.command == "validate":
         return _cmd_validate(cfg)
     if args.command == "capabilities":

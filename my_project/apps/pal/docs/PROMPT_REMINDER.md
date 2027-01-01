@@ -329,3 +329,13 @@ Distinguish between a brain that is inactive, a brain that has insufficient data
 5. پس از تأیید: پیاده‌سازی مرحله‌ای، ابتدا فیچرها و تست‌ها، سپس داشبورد.
 
 هیچ‌کدام از این مراحل بدون تأیید کاربر شروع نمی‌شود. ترتیب فازهای spec (بخش ۳) همچنان معتبر است: فاز ۴ (snapshot مغزها) بعد از ارزیابی الگوریتم‌ها.
+
+## ۲۲. اصلاح معماری: PAL آزمایشگاه الگوریتمی است (دستور جدید کاربر)
+- PAL مجموعه‌ی مغزهای از پیش‌تعریف‌شده یا موتور ML نیست؛ آزمایشگاه الگوریتمی مستقل و توسعه‌پذیر است.
+- هسته: Registry، SDK، Execution Engine، Data Sync، Feature/Relationship Engine، Experiment Engine، Backtest، Metrics، Versioning، Reporting. پیاده‌سازی در `pal/lab/`.
+- مغزها الگوریتم‌های مستقل‌اند (ریاضی، آماری، rule، adaptive، ML). هر الگوریتم با رکورد قرارداد (فیلدهای الزامی) ثبت و نسخه‌بندی می‌شود.
+- زمان‌ها جدا: exchange، receive، available، decision، execution. lead-lag و هر رابطه‌ی زمانی فقط با `available_ts` خوانده می‌شود.
+- هیچ الگوریتمی به دلیل نتیجه‌ی ضعیف حذف نشد؛ همه‌ی اجراها (از جمله شکست‌خورده و رد‌شده) در `experiments/lab/` نگه داشته شد.
+- اجرا فقط روی SYNTHETIC. `lab.real_data_enabled=false`؛ داده‌ی REAL رد می‌شود. hyperliquid کنار گذاشته شده؛ سه‌صرافی فقط با منبع سوم مجاز.
+- مستندات: `docs/LAB_ARCHITECTURE.md`. نتایج synthetic (۷ الگوریتم، ۳ seed، planted در برابر null) در `reports/lab/replication_*.md`: هیچ الگوریتمی net مثبت پایدار نشان نداد؛ gross planted حدود ۱۰ bps بیشتر از null بود، اما هزینه‌ی هج‌شده حدود ۴۴ bps است.
+- تصمیم‌های فنی داخل محدوده: SDK ها کد بازبینی‌شده‌اند (نه کد از فایل)؛ فرمول کاربر همچنان از DSL امن. ارزیابی نسخه‌ی v2 (هج) است؛ v1 حفظ شد.

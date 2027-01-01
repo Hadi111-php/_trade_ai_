@@ -1,0 +1,63 @@
+{
+  "algorithm_id": "SYN-ALG-01",
+  "content_sha256": "2cf497b19e5b8286914bac1b00f095fd500fbf6ab5b01308c2a2e7b9f7933382",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "ratio",
+  "formula": "z_t = (r_t - mean(r)) / std(r) over the window; r_t = ln(pA_t) - ln(pB_t); SHORT A if z >= z_threshold; LONG A if z <= -z_threshold",
+  "implementation": "RatioZScore",
+  "input_variables": [
+    "pA(t-k)",
+    "pB(t-k)",
+    "k in window"
+  ],
+  "invalidation_conditions": [
+    "window has missing price (None)",
+    "std of window is zero",
+    "result is not finite"
+  ],
+  "name": "Ratio z-score (A/B log ratio)",
+  "notes": "Pair relation. Synthetic roles map to VENUE_A/VENUE_B in tests. Not validated.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "sample_s": [
+      1,
+      10
+    ],
+    "window_s": [
+      10,
+      900
+    ],
+    "z_threshold": [
+      0.5,
+      5.0
+    ]
+  },
+  "parameters": {
+    "sample_s": 1,
+    "window_s": 300,
+    "z_threshold": 2.0
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "|z_t| >= z_threshold with full window and no missing prices"
+  ],
+  "version": "1.0.0"
+}

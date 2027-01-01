@@ -18,7 +18,11 @@
     "formula_registry": "./formulas/registry",
     "data_manifests": "./manifests",
     "experiments_research": "./experiments/formula",
-    "experiments_trades_research": "~/pal-data/experiments/formula"
+    "experiments_trades_research": "~/pal-data/experiments/formula",
+    "algorithm_registry": "./algorithms/registry",
+    "lab_experiments": "./experiments/lab",
+    "lab_synthetic_data": "./data/lab/synthetic",
+    "lab_reports": "./reports/lab"
   },
   "data_sources": {
     "hyperliquid": {
@@ -74,5 +78,38 @@
   "research": {
     "split_fraction": 0.7,
     "min_trades": 30
+  },
+  "lab": {
+    "real_data_enabled": false,
+    "decision_step_ms": 1000,
+    "min_trades": 30,
+    "bootstrap_resamples": 1000,
+    "bootstrap_seed": 17,
+    "causal_cut_fractions": [
+      0.35,
+      0.7
+    ],
+    "venue_fee_map": {
+      "VENUE_A": "bitunix",
+      "VENUE_B": "bybit",
+      "VENUE_C": "bitunix",
+      "bitunix": "bitunix",
+      "bybit": "bybit"
+    },
+    "venue_fee_map_note": "VENUE_* keys are SYNTHETIC fixture names mapped to real fee schedules only for cost arithmetic. Not market venues.",
+    "roles_synthetic": {
+      "A": {
+        "venue": "VENUE_A",
+        "symbol": "SYN"
+      },
+      "B": {
+        "venue": "VENUE_B",
+        "symbol": "SYN"
+      },
+      "C": {
+        "venue": "VENUE_C",
+        "symbol": "SYN"
+      }
+    }
   }
 }

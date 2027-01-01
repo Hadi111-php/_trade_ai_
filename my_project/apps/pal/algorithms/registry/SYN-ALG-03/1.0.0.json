@@ -1,0 +1,68 @@
+{
+  "algorithm_id": "SYN-ALG-03",
+  "content_sha256": "8d25385c9360737f3f10f70bcf74051cd1c5fd7e69f6c1f794d6cc0d98d4701b",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "lead_lag",
+  "formula": "k* = argmax_k |corr(rA[i], rB[i+k])|, k in 1..max_lag; if |corr| >= min_corr and B has moved less than half of A's move over the last k steps: trade B in direction sign(corr)*sign(sum rA[-k:])",
+  "implementation": "LeadLagFollow",
+  "input_variables": [
+    "rA window",
+    "rB window"
+  ],
+  "invalidation_conditions": [
+    "window too short for max_lag",
+    "zero A move in lag window",
+    "missing prices"
+  ],
+  "name": "Lead-lag follow (A leads B)",
+  "notes": "Lead-lag uses only the window ending at t. Timing follows the available_ts rules. Not validated.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "max_lag": [
+      1,
+      20
+    ],
+    "min_corr": [
+      0.0,
+      1.0
+    ],
+    "sample_s": [
+      1,
+      10
+    ],
+    "window_s": [
+      10,
+      900
+    ]
+  },
+  "parameters": {
+    "max_lag": 5,
+    "min_corr": 0.3,
+    "sample_s": 1,
+    "window_s": 300
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "best lag found with |corr| >= min_corr",
+    "B has not yet reflected A's recent move"
+  ],
+  "version": "1.0.0"
+}

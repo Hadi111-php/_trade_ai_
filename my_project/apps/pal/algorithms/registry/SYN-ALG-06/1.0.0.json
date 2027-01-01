@@ -1,0 +1,67 @@
+{
+  "algorithm_id": "SYN-ALG-06",
+  "content_sha256": "370033011822d93e8e4717ed8c89f0aae88bdd42bc10fca7a262f2bba1be0abe",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "adaptive",
+  "formula": "EWMA mean and variance of r with half-life h over the window; z_t = (r_t - m_t) / sqrt(v_t); fade |z_t| >= z_threshold on A",
+  "implementation": "AdaptiveEwmaZ",
+  "input_variables": [
+    "pA",
+    "pB",
+    "window"
+  ],
+  "invalidation_conditions": [
+    "missing prices",
+    "zero variance"
+  ],
+  "name": "Adaptive EWMA z-score of log(A/B)",
+  "notes": "Adaptive threshold. Not validated.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "halflife_s": [
+      10,
+      900
+    ],
+    "sample_s": [
+      1,
+      10
+    ],
+    "window_s": [
+      10,
+      900
+    ],
+    "z_threshold": [
+      0.5,
+      5.0
+    ]
+  },
+  "parameters": {
+    "halflife_s": 60,
+    "sample_s": 1,
+    "window_s": 300,
+    "z_threshold": 2.0
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "|adaptive z| >= z_threshold"
+  ],
+  "version": "1.0.0"
+}
