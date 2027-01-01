@@ -1,0 +1,65 @@
+{
+  "algorithm_id": "SYN-ALG-01",
+  "content_sha256": "a4b811e4c45e2bf00d513e73c15becc0787380168c7bdc5927f1b9dcbf309322",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "ratio",
+  "formula": "z_t = (r_t - mean(r)) / std(r) over the window; r_t = ln(pA_t) - ln(pB_t); SHORT A if z >= z_threshold; LONG A if z <= -z_threshold",
+  "implementation": "RatioZScore",
+  "input_variables": [
+    "pA(t-k)",
+    "pB(t-k)",
+    "k in window"
+  ],
+  "invalidation_conditions": [
+    "window has missing price (None)",
+    "std of window is zero",
+    "result is not finite"
+  ],
+  "name": "Ratio z-score (A/B log ratio)",
+  "notes": "Pair relation, hedged: SHORT/LONG A with opposite equal-notional leg on B (v2 evaluation). Not validated.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "hedge_symbol": "str",
+    "hedge_venue": "str",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "sample_s": [
+      1,
+      900
+    ],
+    "window_s": [
+      10,
+      900
+    ],
+    "z_threshold": [
+      0.5,
+      5.0
+    ]
+  },
+  "parameters": {
+    "sample_s": 1,
+    "window_s": 300,
+    "z_threshold": 2.0
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "|z_t| >= z_threshold with full window and no missing prices"
+  ],
+  "version": "1.1.0"
+}

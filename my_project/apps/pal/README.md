@@ -41,12 +41,14 @@ python3 -m pal db-status                           # شمارش‌ها و ردی
 - `pal_*` جدول‌های snapshot، الگوریتم و classification را دارد ولی هنوز داده‌ای در آن‌ها نوشته نمی‌شود.
 
 
-## آزمایشگاه الگوریتمی (`pal lab`) — فقط SYNTHETIC
+## آزمایشگاه الگوریتمی (`pal lab`) — SYNTHETIC و داده‌ی آفلاین فقط‌خواندنی
 مستندات: `docs/LAB_ARCHITECTURE.md`.
 ```bash
 cd my_project/apps/pal
 python3 -m pal lab list
-python3 -m pal lab register-builtins
+python3 -m pal lab register-builtins --version 1.1.0
+python3 -m pal lab offline-build --period 2026-08..2026-11 --name offline_btc_bitunix_bybit_2026_08_11
+python3 -m pal lab run --algorithm SYN-ALG-01 --version 1.1.0 --dataset data/lab/offline/offline_btc_bitunix_bybit_2026_08_11.json.gz --params '{"sample_s":60,"window_s":900,"z_threshold":2.0}'
 python3 -m pal lab synth --seed 11 --duration-s 1800 --mode planted
 python3 -m pal lab run --algorithm SYN-ALG-01 --version 1.0.0 --dataset data/lab/synthetic/synthetic_planted_s11_1800s.json.gz
 python3 -m pal lab sweep --algorithm SYN-ALG-01 --version 1.0.0 --dataset <file>
@@ -54,4 +56,7 @@ python3 -m pal lab replicate --algorithm SYN-ALG-01 --version 1.0.0 --seeds 21,2
 python3 -m pal lab report
 python3 -m pal lab demo
 ```
-داده‌ی واقعی رد می‌شود (`lab.real_data_enabled=false`). هیچ اتصال صرافی یا نوشتن روی DB منبع انجام نمی‌شود.
+- داده‌ی `REAL` فقط از فایل‌های آفلاین و sha256-verified (`lab.offline_manifests`) و فقط‌خواندنی خوانده می‌شود؛ فلگ `lab.real_data_enabled=true` همین را مجاز می‌کند.
+- `lab.online_feeds_enabled` و `lab.live_execution_enabled` باید `false` بمانند؛ `true` بودن آن‌ها خطای پیکربندی است.
+- هر اجرا دو بازوی `base` و `hedged` را جدا ثبت می‌کند (`lab_eval_v3_two_arm`). الگوریتم‌های سه‌منبعی روی دیتاست دو‌منبعی `NOT_TESTABLE_YET` ثبت می‌شوند.
+- هیچ اتصال آنلاین، WebSocket، API زنده یا نوشتن روی DB منبع انجام نمی‌شود.

@@ -1,0 +1,66 @@
+{
+  "algorithm_id": "SYN-ALG-04",
+  "content_sha256": "d27e3117714f5b9399deffb8878cc59f1e4e1ce52b7d83c16209b2b7c0756770",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "triangle",
+  "formula": "ln pA = a + b ln pB + c ln pC + e over the window; z_t = e_t / std(e); fade |z_t| >= z_threshold on A",
+  "implementation": "TriangleResidual",
+  "input_variables": [
+    "pA",
+    "pB",
+    "pC",
+    "window"
+  ],
+  "invalidation_conditions": [
+    "singular regression",
+    "std(residuals)=0",
+    "missing prices in any venue"
+  ],
+  "name": "Triangle residual (A on B and C)",
+  "notes": "Three-venue relation. Hedge is an equal-notional leg on B only (C is not hedged; regression weights not applied). Needs a third venue: synthetic fixtures only until one is authorized.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "hedge_symbol": "str",
+    "hedge_venue": "str",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "sample_s": [
+      1,
+      900
+    ],
+    "window_s": [
+      10,
+      900
+    ],
+    "z_threshold": [
+      0.5,
+      5.0
+    ]
+  },
+  "parameters": {
+    "sample_s": 1,
+    "window_s": 300,
+    "z_threshold": 2.0
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "|z of last residual| >= z_threshold"
+  ],
+  "version": "1.1.0"
+}

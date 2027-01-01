@@ -194,7 +194,7 @@ class TimingTests(unittest.TestCase):
         sig = [{"decision_ts_ms": 1000, "venue": "V", "symbol": "SYN", "side": "LONG",
                 "horizon_s": 1, "reason": "t", "score": 0.0}]
         res = evaluate(ds, sig, cost_model=COST, venue_fee_map=FEE_MAP)
-        tr = res["1"]["trades"][0]
+        tr = res["hedged"]["1"]["trades"][0]
         self.assertEqual(tr["entry_ts_ms"], 2000)
         self.assertAlmostEqual(tr["legs"][0]["entry_px"], 101.0)
         self.assertAlmostEqual(tr["legs"][0]["exit_px"], 102.0)
@@ -204,7 +204,7 @@ class TimingTests(unittest.TestCase):
         ds = tiny_ds([obs("V", 1000, 100.0), obs("V", 2000, 101.0), obs("V", 3000, 102.0)])
         sig = [{"decision_ts_ms": 1000, "venue": "V", "symbol": "SYN", "side": "LONG",
                 "horizon_s": 1, "reason": "t", "score": 0.0}]
-        tr = evaluate(ds, sig, cost_model=COST, venue_fee_map=FEE_MAP)["1"]["trades"][0]
+        tr = evaluate(ds, sig, cost_model=COST, venue_fee_map=FEE_MAP)["hedged"]["1"]["trades"][0]
         expected = round_trip_cost_fraction(COST, FEE_MAP["V"]) * 1e4
         self.assertAlmostEqual(tr["cost_bps"], expected)
         self.assertAlmostEqual(tr["net_bps"], tr["gross_bps"] - expected)
@@ -216,8 +216,11 @@ class TimingTests(unittest.TestCase):
         sig = [{"decision_ts_ms": 1000, "venue": "A", "symbol": "SYN", "side": "SHORT", "horizon_s": 1,
                 "reason": "t", "score": 0.0, "hedge_venue": "B", "hedge_symbol": "SYN"}]
         fm = {"A": "bitunix", "B": "bybit"}
-        tr = evaluate(ds, sig, cost_model=COST, venue_fee_map=fm)["1"]["trades"][0]
+        tr = evaluate(ds, sig, cost_model=COST, venue_fee_map=fm)["hedged"]["1"]["trades"][0]
         self.assertTrue(tr["hedged"])
+        base = evaluate(ds, sig, cost_model=COST, venue_fee_map=fm)["base"]["1"]["trades"][0]
+        self.assertFalse(base["hedged"])
+        self.assertAlmostEqual(base["cost_bps"], round_trip_cost_fraction(COST, "bitunix") * 1e4)
         self.assertAlmostEqual(tr["gross_bps"], -(110 / 100 - 1) * 1e4)  # short A, B flat
         expected_cost = (round_trip_cost_fraction(COST, "bitunix") + round_trip_cost_fraction(COST, "bybit")) * 1e4
         self.assertAlmostEqual(tr["cost_bps"], expected_cost)
@@ -226,7 +229,7 @@ class TimingTests(unittest.TestCase):
         ds = tiny_ds([obs("V", t, 100.0 + t / 1000.0) for t in range(1000, 20001, 1000)])
         sigs = [{"decision_ts_ms": t, "venue": "V", "symbol": "SYN", "side": "LONG", "horizon_s": 5,
                  "reason": "t", "score": 0.0} for t in (1000, 2000, 3000, 9000)]
-        m = evaluate(ds, sigs, cost_model=COST, venue_fee_map=FEE_MAP)["5"]["metrics"]
+        m = evaluate(ds, sigs, cost_model=COST, venue_fee_map=FEE_MAP)["hedged"]["5"]["metrics"]
         self.assertEqual(m["n"], 2)
         self.assertEqual(m["skipped_overlap"], 2)
 
@@ -258,13 +261,34 @@ class ExecutionTests(unittest.TestCase):
             reg = AlgorithmRegistry(Path(td) / "reg", set(IMPL))
             reg.register(builtin.build_record("SYN-ALG-01"))
             store = ExperimentStore(Path(td) / "exp")
-            ds = tiny_ds([obs("V", 1000, 100.0)], label="REAL", name="real_should_refuse")
+            ds = tiny_ds([obs("V", 1000, 100.0)], label="REAL", name="real_should_refuse")  # REAL refused when disabled
             with self.assertRaises(PolicyError):
                 run_experiment(registry=reg, algorithm_id="SYN-ALG-01", version="1.0.0",
                                implementations=IMPL, dataset=ds,
-                               params=dict(builtin.SPECS["SYN-ALG-01"]["params"]), roles=ROLES,
-                               lab_cfg=LAB, cost_model=COST, store=store)
+                               params=dict(builtin.SPECS["SYN-ALG-01"]["params"]),
+                               lab_cfg=dict(LAB, real_data_enabled=False), cost_model=COST, store=store)
             self.assertEqual(store.load_all(), [])  # refused runs are not experiments
+
+    def test_real_offline_read_allowed_only_when_flag_on(self):
+        with tempfile.TemporaryDirectory() as td:
+            reg = AlgorithmRegistry(Path(td) / "reg", set(IMPL))
+            reg.register(builtin.build_record("SYN-ALG-01"))
+            store = ExperimentStore(Path(td) / "exp")
+            ds = tiny_ds([obs("V", 1000, 100.0)], label="REAL", name="real_flag_on")
+            rec = run_experiment(registry=reg, algorithm_id="SYN-ALG-01", version="1.0.0",
+                                 implementations=IMPL, dataset=ds,
+                                 params=dict(builtin.SPECS["SYN-ALG-01"]["params"]),
+                                 lab_cfg=dict(LAB, real_data_enabled=True), cost_model=COST, store=store)
+            self.assertIn(rec["status"], ("OK", "FAILED", "NOT_TESTABLE_YET", "CAUSAL_VIOLATION"))
+
+    def test_config_refuses_online_or_live_flags(self):
+        from pal.lab import cli as mod
+        base = json.loads((Path(__file__).resolve().parents[1] / "config" / "pal.json").read_text(encoding="utf-8"))
+        for flag in ("online_feeds_enabled", "live_execution_enabled"):
+            cfg = json.loads(json.dumps(base))
+            cfg["lab"][flag] = True
+            with self.assertRaises(mod.LabConfigError):
+                mod.lab_settings(cfg)
 
     def test_bad_params_produce_rejected_record_kept(self):
         with tempfile.TemporaryDirectory() as td:
@@ -276,7 +300,7 @@ class ExecutionTests(unittest.TestCase):
             rec = run_experiment(registry=reg, algorithm_id="SYN-ALG-01", version="1.0.0",
                                  implementations=IMPL, dataset=ds_obj,
                                  params={"window_s": 99999, "sample_s": 1, "z_threshold": 2},
-                                 roles=ROLES, lab_cfg=LAB, cost_model=COST, store=store)
+                                 lab_cfg=LAB, cost_model=COST, store=store)
             self.assertEqual(rec["status"], "REJECTED")
             self.assertEqual(len(store.load_all()), 1)
 

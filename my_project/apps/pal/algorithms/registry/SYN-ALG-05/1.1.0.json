@@ -1,0 +1,69 @@
+{
+  "algorithm_id": "SYN-ALG-05",
+  "content_sha256": "28ce9f5e1b422488d020265560a033b18cc78521990eeb77410028b7a664d717",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "rule",
+  "formula": "c = corr(rA, rB) over window; if c >= min_corr and |rA_last| >= k_sigma * std(rA): follow rA_last on A",
+  "implementation": "CorrMomentumRule",
+  "input_variables": [
+    "rA window",
+    "rB window"
+  ],
+  "invalidation_conditions": [
+    "zero std",
+    "missing prices"
+  ],
+  "name": "Correlation-gated momentum (rule)",
+  "notes": "Rule-based. Not validated.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "hedge_symbol": "str",
+    "hedge_venue": "str",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "k_sigma": [
+      0.5,
+      5.0
+    ],
+    "min_corr": [
+      0.0,
+      1.0
+    ],
+    "sample_s": [
+      1,
+      900
+    ],
+    "window_s": [
+      10,
+      900
+    ]
+  },
+  "parameters": {
+    "k_sigma": 2.0,
+    "min_corr": 0.5,
+    "sample_s": 1,
+    "window_s": 300
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "corr >= min_corr",
+    "last return >= k_sigma standard deviations"
+  ],
+  "version": "1.1.0"
+}

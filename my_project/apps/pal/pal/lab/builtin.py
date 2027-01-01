@@ -26,7 +26,7 @@ OUTPUT_SCHEMA = {
     "hedge_venue": "str", "hedge_symbol": "str",  # optional: opposite-side leg, equal notional
 }
 WINDOW_RANGE = [10, 900]
-SAMPLE_RANGE = [1, 10]
+SAMPLE_RANGE = [1, 900]  # 1.1.0: extended for 1-minute offline bars (1.0.0 kept at [1,10])
 Z_RANGE = [0.5, 5.0]
 
 
@@ -95,8 +95,11 @@ class BetaResidual(Algorithm):
 
 
 class LeadLagFollow(Algorithm):
+    # Three-source by contract (owner decision): planted lead is A<->C, so it needs a valid third source.
+    # On a two-venue dataset it is NOT_TESTABLE_YET, not run.
     """SYN-ALG-03: if A leads B at lag k with enough correlation and B has not yet moved, trade B."""
     implementation_id = "LeadLagFollow"
+    REQUIRED_ROLES = ("A", "B", "C")
 
     def decide(self, view, params, roles):
         ra, rb = roles["A"], roles["B"]
@@ -122,6 +125,7 @@ class LeadLagFollow(Algorithm):
 class TriangleResidual(Algorithm):
     """SYN-ALG-04: OLS of log A on log B and log C; fades the last residual z-score on A (three venues)."""
     implementation_id = "TriangleResidual"
+    REQUIRED_ROLES = ("A", "B", "C")
 
     def decide(self, view, params, roles):
         ra, rb, rc = roles["A"], roles["B"], roles["C"]
@@ -350,12 +354,15 @@ def catalog() -> dict[str, type]:
     return {spec["cls"].implementation_id: spec["cls"] for spec in SPECS.values()}
 
 
-def build_record(algorithm_id: str) -> dict[str, Any]:
+def build_record(algorithm_id: str, version: str = "1.0.0") -> dict[str, Any]:
     spec = copy.deepcopy(SPECS[algorithm_id])  # never hand out shared mutable defaults
+    if "sample_s" in spec["ranges"]:
+        # 1.0.0 keeps the original [1,10]; later versions use the 1-minute-capable range.
+        spec["ranges"]["sample_s"] = [1, 10] if version == "1.0.0" else list(SAMPLE_RANGE)
     return {
         "algorithm_id": algorithm_id,
         "name": spec["name"],
-        "version": "1.0.0",
+        "version": version,
         "family": spec["family"],
         "formula": spec["formula"],
         "input_variables": spec["inputs"],
@@ -371,5 +378,5 @@ def build_record(algorithm_id: str) -> dict[str, Any]:
     }
 
 
-def all_records() -> list[dict[str, Any]]:
-    return [build_record(k) for k in SPECS]
+def all_records(version: str = "1.0.0") -> list[dict[str, Any]]:
+    return [build_record(k, version) for k in SPECS]

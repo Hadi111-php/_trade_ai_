@@ -22,7 +22,8 @@
     "algorithm_registry": "./algorithms/registry",
     "lab_experiments": "./experiments/lab",
     "lab_synthetic_data": "./data/lab/synthetic",
-    "lab_reports": "./reports/lab"
+    "lab_reports": "./reports/lab",
+    "lab_offline_data": "./data/lab/offline"
   },
   "data_sources": {
     "hyperliquid": {
@@ -80,7 +81,7 @@
     "min_trades": 30
   },
   "lab": {
-    "real_data_enabled": false,
+    "real_data_enabled": true,
     "decision_step_ms": 1000,
     "min_trades": 30,
     "bootstrap_resamples": 1000,
@@ -110,6 +111,28 @@
         "venue": "VENUE_C",
         "symbol": "SYN"
       }
+    },
+    "real_data_meaning": "REAL datasets may be READ from offline historical files listed in offline_manifests (read-only, sha256-verified). It does NOT enable online feeds or live execution.",
+    "online_feeds_enabled": false,
+    "live_execution_enabled": false,
+    "offline_data_root": "../../..",
+    "offline_manifests": [
+      "./manifests/bitunix_btc_1m_manifest.json",
+      "./manifests/bybit_1m_manifest.json"
+    ],
+    "offline_resolution_ms": 60000,
+    "roles_offline": {
+      "A": {
+        "venue": "bitunix",
+        "symbol": "BTC"
+      },
+      "B": {
+        "venue": "bybit",
+        "symbol": "BTC"
+      }
+    },
+    "hypotheses": {
+      "HYP-HEDGE-01": "Hedged (opposite equal-notional leg) evaluation of pair signals differs from base single-leg evaluation under identical signals, costs, and fills. Independent research hypothesis: both arms are recorded, neither is the default rule."
     }
   }
 }

@@ -1,12 +1,18 @@
 """Experiment runner and write-once experiment store.
 
-Every run produces one record, including FAILED, CAUSAL_VIOLATION, and REJECTED runs.
-Records are never overwritten or deleted. Each experiment_id is a fresh UUID.
-An index.jsonl file gives the list.
+One run = one algorithm record + one parameter set + one dataset + one cost model.
+Signals are generated once. They are then evaluated under two arms:
+  base   - primary leg only
+  hedged - primary leg + opposite equal-notional leg (HYP-HEDGE-01)
+Both arms are stored, with a paired comparison on the same signals.
 
-Data policy: only datasets labeled SYNTHETIC are accepted while
-lab.real_data_enabled is false. Real data needs an explicit owner authorization and
-a config change. It is not enabled in this stage.
+Every run is stored, including FAILED, CAUSAL_VIOLATION, REJECTED, and
+NOT_TESTABLE_YET. Records are never overwritten or deleted.
+
+Data policy:
+* SYNTHETIC datasets: always allowed.
+* REAL datasets: read offline only (lab.real_data_enabled=true). Online feeds and live
+  execution are separate config flags, fail-closed false.
 """
 from __future__ import annotations
 
@@ -18,13 +24,13 @@ from pathlib import Path
 from typing import Any
 
 from .contract import content_sha256
-from .dataset import Dataset
-from .evaluate import EVALUATION_VERSION, evaluate
-from .execution import causal_check, grid_for, run
+from .dataset import Dataset, decision_grid
+from .evaluate import EVALUATION_VERSION, LEG_MODES, evaluate
+from .execution import causal_check, run
 from .registry import AlgorithmRegistry
 from .sdk import Algorithm, check_params
 
-SDK_RECORD_VERSION = "lab_experiment_v1"
+SDK_RECORD_VERSION = "lab_experiment_v2"
 
 
 class PolicyError(PermissionError):
@@ -66,30 +72,51 @@ def _param_set_id(params: dict[str, float]) -> str:
     return hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()[:16]
 
 
+def roles_for(dataset: Dataset, lab_cfg: dict[str, Any]) -> dict[str, dict[str, str]]:
+    """Roles come from the dataset meta (REAL offline) or from the synthetic mapping (SYNTHETIC)."""
+    r = dataset.meta.get("roles")
+    if r:
+        return r
+    return lab_cfg["roles_synthetic"]
+
+
 def run_experiment(*, registry: AlgorithmRegistry, algorithm_id: str, version: str,
                    implementations: dict[str, type], dataset: Dataset, params: dict[str, Any],
-                   roles: dict[str, dict[str, str]], lab_cfg: dict[str, Any], cost_model: dict[str, Any],
-                   store: ExperimentStore, causal: bool = True, notes: str = "") -> dict[str, Any]:
-    if dataset.label != "SYNTHETIC" and not lab_cfg.get("real_data_enabled", False):
-        raise PolicyError(
-            f"dataset {dataset.name!r} is labeled {dataset.label}; real data is not authorized "
-            "(lab.real_data_enabled=false). Only SYNTHETIC fixtures may run now."
-        )
+                   lab_cfg: dict[str, Any], cost_model: dict[str, Any],
+                   store: ExperimentStore, causal: bool = True, notes: str = "",
+                   hypothesis: str | None = None) -> dict[str, Any]:
+    if dataset.label == "REAL" and not lab_cfg.get("real_data_enabled", False):
+        raise PolicyError("REAL data is not enabled (lab.real_data_enabled=false)")
+    if dataset.label not in ("SYNTHETIC", "REAL"):
+        raise PolicyError(f"unknown dataset label {dataset.label!r}")
     record_doc = registry.load(algorithm_id, version)
     alg_cls = implementations[record_doc["implementation"]]
     alg: Algorithm = alg_cls()
-    status = "OK"
-    problems: list[str] = []
+    roles = roles_for(dataset, lab_cfg)
+    resolution = int(dataset.meta.get("resolution_ms", lab_cfg["decision_step_ms"]))
+    min_h = max(1, resolution // 1000) if dataset.label == "REAL" else 1
+
+    missing = [r for r in alg_cls.REQUIRED_ROLES
+               if r not in roles or dataset.series(roles[r]["venue"], roles[r]["symbol"]) is None]
+    if missing:
+        return _store(store, status="NOT_TESTABLE_YET", problems=[
+            f"roles {missing} not available in dataset {dataset.name!r}; needs {list(alg_cls.REQUIRED_ROLES)}"],
+            record_doc=record_doc, dataset=dataset, params=params, clean=None, roles=roles,
+            lab_cfg=lab_cfg, cost_model=cost_model, run_res=None, causal_res=None, evaluations=None,
+            notes=notes, hypothesis=hypothesis, resolution=resolution)
     try:
         clean = check_params(record_doc, params)
     except ValueError as exc:
         return _store(store, status="REJECTED", problems=[str(exc)], record_doc=record_doc,
                       dataset=dataset, params=params, clean=None, roles=roles, lab_cfg=lab_cfg,
-                      cost_model=cost_model, run_res=None, causal_res=None, horizons={}, notes=notes)
+                      cost_model=cost_model, run_res=None, causal_res=None, evaluations=None,
+                      notes=notes, hypothesis=hypothesis, resolution=resolution)
 
-    step = int(lab_cfg["decision_step_ms"])
-    grid = grid_for(dataset, step)
+    step = resolution if dataset.label == "REAL" else int(lab_cfg["decision_step_ms"])
+    grid = decision_grid(dataset, step)
     res = run(alg, record_doc, dataset, clean, grid, roles)
+    status = "OK"
+    problems: list[str] = []
     if res["status"] == "FAILED":
         status = "FAILED"
         problems.append(f"too many errors ({res['error_count']})")
@@ -102,23 +129,41 @@ def run_experiment(*, registry: AlgorithmRegistry, algorithm_id: str, version: s
             status = "CAUSAL_VIOLATION"
             problems.append("decisions differ on truncated data: look-ahead suspected")
 
-    horizons: dict[str, Any] = {}
+    evaluations = None
     if status == "OK":
-        ev = evaluate(dataset, res["signals"], cost_model=cost_model,
-                      venue_fee_map=lab_cfg["venue_fee_map"],
-                      boot_n=int(lab_cfg["bootstrap_resamples"]), seed=int(lab_cfg["bootstrap_seed"]))
-        horizons = ev
-
+        evaluations = evaluate(dataset, res["signals"], cost_model=cost_model,
+                               venue_fee_map=lab_cfg["venue_fee_map"],
+                               boot_n=int(lab_cfg["bootstrap_resamples"]), seed=int(lab_cfg["bootstrap_seed"]),
+                               min_horizon_s=min_h)
     return _store(store, status=status, problems=problems, record_doc=record_doc, dataset=dataset,
                   params=params, clean=clean, roles=roles, lab_cfg=lab_cfg, cost_model=cost_model,
-                  run_res=res, causal_res=causal_res, horizons=horizons, notes=notes)
+                  run_res=res, causal_res=causal_res, evaluations=evaluations, notes=notes,
+                  hypothesis=hypothesis, resolution=resolution)
+
+
+def _paired(evals: dict[str, Any]) -> dict[str, Any]:
+    out = {}
+    for h in sorted({k for m in LEG_MODES for k in evals[m]}, key=int):
+        b = evals["base"].get(h, {})
+        d = evals["hedged"].get(h, {})
+        if b.get("status") != "OK" or d.get("status") != "OK":
+            out[h] = {"status": "NOT_TESTABLE_YET"}
+            continue
+        bm, dm = b["metrics"], d["metrics"]
+        out[h] = {"n_base": bm["n"], "n_hedged": dm["n"],
+                  "net_mean_base_bps": bm.get("mean"), "net_mean_hedged_bps": dm.get("mean"),
+                  "delta_hedged_minus_base_bps": (dm["mean"] - bm["mean"]) if (bm.get("mean") is not None and dm.get("mean") is not None) else None,
+                  "gross_mean_base_bps": bm.get("gross_mean_bps"), "gross_mean_hedged_bps": dm.get("gross_mean_bps"),
+                  "cost_mean_base_bps": bm.get("cost_mean_bps"), "cost_mean_hedged_bps": dm.get("cost_mean_bps")}
+    return out
 
 
 def _store(store: ExperimentStore, *, status: str, problems: list[str], record_doc: dict[str, Any],
            dataset: Dataset, params: dict[str, Any], clean: dict[str, float] | None,
            roles: dict[str, dict[str, str]], lab_cfg: dict[str, Any], cost_model: dict[str, Any],
            run_res: dict[str, Any] | None, causal_res: dict[str, Any] | None,
-           horizons: dict[str, Any], notes: str) -> dict[str, Any]:
+           evaluations: dict[str, Any] | None, notes: str, hypothesis: str | None,
+           resolution: int) -> dict[str, Any]:
     rng = dataset.time_range()
     rec = {
         "experiment_id": "EXP-" + uuid.uuid4().hex[:16],
@@ -133,16 +178,19 @@ def _store(store: ExperimentStore, *, status: str, problems: list[str], record_d
         "params_used": clean,
         "param_set_id": _param_set_id(clean) if clean else None,
         "roles": roles,
+        "hypothesis": hypothesis,
         "dataset": {"name": dataset.name, "label": dataset.label, "fingerprint": dataset.fingerprint(),
                     "n_obs": dataset.n_obs(), "venues": dataset.venues(), "symbols": dataset.symbols(),
-                    "time_range_ms": list(rng) if rng else None, "meta": dataset.meta},
+                    "time_range_ms": list(rng) if rng else None, "resolution_ms": resolution,
+                    "meta": dataset.meta},
         "cost_model": {"version": cost_model["version"], "slippage_bps_per_side": cost_model["slippage_bps_per_side"],
                        "funding": cost_model["funding"], "venue_fee_map": lab_cfg["venue_fee_map"],
                        "default_fill": cost_model["default_fill"]},
         "run": None if run_res is None else {k: v for k, v in run_res.items() if k != "signals"}
         | {"signal_count": len(run_res["signals"])},
         "causal_check": causal_res,
-        "horizons": horizons,
+        "evaluations": evaluations,
+        "paired_comparison": None if evaluations is None else _paired(evaluations),
         "notes": notes,
         "ranking_rule": "net_mean_bps after costs; n >= min_trades; win rate is never used",
     }

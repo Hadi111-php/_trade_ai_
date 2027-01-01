@@ -25,6 +25,7 @@ class Algorithm:
     """Base class. Subclasses set ``implementation_id`` and implement ``decide``."""
 
     implementation_id: str = ""
+    REQUIRED_ROLES: tuple[str, ...] = ("A", "B")  # roles the dataset must provide; else NOT_TESTABLE_YET
 
     def decide(self, view: CausalView, params: dict[str, Any],
                roles: dict[str, dict[str, str]]) -> dict[str, Any] | list[dict[str, Any]] | None:

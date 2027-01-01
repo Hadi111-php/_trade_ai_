@@ -63,7 +63,9 @@ def _max_drawdown(values: list[float]) -> float:
     return worst
 
 
-EVALUATION_VERSION = "lab_eval_v2_hedged"  # v1 (single leg only) produced the first 36 demo records
+EVALUATION_VERSION = "lab_eval_v3_two_arm"
+LEG_MODES = ("base", "hedged")
+# v1 = single leg only (first demo, no hedge field). v2 = hedged only. v3 = both arms on the same signals.
 
 
 def _leg(dataset: Dataset, venue: str, symbol: str, t: int, h: int) -> tuple[int, float, int, float] | None:
@@ -79,71 +81,85 @@ def _leg(dataset: Dataset, venue: str, symbol: str, t: int, h: int) -> tuple[int
     return ser.avail[ei], ser.price[ei], ser.avail[xi], ser.price[xi]
 
 
+def _evaluate_arm(dataset: Dataset, sigs: list[dict[str, Any]], h: int, mode: str, *, cost_model: dict[str, Any],
+                  venue_fee_map: dict[str, str]) -> dict[str, Any]:
+    trades: list[dict[str, Any]] = []
+    skipped_overlap = 0
+    dropped_open = 0
+    busy_until: dict[tuple, int] = {}
+    for s in sorted(sigs, key=lambda x: (x["decision_ts_ms"], x["venue"], x["symbol"])):
+        t = int(s["decision_ts_ms"])
+        direction = 1.0 if s["side"] == "LONG" else -1.0
+        legs_spec = [(s["venue"], s["symbol"], direction)]
+        if mode == "hedged" and s.get("hedge_venue"):
+            legs_spec.append((s["hedge_venue"], s["hedge_symbol"], -direction))
+        key = tuple((v, sym) for v, sym, _ in legs_spec)
+        if key in busy_until and t < busy_until[key]:
+            skipped_overlap += 1
+            continue
+        legs = []
+        for v, sym, d in legs_spec:
+            lg = _leg(dataset, v, sym, t, h)
+            if lg is None:
+                legs = None
+                break
+            legs.append((v, sym, d, lg))
+        if legs is None:
+            dropped_open += 1
+            continue
+        gross = 0.0
+        cost = 0.0
+        leg_out = []
+        for v, sym, d, (ent_ts, ent_px, ex_ts, ex_px) in legs:
+            fee_ex = venue_fee_map.get(v)
+            if fee_ex is None:
+                raise EvaluationError(f"no fee mapping for venue {v!r}")
+            g = d * (ex_px / ent_px - 1.0)
+            gross += g
+            cost += round_trip_cost_fraction(cost_model, fee_ex)
+            leg_out.append({"venue": v, "symbol": sym, "direction": int(d), "entry_ts_ms": ent_ts,
+                            "entry_px": ent_px, "exit_ts_ms": ex_ts, "exit_px": ex_px,
+                            "leg_gross_bps": g * 1e4})
+        entry_ts = min(x["entry_ts_ms"] for x in leg_out)
+        exit_ts = max(x["exit_ts_ms"] for x in leg_out)
+        trades.append({"decision_ts_ms": t, "entry_ts_ms": entry_ts, "exit_ts_ms": exit_ts,
+                       "side": s["side"], "legs": leg_out, "hedged": len(leg_out) == 2,
+                       "gross_bps": gross * 1e4, "cost_bps": cost * 1e4, "net_bps": (gross - cost) * 1e4})
+        busy_until[key] = exit_ts
+    return {"trades": trades, "skipped_overlap": skipped_overlap, "dropped_open": dropped_open}
+
+
 def evaluate(dataset: Dataset, signals: list[dict[str, Any]], *, cost_model: dict[str, Any],
-             venue_fee_map: dict[str, str], boot_n: int = 1000, seed: int = 17) -> dict[str, Any]:
-    """Evaluate signals per horizon. Signals with hedge_venue/hedge_symbol open a second,
-    opposite-side leg with equal notional. Each leg pays its own round-trip cost."""
+             venue_fee_map: dict[str, str], boot_n: int = 1000, seed: int = 17,
+             min_horizon_s: int = 1) -> dict[str, Any]:
+    """Return {mode: {horizon: {"metrics", "trades"} or {"status": "NOT_TESTABLE_YET"}}} for both arms.
+
+    Both arms see the same signals, fills, and cost model. Only the legs differ:
+    base = primary leg only (one round trip); hedged = primary + opposite equal-notional leg.
+    A horizon shorter than the data resolution (min_horizon_s) is NOT_TESTABLE_YET.
+    """
     by_h: dict[int, list[dict[str, Any]]] = {}
     for s in signals:
         by_h.setdefault(int(s["horizon_s"]), []).append(s)
-    results: dict[str, Any] = {}
+    out: dict[str, Any] = {m: {} for m in LEG_MODES}
     for h in sorted(by_h):
-        trades: list[dict[str, Any]] = []
-        skipped_overlap = 0
-        dropped_open = 0
-        busy_until: dict[tuple, int] = {}
-        for s in sorted(by_h[h], key=lambda x: (x["decision_ts_ms"], x["venue"], x["symbol"])):
-            t = int(s["decision_ts_ms"])
-            direction = 1.0 if s["side"] == "LONG" else -1.0
-            legs_spec = [(s["venue"], s["symbol"], direction)]
-            if s.get("hedge_venue"):
-                legs_spec.append((s["hedge_venue"], s["hedge_symbol"], -direction))
-            key = tuple((v, sym) for v, sym, _ in legs_spec)
-            if key in busy_until and t < busy_until[key]:
-                skipped_overlap += 1
+        for mode in LEG_MODES:
+            if h < min_horizon_s:
+                out[mode][str(h)] = {"status": "NOT_TESTABLE_YET",
+                                     "reason": f"horizon {h}s is below data resolution {min_horizon_s}s"}
                 continue
-            legs = []
-            for v, sym, d in legs_spec:
-                lg = _leg(dataset, v, sym, t, int(h))
-                if lg is None:
-                    legs = None
-                    break
-                legs.append((v, sym, d, lg))
-            if legs is None:
-                dropped_open += 1
-                continue
-            gross = 0.0
-            cost = 0.0
-            leg_out = []
-            for v, sym, d, (ent_ts, ent_px, ex_ts, ex_px) in legs:
-                fee_ex = venue_fee_map.get(v)
-                if fee_ex is None:
-                    raise EvaluationError(f"no fee mapping for venue {v!r}")
-                g = d * (ex_px / ent_px - 1.0)
-                gross += g
-                cost += round_trip_cost_fraction(cost_model, fee_ex)
-                leg_out.append({"venue": v, "symbol": sym, "direction": int(d), "entry_ts_ms": ent_ts,
-                                "entry_px": ent_px, "exit_ts_ms": ex_ts, "exit_px": ex_px,
-                                "leg_gross_bps": g * 1e4})
-            entry_ts = min(l["entry_ts_ms"] for l in leg_out)
-            exit_ts = max(l["exit_ts_ms"] for l in leg_out)
-            trades.append({
-                "decision_ts_ms": t, "entry_ts_ms": entry_ts, "exit_ts_ms": exit_ts,
-                "side": s["side"], "legs": leg_out, "hedged": len(leg_out) == 2,
-                "gross_bps": gross * 1e4, "cost_bps": cost * 1e4, "net_bps": (gross - cost) * 1e4,
-            })
-            busy_until[key] = exit_ts
-        gross_v = [t["gross_bps"] for t in trades]
-        net_v = [t["net_bps"] for t in trades]
-        metrics = _summary(net_v, boot_n, seed)
-        metrics["gross_mean_bps"] = (sum(gross_v) / len(gross_v)) if gross_v else None
-        metrics["cost_mean_bps"] = (sum(t["cost_bps"] for t in trades) / len(trades)) if trades else None
-        metrics["max_drawdown_bps"] = _max_drawdown(net_v) if net_v else None
-        metrics["hit_rate_informational_not_ranked"] = (
-            sum(1 for v in net_v if v > 0) / len(net_v) if net_v else None)
-        metrics["signals"] = len(by_h[h])
-        metrics["hedged_trades"] = sum(1 for t in trades if t["hedged"])
-        metrics["skipped_overlap"] = skipped_overlap
-        metrics["dropped_open"] = dropped_open
-        results[str(h)] = {"metrics": metrics, "trades": trades}
-    return results
+            arm = _evaluate_arm(dataset, by_h[h], h, mode, cost_model=cost_model, venue_fee_map=venue_fee_map)
+            trades = arm["trades"]
+            gross_v = [t["gross_bps"] for t in trades]
+            net_v = [t["net_bps"] for t in trades]
+            metrics = _summary(net_v, boot_n, seed)
+            metrics["gross_mean_bps"] = (sum(gross_v) / len(gross_v)) if gross_v else None
+            metrics["cost_mean_bps"] = (sum(t["cost_bps"] for t in trades) / len(trades)) if trades else None
+            metrics["max_drawdown_bps"] = _max_drawdown(net_v) if net_v else None
+            metrics["hit_rate_informational_not_ranked"] = (sum(1 for v in net_v if v > 0) / len(net_v)) if net_v else None
+            metrics["signals"] = len(by_h[h])
+            metrics["hedged_trades"] = sum(1 for t in trades if t["hedged"])
+            metrics["skipped_overlap"] = arm["skipped_overlap"]
+            metrics["dropped_open"] = arm["dropped_open"]
+            out[mode][str(h)] = {"status": "OK", "metrics": metrics, "trades": trades}
+    return out

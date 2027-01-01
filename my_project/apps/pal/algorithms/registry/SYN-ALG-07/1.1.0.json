@@ -1,0 +1,76 @@
+{
+  "algorithm_id": "SYN-ALG-07",
+  "content_sha256": "713137687f1165d324c8f94a242aff736086d0a772de6cf54b137099c797e917",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "ml",
+  "formula": "p_t = sigmoid(w . x_t), w fit on samples (x_k, y_k) for k with k + learn_horizon <= t; x = [1, z(log A/B), 5-step ret A, 5-step ret B]; y_k = 1 if ret A over learn_horizon after k > 0; LONG A if p_t >= 0.5 + margin, SHORT A if p_t <= 0.5 - margin; hedged on B",
+  "implementation": "CausalLogisticRegressor",
+  "input_variables": [
+    "pA",
+    "pB",
+    "history window"
+  ],
+  "invalidation_conditions": [
+    "missing prices in history",
+    "zero window variance",
+    "fewer than 10 samples"
+  ],
+  "name": "Causal online logistic regression (ML)",
+  "notes": "ML family, deterministic fixed-iteration logistic fit, trained only on labels resolved by decision time. Not validated.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "hedge_symbol": "str",
+    "hedge_venue": "str",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "history_s": [
+      120,
+      3600
+    ],
+    "learn_horizon_s": [
+      10,
+      900
+    ],
+    "margin": [
+      0.0,
+      0.4
+    ],
+    "sample_s": [
+      1,
+      10
+    ],
+    "window_s": [
+      10,
+      900
+    ]
+  },
+  "parameters": {
+    "history_s": 600,
+    "learn_horizon_s": 60,
+    "margin": 0.1,
+    "sample_s": 5,
+    "window_s": 300
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "p_t beyond 0.5 +/- margin",
+    "at least 10 resolved training samples in history"
+  ],
+  "version": "1.1.0"
+}

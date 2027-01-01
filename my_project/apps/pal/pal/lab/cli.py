@@ -28,16 +28,21 @@ from typing import Any
 
 from ..research.costs import validate_cost_model
 from . import builtin, synthetic
+from .. import config as pal_config
 from .contract import ContractError, validate_record
 from .dataset import Dataset
 from .experiments import ExperimentStore, PolicyError, run_experiment
 from .registry import AlgorithmRegistry, VersionConflict
-from .report import markdown, write_report
+from .report import arms, markdown, write_report
+from .evaluate import LEG_MODES
+from . import offline
 
 LAB_KEYS = {
     "real_data_enabled": bool, "decision_step_ms": int, "min_trades": int,
     "bootstrap_resamples": int, "bootstrap_seed": int, "causal_cut_fractions": list,
-    "venue_fee_map": dict, "roles_synthetic": dict,
+    "venue_fee_map": dict, "roles_synthetic": dict, "online_feeds_enabled": bool,
+    "live_execution_enabled": bool, "offline_manifests": list, "roles_offline": dict,
+    "offline_data_root": str, "offline_resolution_ms": int,
 }
 
 
@@ -58,6 +63,8 @@ def lab_settings(cfg: dict[str, Any]) -> dict[str, Any]:
             raise LabConfigError(f"lab.{k} must be true or false")
         if typ in (list, dict) and not isinstance(lab[k], typ):
             raise LabConfigError(f"lab.{k} must be a {typ.__name__}")
+    if lab["online_feeds_enabled"] or lab["live_execution_enabled"]:
+        raise LabConfigError("online_feeds_enabled and live_execution_enabled must stay false (owner decision)")
     return lab
 
 
@@ -87,9 +94,9 @@ def _cmd_list(cfg, args) -> int:
     return 0
 
 
-def _register_builtins(reg: AlgorithmRegistry) -> dict[str, list[str]]:
+def _register_builtins(reg: AlgorithmRegistry, version: str = "1.0.0") -> dict[str, list[str]]:
     done, kept = [], []
-    for rec in builtin.all_records():
+    for rec in builtin.all_records(version):
         try:
             path = reg.register(rec)
             done.append(str(path))
@@ -99,7 +106,7 @@ def _register_builtins(reg: AlgorithmRegistry) -> dict[str, list[str]]:
 
 
 def _cmd_register_builtins(cfg, args) -> int:
-    _print(_register_builtins(_registry(cfg)))
+    _print(_register_builtins(_registry(cfg), args.version))
     return 0
 
 
@@ -140,13 +147,14 @@ def _cmd_run(cfg, args) -> int:
     try:
         rec = run_experiment(registry=reg, algorithm_id=args.algorithm, version=args.version,
                              implementations=builtin.catalog(), dataset=ds, params=params,
-                             roles=lab["roles_synthetic"], lab_cfg=lab, cost_model=_cost(cfg),
+                             lab_cfg=lab, cost_model=_cost(cfg),
                              store=_store(cfg), causal=not args.no_causal, notes=args.notes or "")
     except PolicyError as exc:
         print(json.dumps({"refused": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 3
     _print({"experiment_id": rec["experiment_id"], "status": rec["status"], "problems": rec["problems"],
-            "horizons": {h: b["metrics"] for h, b in rec["horizons"].items()}})
+            "arms": {arm: {h: (b.get("metrics") or b) for h, b in hz.items()}
+                     for arm, hz in (rec["evaluations"] or {}).items()}})
     return 0
 
 
@@ -176,7 +184,7 @@ def _cmd_sweep(cfg, args) -> int:
         params = dict(zip(keys, combo))
         rec = run_experiment(registry=reg, algorithm_id=args.algorithm, version=args.version,
                              implementations=builtin.catalog(), dataset=ds, params=params,
-                             roles=lab["roles_synthetic"], lab_cfg=lab, cost_model=_cost(cfg),
+                             lab_cfg=lab, cost_model=_cost(cfg),
                              store=store, causal=not args.no_causal, notes="sweep")
         results.append({"experiment_id": rec["experiment_id"], "params": params, "status": rec["status"]})
     _print({"sweep_runs": len(results), "results": results})
@@ -216,7 +224,7 @@ def _cmd_demo(cfg, args) -> int:
             rdoc = reg.load(aid, "1.0.0")
             rec = run_experiment(registry=reg, algorithm_id=aid, version="1.0.0",
                                  implementations=builtin.catalog(), dataset=ds,
-                                 params=dict(rdoc["parameters"]), roles=lab["roles_synthetic"],
+                                 params=dict(rdoc["parameters"]), 
                                  lab_cfg=lab, cost_model=cost, store=store, causal=True,
                                  notes=f"{demo_tag} default parameters")
             summary.append({"experiment_id": rec["experiment_id"], "dataset": ds.name, "algorithm": aid,
@@ -252,30 +260,32 @@ def _cmd_replicate(cfg, args) -> int:
             ds = Dataset.from_file(path)
             rec = run_experiment(registry=reg, algorithm_id=args.algorithm, version=args.version,
                                  implementations=builtin.catalog(), dataset=ds, params=params,
-                                 roles=lab["roles_synthetic"], lab_cfg=lab, cost_model=cost,
+                                 lab_cfg=lab, cost_model=cost,
                                  store=store, causal=True, notes=f"{tag} replicate seed={seed}")
             per[mode][seed] = rec
     lines = [f"# Replication: {args.algorithm}@{args.version} (SYNTHETIC only)", "",
              f"tag: `{tag}`  seeds: {seeds}  duration_s: {args.duration_s}  params: `{json.dumps(params, sort_keys=True)}`",
              "Not market evidence. Only a pipeline and structure check.", "",
-             "| horizon_s | mode | seeds with net>0 | mean gross bps | mean net bps | n total |",
-             "|---|---|---|---|---|---|"]
-    for h in sorted({int(k) for r in per["planted"].values() for k in r["horizons"]}):
-        for mode in ("planted", "null"):
-            nets, grosses, ns, pos = [], [], 0, 0
-            for seed, rec in per[mode].items():
-                block = rec["horizons"].get(str(h))
-                if not block or rec["status"] != "OK":
-                    continue
-                m = block["metrics"]
-                ns += m.get("n", 0)
-                if m.get("mean") is not None:
-                    nets.append(m["mean"])
-                    grosses.append(m["gross_mean_bps"])
-                    pos += 1 if m["mean"] > 0 else 0
-            mg = f"{sum(grosses) / len(grosses):.2f}" if grosses else "-"
-            mn = f"{sum(nets) / len(nets):.2f}" if nets else "-"
-            lines.append(f"| {h} | {mode} | {pos}/{len(seeds)} | {mg} | {mn} | {ns} |")
+             "| horizon_s | arm | mode | seeds with net>0 | mean gross bps | mean net bps | n total |",
+             "|---|---|---|---|---|---|---|"]
+    horizons = sorted({int(k) for r in per["planted"].values() for arm in arms(r).values() for k in arm})
+    for h in horizons:
+        for arm_name in LEG_MODES:
+            for mode in ("planted", "null"):
+                nets, grosses, ns, pos = [], [], 0, 0
+                for seed, rec in per[mode].items():
+                    block = arms(rec).get(arm_name, {}).get(str(h))
+                    if not block or block.get("status", "OK") != "OK" or rec["status"] != "OK":
+                        continue
+                    m = block["metrics"]
+                    ns += m.get("n", 0)
+                    if m.get("mean") is not None:
+                        nets.append(m["mean"])
+                        grosses.append(m["gross_mean_bps"])
+                        pos += 1 if m["mean"] > 0 else 0
+                mg = f"{sum(grosses) / len(grosses):.2f}" if grosses else "-"
+                mn = f"{sum(nets) / len(nets):.2f}" if nets else "-"
+                lines.append(f"| {h} | {arm_name} | {mode} | {pos}/{len(seeds)} | {mg} | {mn} | {ns} |")
     lines += ["", "Statuses: " + ", ".join(f"{m}:{seed}={rec['status']}" for m in per for seed, rec in per[m].items())]
     out = Path(_paths(cfg)["lab_reports"]) / f"replication_{args.algorithm}_{args.version}_{tag}.md"
     write_report(out, "\n".join(lines) + "\n")
@@ -283,11 +293,28 @@ def _cmd_replicate(cfg, args) -> int:
     return 0
 
 
+def _cmd_offline_build(cfg, args) -> int:
+    """Build a REAL offline dataset from sha256-verified manifest files. Read-only. No network."""
+    lab = lab_settings(cfg)
+    root = pal_config.resolve_path(lab["offline_data_root"])
+    manifests = offline.load_manifests([pal_config.resolve_path(m) for m in lab["offline_manifests"]])
+    venues = [v.strip() for v in args.venues.split(",") if v.strip()]
+    ds = offline.build_dataset(root=root, manifests=manifests, venues=venues, symbol=args.symbol,
+                               period=args.period, resolution_ms=int(lab["offline_resolution_ms"]),
+                               name=args.name)
+    out = Path(args.out) if args.out else Path(_paths(cfg)["lab_offline_data"]) / f"{ds.name}.json.gz"
+    offline.write_dataset(ds, out)
+    _print({"written": str(out), "label": ds.label, "n_obs": ds.n_obs(), "fingerprint": ds.fingerprint(),
+            "sources": [{k: v for k, v in s_.items() if k != "manifest"} for s_ in ds.meta["sources"]]})
+    return 0
+
+
 def main(cfg: dict[str, Any], argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="pal lab", description="algorithmic lab (synthetic only)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list")
-    sub.add_parser("register-builtins")
+    rb = sub.add_parser("register-builtins")
+    rb.add_argument("--version", default="1.0.0")
     v = sub.add_parser("validate-record")
     v.add_argument("file")
     s = sub.add_parser("synth")
@@ -312,6 +339,12 @@ def main(cfg: dict[str, Any], argv: list[str]) -> int:
     rp = sub.add_parser("report")
     rp.add_argument("--dataset", default=None)
     rp.add_argument("--out", default=None)
+    ob = sub.add_parser("offline-build", help="build REAL offline dataset from verified 1m manifests (read-only)")
+    ob.add_argument("--venues", default="bitunix,bybit")
+    ob.add_argument("--symbol", default="BTC")
+    ob.add_argument("--period", required=True, help="e.g. 2026-08 or 2026-08..2026-11")
+    ob.add_argument("--name", default=None)
+    ob.add_argument("--out", default=None)
     rpl = sub.add_parser("replicate", help="same algorithm over seeds, planted vs null SYNTHETIC")
     rpl.add_argument("--algorithm", required=True)
     rpl.add_argument("--version", required=True)
@@ -329,5 +362,5 @@ def main(cfg: dict[str, Any], argv: list[str]) -> int:
     handlers = {"list": _cmd_list, "register-builtins": _cmd_register_builtins,
                 "validate-record": _cmd_validate_record, "synth": _cmd_synth, "run": _cmd_run,
                 "sweep": _cmd_sweep, "report": _cmd_report, "demo": _cmd_demo,
-                "replicate": _cmd_replicate}
+                "replicate": _cmd_replicate, "offline-build": _cmd_offline_build}
     return handlers[args.cmd](cfg, args)
