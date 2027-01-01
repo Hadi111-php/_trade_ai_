@@ -17,7 +17,7 @@ SCHEMA = "pal_config_v1"
 ALLOWED_SOURCES = ("hyperliquid", "bitunix", "bybit")
 REQUIRED_PATHS = (
     "raw_market_db", "brains_db", "replay_price_db", "rebuild_status", "database",
-    "logs", "events", "reports", "experiments", "archive",
+    "logs", "events", "reports", "experiments", "archive", "formula_registry",
 )
 SECRET_TOKENS = ("api_key", "apikey", "secret", "private_key", "passphrase", "mnemonic")
 

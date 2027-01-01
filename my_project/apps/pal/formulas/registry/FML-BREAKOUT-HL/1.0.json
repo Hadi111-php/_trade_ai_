@@ -1,0 +1,75 @@
+{
+  "author": "operator",
+  "data": {
+    "exchanges": [
+      "bitunix",
+      "bybit"
+    ],
+    "synthetic": false,
+    "timeframe": "1m"
+  },
+  "default_label": "NEUTRAL",
+  "definitions": [
+    {
+      "expr": "rmax(lag(high, 1), window)",
+      "name": "hh",
+      "type": "num"
+    },
+    {
+      "expr": "rmin(lag(low, 1), window)",
+      "name": "ll",
+      "type": "num"
+    }
+  ],
+  "description": "Close above the highest prior high of the last `window` bars => BUY; close below the lowest prior low => SELL. Prior-only windows (lag 1) so the current bar never defines its own threshold.",
+  "entry": {
+    "rule": "NEXT_BAR_OPEN"
+  },
+  "formula_id": "FML-BREAKOUT-HL",
+  "horizons_bars": [
+    1,
+    5,
+    15,
+    60
+  ],
+  "inputs": [
+    "high",
+    "low",
+    "close",
+    "volume"
+  ],
+  "invalidation": "volume == 0",
+  "name": "Channel breakout on prior high/low",
+  "output_schema": "pal_event_v1",
+  "parameters": {
+    "window": {
+      "default": 60,
+      "grid": [
+        10,
+        30,
+        60,
+        180,
+        300,
+        900
+      ],
+      "max": 900,
+      "min": 10,
+      "type": "int"
+    }
+  },
+  "registered_utc": "2027-01-01T18:36:11+00:00",
+  "rules": [
+    {
+      "label": "BUY",
+      "when": "close > hh"
+    },
+    {
+      "label": "SELL",
+      "when": "close < ll"
+    }
+  ],
+  "schema": "pal_formula_v1",
+  "sha256": "e41a1eb25c477846f564c28b23473b4ab0426736ff3633de9c628150d71f6a1b",
+  "signal_type": "BREAKOUT",
+  "version": "1.0"
+}

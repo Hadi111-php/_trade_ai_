@@ -1,0 +1,515 @@
+{
+  "schema": "pal_data_manifest_v1",
+  "generated_utc": "2027-01-01T18:37:23+00:00",
+  "base": "repository root (paths are relative to it)",
+  "count": 13,
+  "files": [
+    {
+      "file": "bybit_BTCUSDT_1m.csv",
+      "path": "data/bitunix_bybit_1m/bybit_BTCUSDT_1m.csv",
+      "bytes": 12799054,
+      "sha256": "d6a7c6870db89b2a29d1de7f43975ac88c99bd88ee911621a3e719bebc6e1002",
+      "timeframe": "1m",
+      "exchange": "bybit",
+      "symbol": "BTC",
+      "period": "1m",
+      "quality": {
+        "timestamp_column": "timestamp",
+        "timestamp_unit_detected": "ms",
+        "rows": 197000,
+        "unique_timestamps": 197000,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 197000,
+        "first_utc": "2026-08-04T21:22:00+00:00",
+        "last_utc": "2026-12-19T16:41:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 0,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bybit_BTC_2026-08.csv",
+      "path": "data/bitunix_bybit_1m/bybit_BTC_2026-08.csv",
+      "bytes": 2200806,
+      "sha256": "fd2dbd150b0c79049dc4feb58e921488acf890eacb4dd0c2eed10026ca9244fd",
+      "timeframe": "1m",
+      "exchange": "bybit",
+      "symbol": "BTC",
+      "period": "2026-08",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 44640,
+        "unique_timestamps": 44640,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 44640,
+        "first_utc": "2026-08-01T00:00:00+00:00",
+        "last_utc": "2026-08-31T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 0,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bybit_BTC_2026-09.csv",
+      "path": "data/bitunix_bybit_1m/bybit_BTC_2026-09.csv",
+      "bytes": 2130886,
+      "sha256": "b7013af5b14b5ec675e8ec13c20889f83e91f0a016759ebd92a6c0f8b9ba4b08",
+      "timeframe": "1m",
+      "exchange": "bybit",
+      "symbol": "BTC",
+      "period": "2026-09",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 43200,
+        "unique_timestamps": 43200,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 43200,
+        "first_utc": "2026-09-01T00:00:00+00:00",
+        "last_utc": "2026-09-30T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 0,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bybit_BTC_2026-10.csv",
+      "path": "data/bitunix_bybit_1m/bybit_BTC_2026-10.csv",
+      "bytes": 2199047,
+      "sha256": "273850984da7738793188c58b5d4682b869f35a1a1517f7cb63bba2a788055d7",
+      "timeframe": "1m",
+      "exchange": "bybit",
+      "symbol": "BTC",
+      "period": "2026-10",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 44640,
+        "unique_timestamps": 44640,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 44640,
+        "first_utc": "2026-10-01T00:00:00+00:00",
+        "last_utc": "2026-10-31T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 0,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bybit_BTC_2026-11.csv",
+      "path": "data/bitunix_bybit_1m/bybit_BTC_2026-11.csv",
+      "bytes": 2135719,
+      "sha256": "d632280349ddf31981d0227562d332977d4d399a06bc38823cf6fe18a0847a05",
+      "timeframe": "1m",
+      "exchange": "bybit",
+      "symbol": "BTC",
+      "period": "2026-11",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 43200,
+        "unique_timestamps": 43200,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 43200,
+        "first_utc": "2026-11-01T00:00:00+00:00",
+        "last_utc": "2026-11-30T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 0,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bybit_ETH_2026-08.csv",
+      "path": "data/bitunix_bybit_1m/bybit_ETH_2026-08.csv",
+      "bytes": 2233432,
+      "sha256": "933888d097ae0f72b462d4cbfbc09b18d9d69acf4b5376e4400cbec8c313f8cd",
+      "timeframe": "1m",
+      "exchange": "bybit",
+      "symbol": "ETH",
+      "period": "2026-08",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 44640,
+        "unique_timestamps": 44640,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 44640,
+        "first_utc": "2026-08-01T00:00:00+00:00",
+        "last_utc": "2026-08-31T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 0,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bybit_ETH_2026-09.csv",
+      "path": "data/bitunix_bybit_1m/bybit_ETH_2026-09.csv",
+      "bytes": 2165106,
+      "sha256": "36a72013e081571edd054dbc2aa8c042d7bb2a194cd19410c6c4cd36549f3f72",
+      "timeframe": "1m",
+      "exchange": "bybit",
+      "symbol": "ETH",
+      "period": "2026-09",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 43200,
+        "unique_timestamps": 43200,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 43200,
+        "first_utc": "2026-09-01T00:00:00+00:00",
+        "last_utc": "2026-09-30T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 0,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bybit_ETH_2026-10.csv",
+      "path": "data/bitunix_bybit_1m/bybit_ETH_2026-10.csv",
+      "bytes": 2232935,
+      "sha256": "1ef2956fdedc2d82218958a3df8f7bc86314e479fd4bedb1249b1963dfc1c1ef",
+      "timeframe": "1m",
+      "exchange": "bybit",
+      "symbol": "ETH",
+      "period": "2026-10",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 44640,
+        "unique_timestamps": 44640,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 44640,
+        "first_utc": "2026-10-01T00:00:00+00:00",
+        "last_utc": "2026-10-31T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 0,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bybit_ETH_2026-11.csv",
+      "path": "data/bitunix_bybit_1m/bybit_ETH_2026-11.csv",
+      "bytes": 2162911,
+      "sha256": "bd3d35b24b7f3979eccec621c1380e49263183d16da9dca4f0afca43f79d8950",
+      "timeframe": "1m",
+      "exchange": "bybit",
+      "symbol": "ETH",
+      "period": "2026-11",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 43200,
+        "unique_timestamps": 43200,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 43200,
+        "first_utc": "2026-11-01T00:00:00+00:00",
+        "last_utc": "2026-11-30T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 0,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bybit_SOL_2026-08.csv",
+      "path": "data/bitunix_bybit_1m/bybit_SOL_2026-08.csv",
+      "bytes": 1908007,
+      "sha256": "6cad01fd449c4ee823a4340a342edaacafcbf7f14749a5710bb4780a7766f87f",
+      "timeframe": "1m",
+      "exchange": "bybit",
+      "symbol": "SOL",
+      "period": "2026-08",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 44640,
+        "unique_timestamps": 44640,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 44640,
+        "first_utc": "2026-08-01T00:00:00+00:00",
+        "last_utc": "2026-08-31T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 0,
+        "non_positive_price": 0,
+        "zero_volume_bars": 1,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bybit_SOL_2026-09.csv",
+      "path": "data/bitunix_bybit_1m/bybit_SOL_2026-09.csv",
+      "bytes": 1969865,
+      "sha256": "ac0fa6a2a5f26271c6bce6280c9c8579572d04a9774bbd58f200e767dd531c7f",
+      "timeframe": "1m",
+      "exchange": "bybit",
+      "symbol": "SOL",
+      "period": "2026-09",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 43200,
+        "unique_timestamps": 43200,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 43200,
+        "first_utc": "2026-09-01T00:00:00+00:00",
+        "last_utc": "2026-09-30T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 0,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bybit_SOL_2026-10.csv",
+      "path": "data/bitunix_bybit_1m/bybit_SOL_2026-10.csv",
+      "bytes": 2037863,
+      "sha256": "52ef90a1c43cbc5a014bb19ed82e1c1ae64efaece92391a288762fec22ac10a9",
+      "timeframe": "1m",
+      "exchange": "bybit",
+      "symbol": "SOL",
+      "period": "2026-10",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 44640,
+        "unique_timestamps": 44640,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 44640,
+        "first_utc": "2026-10-01T00:00:00+00:00",
+        "last_utc": "2026-10-31T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 0,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bybit_SOL_2026-11.csv",
+      "path": "data/bitunix_bybit_1m/bybit_SOL_2026-11.csv",
+      "bytes": 1818701,
+      "sha256": "2de4826245ba2027d6c74015de126d1f460c06ad1796b9661732b3befe146663",
+      "timeframe": "1m",
+      "exchange": "bybit",
+      "symbol": "SOL",
+      "period": "2026-11",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 43200,
+        "unique_timestamps": 43200,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 43200,
+        "first_utc": "2026-11-01T00:00:00+00:00",
+        "last_utc": "2026-11-30T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 0,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    }
+  ]
+}

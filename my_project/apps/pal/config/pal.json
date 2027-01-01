@@ -14,12 +14,20 @@
     "events": "./data/events",
     "reports": "./reports",
     "experiments": "./experiments",
-    "archive": "./archive"
+    "archive": "./archive",
+    "formula_registry": "./formulas/registry",
+    "data_manifests": "./manifests"
   },
   "data_sources": {
-    "hyperliquid": {"enabled": true},
-    "bitunix": {"enabled": true},
-    "bybit": {"enabled": false}
+    "hyperliquid": {
+      "enabled": true
+    },
+    "bitunix": {
+      "enabled": true
+    },
+    "bybit": {
+      "enabled": false
+    }
   },
   "quality": {
     "max_receive_delay_ms": 5000

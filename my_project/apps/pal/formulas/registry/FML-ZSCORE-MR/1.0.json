@@ -1,0 +1,90 @@
+{
+  "author": "operator",
+  "data": {
+    "exchanges": [
+      "bitunix",
+      "bybit"
+    ],
+    "synthetic": false,
+    "timeframe": "1m"
+  },
+  "default_label": "NEUTRAL",
+  "definitions": [
+    {
+      "expr": "log(close / lag(close, 1))",
+      "name": "ret",
+      "type": "num"
+    },
+    {
+      "expr": "lag(ret, 1)",
+      "name": "ret_prev",
+      "type": "num"
+    },
+    {
+      "expr": "(ret - rmean(ret_prev, window)) / rstd(ret_prev, window)",
+      "name": "z",
+      "type": "num"
+    }
+  ],
+  "description": "Z of the current 1m log return against the rolling mean and sample std of the previous `window` returns. Extreme negative z => BUY (expect reversion up); extreme positive z => SELL.",
+  "entry": {
+    "rule": "NEXT_BAR_OPEN"
+  },
+  "formula_id": "FML-ZSCORE-MR",
+  "horizons_bars": [
+    1,
+    5,
+    15,
+    60
+  ],
+  "inputs": [
+    "close",
+    "volume"
+  ],
+  "invalidation": "volume == 0",
+  "name": "Z-score mean reversion (prior window)",
+  "output_schema": "pal_event_v1",
+  "parameters": {
+    "threshold": {
+      "default": 2.0,
+      "grid": [
+        1.5,
+        2.0,
+        2.5,
+        3.0
+      ],
+      "max": 5.0,
+      "min": 1.0,
+      "type": "float"
+    },
+    "window": {
+      "default": 60,
+      "grid": [
+        10,
+        30,
+        60,
+        180,
+        300,
+        900
+      ],
+      "max": 900,
+      "min": 10,
+      "type": "int"
+    }
+  },
+  "registered_utc": "2027-01-01T18:36:11+00:00",
+  "rules": [
+    {
+      "label": "BUY",
+      "when": "z < -threshold"
+    },
+    {
+      "label": "SELL",
+      "when": "z > threshold"
+    }
+  ],
+  "schema": "pal_formula_v1",
+  "sha256": "761ac8d94bf81aff7c847ef3a64fab538b08a6ba01e1b26d8dfedbf304c7c151",
+  "signal_type": "MEAN_REVERSION",
+  "version": "1.0"
+}
