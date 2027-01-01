@@ -1,0 +1,246 @@
+{
+  "plan_id": "GEN2-PLAN-2026-12-30-01",
+  "plan_version": "gen2_plan_v1",
+  "frozen_on": "2026-12-30",
+  "frozen_before_results": true,
+  "scope": "Generation 2 relationship algorithms ALG-G2-01..08 plus independent null BASELINE-NULL-01; offline historical Bitunix and Bybit BTC 1m only (read-only). No online, live, or third source.",
+  "execution": {
+    "historical_run": "NOT_EXECUTED_UNTIL_LAUNCHED",
+    "online": false,
+    "live": false
+  },
+  "dataset": {
+    "path": "offline_btc_bitunix_bybit_2026_08_11.json.gz",
+    "file_sha256": "30ec179c1ca6417c80239425f35e6936c292bd25781503da6483f13134dd0dfc",
+    "resolution_ms": 60000,
+    "roles": {
+      "A": {
+        "venue": "bitunix",
+        "symbol": "BTC"
+      },
+      "B": {
+        "venue": "bybit",
+        "symbol": "BTC"
+      }
+    },
+    "note": "REAL offline data; provenance of manifests UNVERIFIED (integrity checked only)"
+  },
+  "periods": {
+    "train": [
+      "2026-08-01T00:00:00Z",
+      "2026-10-01T00:00:00Z"
+    ],
+    "validation": [
+      "2026-10-01T00:00:00Z",
+      "2026-11-01T00:00:00Z"
+    ],
+    "test": [
+      "2026-11-01T00:00:00Z",
+      "2026-12-01T00:00:00Z"
+    ]
+  },
+  "purge_s": 900,
+  "embargo_s": 900,
+  "selection": {
+    "horizon_s": 60,
+    "min_trades": 30,
+    "rule": "Each algorithm has ONE preregistered parameter set (no grid search, nothing to select). Train and validation are not used for selection in this plan. Only the untouched test period is evaluated, once, with a causal check."
+  },
+  "algorithms": [
+    {
+      "algorithm_id": "ALG-G2-01",
+      "version": "1.0.0",
+      "param_grid": {
+        "window_s": [
+          900
+        ],
+        "sample_s": [
+          60
+        ],
+        "z_threshold": [
+          2.0
+        ],
+        "max_regime_shift": [
+          1.0
+        ]
+      }
+    },
+    {
+      "algorithm_id": "ALG-G2-02",
+      "version": "1.0.0",
+      "param_grid": {
+        "window_s": [
+          900
+        ],
+        "sample_s": [
+          60
+        ],
+        "z_threshold": [
+          2.0
+        ]
+      }
+    },
+    {
+      "algorithm_id": "ALG-G2-03",
+      "version": "1.0.0",
+      "param_grid": {
+        "window_s": [
+          900
+        ],
+        "sample_s": [
+          60
+        ],
+        "z_threshold": [
+          2.0
+        ],
+        "min_corr": [
+          0.5
+        ],
+        "max_beta_shift": [
+          0.5
+        ]
+      }
+    },
+    {
+      "algorithm_id": "ALG-G2-04",
+      "version": "1.0.0",
+      "param_grid": {
+        "window_s": [
+          900
+        ],
+        "sample_s": [
+          60
+        ],
+        "z_threshold": [
+          2.0
+        ]
+      }
+    },
+    {
+      "algorithm_id": "ALG-G2-05",
+      "version": "1.0.0",
+      "param_grid": {
+        "window_s": [
+          1800
+        ],
+        "sample_s": [
+          60
+        ],
+        "z_threshold": [
+          2.0
+        ],
+        "min_samples": [
+          60
+        ]
+      }
+    },
+    {
+      "algorithm_id": "ALG-G2-06",
+      "version": "1.0.0",
+      "param_grid": {
+        "window_s": [
+          900
+        ],
+        "sample_s": [
+          60
+        ],
+        "max_lag": [
+          3
+        ],
+        "min_corr": [
+          0.3
+        ],
+        "timing_uncertainty_s": [
+          60
+        ],
+        "processing_delay_s": [
+          0
+        ],
+        "direction": [
+          1
+        ]
+      }
+    },
+    {
+      "algorithm_id": "ALG-G2-07",
+      "version": "1.0.0",
+      "param_grid": {
+        "window_s": [
+          900
+        ],
+        "sample_s": [
+          60
+        ],
+        "halflife_s": [
+          600
+        ],
+        "cusum_h": [
+          5.0
+        ],
+        "min_segment": [
+          30
+        ],
+        "z_threshold": [
+          2.0
+        ]
+      }
+    },
+    {
+      "algorithm_id": "ALG-G2-08",
+      "version": "1.0.0",
+      "param_grid": {
+        "window_s": [
+          900
+        ],
+        "sample_s": [
+          60
+        ],
+        "min_agree": [
+          3
+        ]
+      }
+    }
+  ],
+  "baselines": [
+    {
+      "algorithm_id": "SYN-ALG-01",
+      "version": "1.1.0"
+    },
+    {
+      "algorithm_id": "SYN-ALG-02",
+      "version": "1.1.0"
+    },
+    {
+      "algorithm_id": "SYN-ALG-05",
+      "version": "1.1.0"
+    },
+    {
+      "algorithm_id": "SYN-ALG-06",
+      "version": "1.1.0"
+    },
+    {
+      "algorithm_id": "SYN-ALG-07",
+      "version": "1.2.0"
+    },
+    {
+      "algorithm_id": "BASELINE-NULL-01",
+      "version": "1.0.0"
+    }
+  ],
+  "not_testable": [
+    {
+      "algorithm_id": "SYN-ALG-03",
+      "reason": "three-venue (role C missing); NOT_TESTABLE_YET until a valid third source is approved"
+    },
+    {
+      "algorithm_id": "SYN-ALG-04",
+      "reason": "three-venue (role C missing); NOT_TESTABLE_YET until a valid third source is approved"
+    }
+  ],
+  "multiple_testing": {
+    "declared_trials": 8,
+    "family": "Holm step-down over algorithm x horizon x arm (base, hedged) tests on the test period; horizons below 60 s are NOT_TESTABLE_YET"
+  },
+  "costs": "lab cost_model from config/pal.json unchanged; funding not modeled",
+  "hyperliquid": "not a PAL source; not used"
+}

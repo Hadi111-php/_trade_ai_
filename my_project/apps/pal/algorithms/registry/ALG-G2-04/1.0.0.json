@@ -1,0 +1,65 @@
+{
+  "algorithm_id": "ALG-G2-04",
+  "content_sha256": "c08023a5e4bc327ed30815d6e6187622212007873f95476cc3d393cde8f05c74",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "spread",
+  "formula": "fit ln pA = a + b ln pB on [t-2W, t-W] (estimation window ends at t-W); sigma = std(fit residual); z = (ln pA_t - a - b ln pB_t)/sigma; fade |z| >= z_threshold",
+  "implementation": "SpreadResidual",
+  "input_variables": [
+    "pA",
+    "pB",
+    "window"
+  ],
+  "invalidation_conditions": [
+    "missing price in estimation window",
+    "singular fit",
+    "zero sigma"
+  ],
+  "name": "Out-of-sample spread residual",
+  "notes": "Generation 2. Unlike SYN-ALG-02 (in-sample), the estimation window strictly precedes the evaluated point.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "hedge_symbol": "str",
+    "hedge_venue": "str",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "sample_s": [
+      1,
+      900
+    ],
+    "window_s": [
+      60,
+      7200
+    ],
+    "z_threshold": [
+      0.5,
+      5.0
+    ]
+  },
+  "parameters": {
+    "sample_s": 60,
+    "window_s": 900,
+    "z_threshold": 2.0
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "|oos residual z| >= z_threshold"
+  ],
+  "version": "1.0.0"
+}

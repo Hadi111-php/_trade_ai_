@@ -1,0 +1,73 @@
+{
+  "algorithm_id": "ALG-G2-05",
+  "content_sha256": "f15485db3fb09c476608084ec47e6bbe7a668228a2b8268a0549d011ce0fc773",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "relationship",
+  "formula": "ln pA = a + b ln pB + e on window; ADF t on e_t = gamma e_{t-1} + u must be < -3.34 on the full window AND both halves; |b1-b2| <= 0.2|b|; signal fade |e_t/std(e)| >= z_threshold",
+  "implementation": "Cointegration",
+  "input_variables": [
+    "pA",
+    "pB",
+    "window"
+  ],
+  "invalidation_conditions": [
+    "fewer than min_samples points",
+    "singular regression",
+    "zero residual std",
+    "missing price"
+  ],
+  "name": "Rolling cointegration (Engle-Granger) with stability and break checks",
+  "notes": "Generation 2. One passing test is not accepted: full window and both halves must reject and agree on the hedge ratio. Critical value is the large-sample Engle-Granger 5% value.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "hedge_symbol": "str",
+    "hedge_venue": "str",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "min_samples": [
+      30,
+      900
+    ],
+    "sample_s": [
+      1,
+      900
+    ],
+    "window_s": [
+      600,
+      7200
+    ],
+    "z_threshold": [
+      0.5,
+      5.0
+    ]
+  },
+  "parameters": {
+    "min_samples": 60,
+    "sample_s": 60,
+    "window_s": 1800,
+    "z_threshold": 2.0
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "ADF rejects on window and both halves",
+    "hedge ratio stable across halves",
+    "|z| >= z_threshold"
+  ],
+  "version": "1.0.0"
+}

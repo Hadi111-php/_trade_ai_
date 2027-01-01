@@ -1,0 +1,61 @@
+{
+  "algorithm_id": "BASELINE-NULL-01",
+  "content_sha256": "d9ed9c82abf6e39e475d976b457fe6f4df30ebd92408be2a9eb0724151636795",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "rule",
+  "formula": "side = LONG if parity(SHA-256(seed, t)[0]) = 1 else SHORT; no price is read",
+  "implementation": "RandomSideNull",
+  "input_variables": [
+    "decision time"
+  ],
+  "invalidation_conditions": [
+    "none from market data: the null reads no price; only a missing decision time would invalidate it"
+  ],
+  "name": "Independent null: seeded random side at every decision",
+  "notes": "Baseline only, not a candidate. Unhedged, so costs are the base arm. Used as the independent null in gen2 runs.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "hedge_symbol": "str",
+    "hedge_venue": "str",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "sample_s": [
+      1,
+      900
+    ],
+    "seed": [
+      0,
+      1000000
+    ],
+    "window_s": [
+      60,
+      7200
+    ]
+  },
+  "parameters": {
+    "sample_s": 60,
+    "seed": 17,
+    "window_s": 60
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "always"
+  ],
+  "version": "1.0.0"
+}

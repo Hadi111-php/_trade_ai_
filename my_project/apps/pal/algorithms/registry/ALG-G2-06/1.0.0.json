@@ -1,0 +1,88 @@
+{
+  "algorithm_id": "ALG-G2-06",
+  "content_sha256": "c62c7db3e6df731da0d4d44131fe898c418a0dd6bbb617ee172afd1a085f8f5d",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "lead_lag",
+  "formula": "for k in 1..max_lag: c_k = corr(x_leader[:-k], x_follower[k:]) on window ending at t; k* = argmax |c_k|; reject if k*sample_s <= timing_uncertainty_s + processing_delay_s; trade follower if leader moved over last k* and follower moved < 0.5 of it",
+  "implementation": "LeadLag",
+  "input_variables": [
+    "pA",
+    "pB",
+    "window",
+    "availability timing"
+  ],
+  "invalidation_conditions": [
+    "direction not +1/-1",
+    "zero leader move",
+    "missing price"
+  ],
+  "name": "Directional lead-lag with timing-uncertainty rejection",
+  "notes": "Generation 2. Both directions are separate runs (direction +1 and -1). Lead is accepted only above the measured timestamp uncertainty.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "hedge_symbol": "str",
+    "hedge_venue": "str",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "direction": [
+      -1,
+      1
+    ],
+    "max_lag": [
+      1,
+      10
+    ],
+    "min_corr": [
+      0.0,
+      1.0
+    ],
+    "processing_delay_s": [
+      0,
+      600
+    ],
+    "sample_s": [
+      1,
+      900
+    ],
+    "timing_uncertainty_s": [
+      0,
+      600
+    ],
+    "window_s": [
+      60,
+      7200
+    ]
+  },
+  "parameters": {
+    "direction": 1,
+    "max_lag": 3,
+    "min_corr": 0.3,
+    "processing_delay_s": 0,
+    "sample_s": 60,
+    "timing_uncertainty_s": 60,
+    "window_s": 900
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "lead resolvable above timing uncertainty",
+    "|c| >= min_corr",
+    "follower lagging"
+  ],
+  "version": "1.0.0"
+}

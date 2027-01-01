@@ -1,0 +1,66 @@
+{
+  "algorithm_id": "ALG-G2-02",
+  "content_sha256": "2aa169aa826976c8ddc6d3c78e0cb16c84462e820625947c9c27b80591ace411",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "relationship",
+  "formula": "d_t = (lnA_t - lnA_0) - (lnB_t - lnB_0) over window; z_t = (d_t - mean)/std; trade when |z_{t-1}| >= z and |z_t| < |z_{t-1}|; side = -sign(z_t) on A (hedged on B)",
+  "implementation": "RelativeReturn",
+  "input_variables": [
+    "pA",
+    "pB",
+    "window"
+  ],
+  "invalidation_conditions": [
+    "missing price",
+    "non-positive price",
+    "zero std"
+  ],
+  "name": "Relative return divergence and convergence",
+  "notes": "Generation 2. Divergence and convergence are both recorded in the reason string.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "hedge_symbol": "str",
+    "hedge_venue": "str",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "sample_s": [
+      1,
+      900
+    ],
+    "window_s": [
+      60,
+      7200
+    ],
+    "z_threshold": [
+      0.5,
+      5.0
+    ]
+  },
+  "parameters": {
+    "sample_s": 60,
+    "window_s": 900,
+    "z_threshold": 2.0
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "divergence reached threshold",
+    "gap turning back toward mean"
+  ],
+  "version": "1.0.0"
+}

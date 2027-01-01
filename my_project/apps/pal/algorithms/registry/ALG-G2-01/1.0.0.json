@@ -1,0 +1,71 @@
+{
+  "algorithm_id": "ALG-G2-01",
+  "content_sha256": "a2202e92eeadb9956edaab276e3685cb0b533b7773529870b09467846fc7fa04",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "ratio",
+  "formula": "r_t = ln pA - ln pB over window; z = (r_t - mean)/std; skip if |mean(second half)-mean(first half)|/std > max_regime_shift; fade |z| >= z_threshold on A (hedged on B)",
+  "implementation": "CrossExchangeRatio",
+  "input_variables": [
+    "pA",
+    "pB",
+    "window"
+  ],
+  "invalidation_conditions": [
+    "missing price in window",
+    "non-positive price",
+    "zero std"
+  ],
+  "name": "Cross-exchange ratio (log A/B, normalized, regime filter)",
+  "notes": "Generation 2. Causal window ending at t. Regime filter is the only extra condition.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "hedge_symbol": "str",
+    "hedge_venue": "str",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "max_regime_shift": [
+      0.1,
+      5.0
+    ],
+    "sample_s": [
+      1,
+      900
+    ],
+    "window_s": [
+      60,
+      7200
+    ],
+    "z_threshold": [
+      0.5,
+      5.0
+    ]
+  },
+  "parameters": {
+    "max_regime_shift": 1.0,
+    "sample_s": 60,
+    "window_s": 900,
+    "z_threshold": 2.0
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "|z| >= z_threshold",
+    "ratio regime shift <= max_regime_shift"
+  ],
+  "version": "1.0.0"
+}

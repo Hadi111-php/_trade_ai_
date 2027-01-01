@@ -1,0 +1,61 @@
+{
+  "algorithm_id": "ALG-G2-08",
+  "content_sha256": "33179c3de1d5e1faa756051539a68848af87bd9f8957903ae54bb611394ad300",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "relationship",
+  "formula": "each component (G2-01..G2-07, with both lead-lag directions) emits side votes; a side on a venue is emitted if >= min_agree distinct votes agree and no opposite side ties it",
+  "implementation": "RelationshipEnsemble",
+  "input_variables": [
+    "component signals"
+  ],
+  "invalidation_conditions": [
+    "component raised an error (propagated)"
+  ],
+  "name": "Transparent vote ensemble of Generation 2 relationships",
+  "notes": "Generation 2. Unweighted vote, no fitted weights. Signals are unhedged. Leave-one-out variants are NOT in 1.0.0; they will be new versions.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "hedge_symbol": "str",
+    "hedge_venue": "str",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "min_agree": [
+      1,
+      8
+    ],
+    "sample_s": [
+      1,
+      900
+    ],
+    "window_s": [
+      600,
+      7200
+    ]
+  },
+  "parameters": {
+    "min_agree": 3,
+    "sample_s": 60,
+    "window_s": 900
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "at least min_agree component votes on one side"
+  ],
+  "version": "1.0.0"
+}

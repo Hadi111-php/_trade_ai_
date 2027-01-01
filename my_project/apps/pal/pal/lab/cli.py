@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from ..research.costs import validate_cost_model
-from . import builtin, synthetic
+from . import builtin, gen2, gen2_run, synthetic
 from .. import config as pal_config
 from .contract import ContractError, validate_record
 from .dataset import Dataset
@@ -72,8 +72,18 @@ def _paths(cfg: dict[str, Any]) -> dict[str, str]:
     return cfg["resolved_paths"]
 
 
+def _catalog() -> dict[str, type]:
+    """All runnable implementations: builtin SYN-ALG classes plus Generation 2 classes (no overlap)."""
+    merged = dict(builtin.catalog())
+    clash = set(merged) & set(gen2.catalog())
+    if clash:
+        raise RuntimeError(f"implementation name clash: {sorted(clash)}")
+    merged.update(gen2.catalog())
+    return merged
+
+
 def _registry(cfg: dict[str, Any]) -> AlgorithmRegistry:
-    return AlgorithmRegistry(_paths(cfg)["algorithm_registry"], set(builtin.catalog()))
+    return AlgorithmRegistry(_paths(cfg)["algorithm_registry"], set(_catalog()))
 
 
 def _store(cfg: dict[str, Any]) -> ExperimentStore:
@@ -114,7 +124,7 @@ def _cmd_validate_record(cfg, args) -> int:
     with open(args.file, encoding="utf-8") as f:
         doc = json.load(f)
     try:
-        validate_record(doc, set(builtin.catalog()))
+        validate_record(doc, set(_catalog()))
     except ContractError as exc:
         _print({"valid": False, "error": str(exc)})
         return 2
@@ -146,7 +156,7 @@ def _cmd_run(cfg, args) -> int:
         params = dict(rec_doc["parameters"])
     try:
         rec = run_experiment(registry=reg, algorithm_id=args.algorithm, version=args.version,
-                             implementations=builtin.catalog(), dataset=ds, params=params,
+                             implementations=_catalog(), dataset=ds, params=params,
                              lab_cfg=lab, cost_model=_cost(cfg),
                              store=_store(cfg), causal=not args.no_causal, notes=args.notes or "")
     except PolicyError as exc:
@@ -183,7 +193,7 @@ def _cmd_sweep(cfg, args) -> int:
     for combo in combos:
         params = dict(zip(keys, combo))
         rec = run_experiment(registry=reg, algorithm_id=args.algorithm, version=args.version,
-                             implementations=builtin.catalog(), dataset=ds, params=params,
+                             implementations=_catalog(), dataset=ds, params=params,
                              lab_cfg=lab, cost_model=_cost(cfg),
                              store=store, causal=not args.no_causal, notes="sweep")
         results.append({"experiment_id": rec["experiment_id"], "params": params, "status": rec["status"]})
@@ -223,7 +233,7 @@ def _cmd_demo(cfg, args) -> int:
         for aid in builtin_ids:
             rdoc = reg.load(aid, "1.0.0")
             rec = run_experiment(registry=reg, algorithm_id=aid, version="1.0.0",
-                                 implementations=builtin.catalog(), dataset=ds,
+                                 implementations=_catalog(), dataset=ds,
                                  params=dict(rdoc["parameters"]), 
                                  lab_cfg=lab, cost_model=cost, store=store, causal=True,
                                  notes=f"{demo_tag} default parameters")
@@ -259,7 +269,7 @@ def _cmd_replicate(cfg, args) -> int:
             path = synthetic.write(doc, data_dir / f"{doc['name']}.json.gz")
             ds = Dataset.from_file(path)
             rec = run_experiment(registry=reg, algorithm_id=args.algorithm, version=args.version,
-                                 implementations=builtin.catalog(), dataset=ds, params=params,
+                                 implementations=_catalog(), dataset=ds, params=params,
                                  lab_cfg=lab, cost_model=cost,
                                  store=store, causal=True, notes=f"{tag} replicate seed={seed}")
             per[mode][seed] = rec
@@ -309,6 +319,40 @@ def _cmd_offline_build(cfg, args) -> int:
     return 0
 
 
+GEN2_PLAN = "config/gen2_research_run.json"
+
+
+def _cmd_gen2(cfg, args) -> int:
+    reg = _registry(cfg)
+    plan = gen2_run.load_plan(Path(args.plan))
+    data = Path(_paths(cfg)["lab_offline_data"]) / Path(plan["dataset"]["path"]).name
+    if args.action == "register":
+        out = []
+        for rec in gen2.all_records():
+            try:
+                path = reg.register(rec)
+                out.append({"algorithm": rec["algorithm_id"], "registered": str(path)})
+            except VersionConflict as exc:
+                out.append({"algorithm": rec["algorithm_id"], "registered": "EXISTS_UNCHANGED", "detail": str(exc)})
+        _print(out)
+        return 0
+    if args.action == "check":
+        rep = gen2_run.check_plan(plan, reg, data)
+        _print(rep)
+        return 0 if not rep["plan_errors"] else 1
+    if args.action == "run":
+        if not args.execute:
+            print(json.dumps({"run": "REFUSED", "reason": "pass --execute to read offline historical data"}))
+            return 2
+        lab = lab_settings(cfg)
+        res = gen2_run.execute_plan(plan, reg=reg, dataset_path=data, lab_cfg=lab, cost_model=_cost(cfg),
+                                    out_dir=Path(_paths(cfg)["lab_experiments"]) / "gen2" / plan["plan_id"],
+                                    impl=_catalog())
+        _print(res)
+        return 0
+    return 2
+
+
 def main(cfg: dict[str, Any], argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="pal lab", description="algorithmic lab (synthetic only)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -351,6 +395,10 @@ def main(cfg: dict[str, Any], argv: list[str]) -> int:
     rpl.add_argument("--seeds", default="21,22,23")
     rpl.add_argument("--duration-s", type=int, default=3600)
     rpl.add_argument("--params", default=None)
+    g2 = sub.add_parser("gen2", help="Generation 2: register, check, or run the preregistered plan")
+    g2.add_argument("action", choices=["register", "check", "run"])
+    g2.add_argument("--plan", default=GEN2_PLAN)
+    g2.add_argument("--execute", action="store_true", help="required for run: reads offline historical data")
     d = sub.add_parser("demo")
     d.add_argument("--duration-s", type=int, default=1800)
     args = p.parse_args(argv)
@@ -362,5 +410,5 @@ def main(cfg: dict[str, Any], argv: list[str]) -> int:
     handlers = {"list": _cmd_list, "register-builtins": _cmd_register_builtins,
                 "validate-record": _cmd_validate_record, "synth": _cmd_synth, "run": _cmd_run,
                 "sweep": _cmd_sweep, "report": _cmd_report, "demo": _cmd_demo,
-                "replicate": _cmd_replicate, "offline-build": _cmd_offline_build}
+                "replicate": _cmd_replicate, "offline-build": _cmd_offline_build, "gen2": _cmd_gen2}
     return handlers[args.cmd](cfg, args)

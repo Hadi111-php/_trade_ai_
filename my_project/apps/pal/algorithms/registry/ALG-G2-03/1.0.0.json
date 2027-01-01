@@ -1,0 +1,76 @@
+{
+  "algorithm_id": "ALG-G2-03",
+  "content_sha256": "c035e58b6bb145ff0d09b0b8bbc736748191d12cd16cdc8cb8014b7622bb2510",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "relationship",
+  "formula": "beta = OLS slope of r_A on r_B over window; residual z of last point; gate: corr >= min_corr and |beta(2nd half)-beta(1st half)| <= max_beta_shift; fade |z| >= z_threshold",
+  "implementation": "RollingBeta",
+  "input_variables": [
+    "rA window",
+    "rB window"
+  ],
+  "invalidation_conditions": [
+    "singular regression",
+    "zero residual std",
+    "missing price"
+  ],
+  "name": "Rolling beta residual with stability gate",
+  "notes": "Generation 2. Stability gate uses only data in the window ending at t.",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "hedge_symbol": "str",
+    "hedge_venue": "str",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "max_beta_shift": [
+      0.05,
+      2.0
+    ],
+    "min_corr": [
+      0.0,
+      1.0
+    ],
+    "sample_s": [
+      1,
+      900
+    ],
+    "window_s": [
+      60,
+      7200
+    ],
+    "z_threshold": [
+      0.5,
+      5.0
+    ]
+  },
+  "parameters": {
+    "max_beta_shift": 0.5,
+    "min_corr": 0.5,
+    "sample_s": 60,
+    "window_s": 900,
+    "z_threshold": 2.0
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "corr >= min_corr",
+    "beta stable across halves",
+    "|residual z| >= z_threshold"
+  ],
+  "version": "1.0.0"
+}
