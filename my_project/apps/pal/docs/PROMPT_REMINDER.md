@@ -218,3 +218,114 @@
 - **Formula Playground:** اندیکاتورها و ترکیب‌هایشان در Formula Registry قابل استفاده باشند (مثلاً `RSI + MACD + EMA + VWAP`). بدون کد دلخواه کاربر، فقط Formula DSL امن.
 - **فنی:** Non-blocking، بدون اتصال تکراری، UTC، بدون lookahead، بدون repaint، داده‌ی ناموجود صریح، محاسبه‌ی قابل تکرار، تست واحد برای هر اندیکاتور، تست replay تاریخی، گزارش کارایی و کیفیت داده.
 - **قوانین ثابت:** PAPER / SHADOW، بدون سفارش واقعی، بدون اجرای زنده، بدون تغییر مغزها، بدون حذف آزمایش‌ها، بدون migration مخرب، بدون تغییر زیرساخت بدون تأیید.
+
+---
+
+## ۲۱. تعریف پروژه: Relative & Relationship-Based Learning (RRL) و Brain Observatory
+
+**وضعیت:** تعریف ثبت‌شده. **هیچ پیاده‌سازی شروع نشده است.** ابتدا باید (الف) بررسی pipeline فیچر موجود، (ب) تعریف فیچرها و طرح آزمایش، و (ج) طراحی داشبورد و نقشه‌ی منابع داده تأیید شوند.
+
+**قواعد ثابت:** PAPER / SHADOW ONLY. بدون سفارش واقعی و بدون اجرای زنده. مغزهای موجود تغییر، آموزش مجدد، غیرفعال یا جایگزین نمی‌شوند. هیچ مغز دائمی جدیدی ساخته نمی‌شود. تاریخچه، الگوها و آزمایش‌های ضعیف حذف نمی‌شوند.
+
+### بخش الف: Research Proposal — Relative & Relationship-Based Learning
+
+**Objective**
+
+Investigate whether the existing brains' weak performance is partly caused by learning from absolute price values rather than normalized features and relationships between market variables.
+
+This is a research-only experiment. Do not modify, replace, retrain, or disable existing production brains.
+
+**1. Build Three Comparable Experimental Feature Sets**
+
+A. PRICE_BASED — Use the current price-oriented feature representation as the baseline.
+
+B. RATIO_BASED — Build normalized features, including:
+- Percentage returns over multiple horizons
+- Price distance from EMA as a percentage
+- Candle range / ATR
+- Current volume / rolling average volume
+- Current volatility / rolling volatility baseline
+- Relative spread and relative order-book depth
+- Normalized OI and funding changes
+
+C. RELATIONSHIP_BASED — Build features describing relationships between market variables:
+- Price return versus volume change
+- Price return versus OI change
+- Buy pressure versus sell pressure
+- Bid depth versus ask depth
+- Short-term volatility versus long-term volatility
+- BTC returns versus ETH and SOL returns
+- Funding changes versus price and volatility changes
+- Hyperliquid versus Bitunix relative price and order-flow differences
+
+Use ratios, differences, correlations, normalized deviations, and other statistically appropriate representations. Do not force every relationship into a simple division.
+
+**2. Temporal Features** — First differences; rate of change; acceleration; rolling z-scores; rolling median/MAD deviations; persistence and decay; lagged relationships; cross-correlation with strict timestamp controls.
+
+**3. Data Integrity**
+- Use only information available at prediction time.
+- Prevent lookahead and label leakage.
+- Preserve exchange, receive, processing, and snapshot timestamps.
+- Normalize units and sampling intervals.
+- Handle zero denominators and missing values explicitly.
+- Record feature provenance and calculation versions.
+- Do not infer missing data.
+
+**4. Controlled Experiment** — Run A, B, and C under identical symbols, historical periods, training and validation splits, prediction horizons, market regimes, and fee, spread, slippage and funding assumptions. Use chronological walk-forward validation and a final untouched out-of-sample period.
+
+Also test a fourth experimental set:
+
+D. HYBRID_BASED = selected raw, normalized, and relationship features together.
+
+**5. Evaluation** — Measure: prediction accuracy and calibration; precision and recall where applicable; false-positive rate; net simulated PnL after all costs; profit factor; maximum drawdown; stability across market regimes; feature sensitivity; generalization across BTC, ETH and SOL; performance degradation under changing volatility.
+
+Do not select a feature set based on one profitable historical interval.
+
+**6. Feature Ablation** — Remove one group at a time; compare with the complete feature set; detect redundant and highly correlated features; preserve negative and inconclusive results.
+
+**7. Architecture and Safety** — Implement as an independent PAL research experiment. Do not create a new permanent brain. Do not change existing brain behavior or weights. Do not delete historical patterns or experiments. Store immutable experiment versions and complete feature definitions. PAPER / SHADOW ONLY. No real orders or live execution.
+
+**8. Deliverables**
+1. Feature dictionary
+2. Mathematical definitions
+3. Data-quality report
+4. Experiment configuration
+5. A/B/C/D comparison report
+6. Walk-forward and out-of-sample results
+7. Feature ablation report
+8. Limitations and recommendations
+
+**First inspect** the existing feature pipeline and report which features are already normalized. Avoid duplicate features. **Do not begin implementation until the proposed feature definitions and experiment design are approved.**
+
+### بخش ب: ADDENDUM — Brain Performance & Health Dashboard (Brain Observatory)
+
+Add a dedicated Brain Observatory section to the existing dashboard.
+
+**1. Individual Brain Status** — A separate card for every existing brain, including: brain name and ID; current operational status ACTIVE / SHADOW / PAUSED / ERROR; current market regime; current direction or analytical bias; latest signal and timestamp; confidence score; last successful evaluation; data freshness; learning/training status, if applicable; current version and model version.
+
+**2. Performance Metrics Per Brain** — Independently for each brain: total signals; validated signals; win rate with sample count; gross PnL; fees and funding; net simulated PnL; profit factor; maximum drawdown; average favorable movement; average adverse movement; false-positive rate; signal-to-outcome conversion; performance by BTC / ETH / SOL; performance by market regime; performance across prediction horizons.
+
+Do not calculate or display a metric when the sample size is insufficient. Show `NOT_ENOUGH_DATA` instead.
+
+**3. Learning Quality** — Number of training samples; number of finalized labels; pending labels; feature distribution changes; prediction calibration; recent model updates; data-quality problems; possible model drift; learning errors.
+
+Distinguish between a brain that is inactive, a brain that has insufficient data, and a brain that is genuinely underperforming.
+
+**4. Brain Comparison** — Comparison table and historical performance charts. Allow comparison by time period, symbol, market regime, prediction horizon, net performance after costs, signal quality, and stability. Do not rank brains using raw win rate alone.
+
+**5. Brain Interaction & Contribution** — Which brains agree; which disagree; which provide useful confirmation; which generate conflicting signals; whether a brain's contribution improves or reduces the quality of combined decisions. Use timestamped snapshots to reconstruct the exact brain states at each event. **Never use current brain state to reconstruct historical decisions.**
+
+**6. Historical Preservation (STRICT)** — Never delete a brain. Never delete a weak or unprofitable pattern. Preserve all historical metrics and versions. Underperforming brains may be labeled `UNDERPERFORMING` or `CONTEXT_DEPENDENT`. Any pause or quarantine must be reversible and recorded.
+
+**7. Integration with RRL Experiments** — Show experimental A/B/C/D feature-set results separately from existing brain performance. Do not mix experimental results with established brain results. The dashboard must clearly distinguish: existing brain performance; experimental model performance; historical results; shadow results; simulated results.
+
+**8. Implementation** — First inspect the existing dashboard and data architecture. Reuse existing databases and feeds where possible. Do not create duplicate market connections or modify brain behavior. **Provide a design proposal and data-source mapping before implementation.**
+
+### ترتیب اجرای پیشنهادی (منتظر تأیید)
+1. بررسی pipeline فیچر موجود و فهرست فیچرهای نرمال‌شده/تکراری (فقط گزارش).
+2. Feature dictionary، تعاریف ریاضی، و طرح آزمایش A/B/C/D با walk-forward و OOS نهایی.
+3. Data-quality report روی داده‌ی واقعی موجود (بدون داده‌ی ساختگی).
+4. طراحی Brain Observatory و نقشه‌ی منابع داده (بدون پیاده‌سازی).
+5. پس از تأیید: پیاده‌سازی مرحله‌ای، ابتدا فیچرها و تست‌ها، سپس داشبورد.
+
+هیچ‌کدام از این مراحل بدون تأیید کاربر شروع نمی‌شود. ترتیب فازهای spec (بخش ۳) همچنان معتبر است: فاز ۴ (snapshot مغزها) بعد از ارزیابی الگوریتم‌ها.
