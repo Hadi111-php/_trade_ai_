@@ -1,0 +1,164 @@
+{
+  "schema": "pal_data_manifest_v1",
+  "generated_utc": "2027-01-01T18:45:00+00:00",
+  "base": "repository root (paths are relative to it)",
+  "count": 4,
+  "files": [
+    {
+      "file": "bitunix_BTC_2026-08.csv",
+      "path": "data/bitunix_bybit_1m/bitunix_BTC_2026-08.csv",
+      "bytes": 2242824,
+      "sha256": "258700332c7404b6359bfb0f747104da765005b44538fcbf71ad5516a4051349",
+      "timeframe": "1m",
+      "exchange": "bitunix",
+      "symbol": "BTC",
+      "period": "2026-08",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 44640,
+        "unique_timestamps": 44640,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 44640,
+        "first_utc": "2026-08-01T00:00:00+00:00",
+        "last_utc": "2026-08-31T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 1606,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bitunix_BTC_2026-09.csv",
+      "path": "data/bitunix_bybit_1m/bitunix_BTC_2026-09.csv",
+      "bytes": 2169649,
+      "sha256": "85b75d7ec2313c0c7d3eb62c83dbf88e3d15599f7f441994f0fcb8891fc46b6d",
+      "timeframe": "1m",
+      "exchange": "bitunix",
+      "symbol": "BTC",
+      "period": "2026-09",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 43200,
+        "unique_timestamps": 43200,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 43200,
+        "first_utc": "2026-09-01T00:00:00+00:00",
+        "last_utc": "2026-09-30T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 1801,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bitunix_BTC_2026-10.csv",
+      "path": "data/bitunix_bybit_1m/bitunix_BTC_2026-10.csv",
+      "bytes": 2238057,
+      "sha256": "aee1fbf91e20189134bbeab363afb920982898ce83ca6c7232e4cf948242eec6",
+      "timeframe": "1m",
+      "exchange": "bitunix",
+      "symbol": "BTC",
+      "period": "2026-10",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 44640,
+        "unique_timestamps": 44640,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 44640,
+        "first_utc": "2026-10-01T00:00:00+00:00",
+        "last_utc": "2026-10-31T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 2014,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    },
+    {
+      "file": "bitunix_BTC_2026-11.csv",
+      "path": "data/bitunix_bybit_1m/bitunix_BTC_2026-11.csv",
+      "bytes": 2160456,
+      "sha256": "51c736a48c034e39bab7c46f8c3353a36c72423015b022e7a30087bb74cd9ae6",
+      "timeframe": "1m",
+      "exchange": "bitunix",
+      "symbol": "BTC",
+      "period": "2026-11",
+      "quality": {
+        "timestamp_column": "ts",
+        "timestamp_unit_detected": "s",
+        "rows": 43200,
+        "unique_timestamps": 43200,
+        "duplicate_rows": 0,
+        "out_of_order_rows": 0,
+        "aligned_to_minute": 43200,
+        "first_utc": "2026-11-01T00:00:00+00:00",
+        "last_utc": "2026-11-30T23:59:00+00:00",
+        "gap_events": 0,
+        "missing_minutes": 0,
+        "bad_ohlc": 2239,
+        "non_positive_price": 0,
+        "zero_volume_bars": 0,
+        "negative_volume": 0,
+        "non_numeric_cells": 0
+      },
+      "provenance": {
+        "status": "UNVERIFIED",
+        "verified": false,
+        "claimed_source": "repository file; origin not attested",
+        "usable_for": "historical research only; not equivalent to verified exchange data",
+        "needed_for_verification": [
+          "download method (API endpoint or export tool)",
+          "download date and operator",
+          "raw response or export checksum from the source"
+        ]
+      }
+    }
+  ]
+}

@@ -16,7 +16,9 @@
     "experiments": "./experiments",
     "archive": "./archive",
     "formula_registry": "./formulas/registry",
-    "data_manifests": "./manifests"
+    "data_manifests": "./manifests",
+    "experiments_research": "./experiments/formula",
+    "experiments_trades_research": "~/pal-data/experiments/formula"
   },
   "data_sources": {
     "hyperliquid": {
@@ -44,5 +46,33 @@
   },
   "execution": {
     "enabled": false
+  },
+  "cost_model": {
+    "version": "cm_v1",
+    "slippage_bps_per_side": 5,
+    "default_fill": "TAKER",
+    "funding": "UNAVAILABLE",
+    "exchanges": {
+      "bitunix": {
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "tier": "VIP0 futures",
+        "source": "https://www.bitunix.com/service/handling-fee (futures VIP0 0.02%/0.06%; pages dated Sep-Nov 2026)"
+      },
+      "bybit": {
+        "maker_fee": 0.0002,
+        "taker_fee": 0.00055,
+        "tier": "VIP0 USDT perpetual",
+        "source": "https://www.bybit.com/en/help-center/article/Trading-Fee-Structure (VIP0 perp 0.02%/0.055%)"
+      }
+    }
+  },
+  "wallet": {
+    "initial_balance": 10000.0,
+    "position_fraction": 0.1
+  },
+  "research": {
+    "split_fraction": 0.7,
+    "min_trades": 30
   }
 }
