@@ -193,7 +193,7 @@ def _levels(raw: Any) -> list[list[float]] | None:
 class _StreamState:
     # per symbol: trade ids are only unique within one market, not across markets
     last_exchange: dict[str, datetime] = field(default_factory=dict)
-    seen_trades: dict[tuple[str, str], tuple] = field(default_factory=dict)
+    seen_trades: dict[tuple, Any] = field(default_factory=dict)
 
 
 class RawMarketBus:
@@ -268,10 +268,12 @@ class RawMarketBus:
 
         ex_dt, ex_unit, ex_err = normalize_ts(row["exchange_ts"])
         rv_dt, rv_unit, rv_err = normalize_ts(row["recv_ts"])
-        if ex_err:
+        if ex_err == "NULL":
+            # Source gave no exchange time (e.g. Hyperliquid metaAndAssetCtxs). Explicit, not fatal.
+            missing.append("exchange_ts")
+            warnings.append("EXCHANGE_TS_UNAVAILABLE")
+        elif ex_err:
             fatal.append("EXCHANGE_TS_INVALID")
-            if ex_err == "NULL":
-                missing.append("exchange_ts")
         if rv_err:
             fatal.append("RECV_TS_INVALID")
             if rv_err == "NULL":
@@ -304,9 +306,11 @@ class RawMarketBus:
         else:  # context
             payload = self._numeric(row, ["mark_price", "funding_rate", "open_interest"], missing)
 
+        event_time_source = "exchange" if ex_dt else ("received" if rv_dt else None)
         return self._envelope(
             category, table, row, fatal, warnings, missing,
             timestamps={
+                "event_time_source": event_time_source,
                 "exchange": to_iso_utc(ex_dt) if ex_dt else None,
                 "exchange_raw": row["exchange_ts"],
                 "exchange_unit": ex_unit,
@@ -326,33 +330,51 @@ class RawMarketBus:
         size = _num(row["size"])
         if row["price"] is None:
             missing.append("price")
-        if price is None or price <= 0:
-            if row["price"] is not None:
-                fatal.append("INVALID_PRICE")
+        elif price is None or price <= 0:
+            fatal.append("INVALID_PRICE")
         if row["size"] is None:
             missing.append("size")
-        if size is None or size <= 0:
-            if row["size"] is not None:
-                fatal.append("INVALID_SIZE")
+        elif size is None or size <= 0:
+            fatal.append("INVALID_SIZE")
         side = row["side"]
         if side is None:
             missing.append("side")
         elif side not in ("BUY", "SELL"):
             fatal.append("INVALID_SIDE")
-        sequence = None if row["trade_id"] is None else str(row["trade_id"])
-        if sequence is None:
+
+        raw_id = None if row["trade_id"] is None else str(row["trade_id"])
+        if raw_id is None:
             missing.append("trade_id")
-        else:
-            key = (str(row["symbol"]), sequence)
-            fingerprint = (row["exchange_ts"], row["price"], row["size"], row["side"])
+        fingerprint = (row["exchange_ts"], row["price"], row["size"], row["side"])
+        symbol = str(row["symbol"])
+        payload: dict[str, Any] = {"price": price, "size": size, "side": side, "side_raw": row["side_raw"],
+                                   "trade_id": raw_id}
+
+        if row["source"] == "hyperliquid":
+            # Hyperliquid trade_id is the transaction hash; several fills share it.
+            # It is NOT a sequence number. A duplicate is an exact replay of the full fill.
+            payload["tx_hash"] = raw_id
+            sequence = None
+            if raw_id is not None:
+                key = ("fill", symbol, raw_id, fingerprint)
+                if key in state.seen_trades:
+                    fatal.append("DUPLICATE_TRADE_ID")
+                else:
+                    state.seen_trades[key] = True
+            return payload, sequence
+
+        # Other sources: trade_id assumed unique per symbol; same id + different content is flagged.
+        sequence = raw_id
+        if raw_id is not None:
+            key = ("id", symbol, raw_id)
             if key in state.seen_trades:
                 if state.seen_trades[key] == fingerprint:
-                    fatal.append("DUPLICATE_TRADE_ID")  # same trade replayed
+                    fatal.append("DUPLICATE_TRADE_ID")
                 else:
-                    warnings.append("TRADE_ID_REUSED")  # different trade, same id
+                    warnings.append("TRADE_ID_REUSED")
             else:
                 state.seen_trades[key] = fingerprint
-        return {"price": price, "size": size, "side": side, "side_raw": row["side_raw"]}, sequence
+        return payload, sequence
 
     def _book(self, row: sqlite3.Row, fatal: list[str], warnings: list[str],
               missing: list[str]) -> dict[str, Any]:

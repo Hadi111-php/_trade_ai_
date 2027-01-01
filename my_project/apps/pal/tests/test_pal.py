@@ -164,7 +164,8 @@ class BusTests(unittest.TestCase):
         ev = list(RawMarketBus(db).iter_events("hyperliquid", "trades"))[0]
         self.assertEqual(ev["exchange"], "HYPERLIQUID")
         self.assertEqual(ev["data_type"], "trades")
-        self.assertEqual(ev["sequence"], "41")
+        self.assertIsNone(ev["sequence"])  # Hyperliquid trade_id is a tx hash, not a sequence
+        self.assertEqual(ev["payload"]["tx_hash"], "41")
         self.assertEqual(ev["payload"]["side"], "BUY")
         self.assertEqual(ev["payload"]["side_raw"], "B")
         ts = ev["timestamps"]
@@ -191,24 +192,46 @@ class BusTests(unittest.TestCase):
         self.assertIn("trade_id", q4["missing_fields"])
         self.assertIsNone(events[3]["sequence"])
 
-    def test_trade_id_is_scoped_per_symbol_and_replay_vs_reuse(self):
+    def test_hyperliquid_hash_is_not_a_key_only_exact_fill_replay_is_duplicate(self):
         base = dict(source="hyperliquid", contract_symbol="X", recv_ts=1767225600250, side_raw="B")
         db = self._db(raw_trades=[
-            # same id on another symbol: NOT a duplicate
-            dict(id=1, symbol="BTC", exchange_ts=1767225600100, price=100, size=1, side="BUY", trade_id="7", **base),
-            dict(id=2, symbol="ETH", exchange_ts=1767225600200, price=10, size=1, side="SELL", trade_id="7", **base),
-            # exact replay of row 1 on same symbol: DUPLICATE
-            dict(id=3, symbol="BTC", exchange_ts=1767225600100, price=100, size=1, side="BUY", trade_id="7", **base),
-            # same symbol+id but different content: reuse warning, stays valid
-            dict(id=4, symbol="BTC", exchange_ts=1767225600300, price=101, size=2, side="SELL", trade_id="7", **base),
+            dict(id=1, symbol="BTC", exchange_ts=1767225600100, price=100, size=1, side="BUY", trade_id="0xabc", **base),
+            # same tx hash, other fill (different size): valid, not a duplicate
+            dict(id=2, symbol="BTC", exchange_ts=1767225600100, price=100, size=0.5, side="BUY", trade_id="0xabc", **base),
+            # same tx hash on another symbol: valid
+            dict(id=3, symbol="ETH", exchange_ts=1767225600100, price=10, size=1, side="BUY", trade_id="0xabc", **base),
+            # exact replay of row 1: duplicate
+            dict(id=4, symbol="BTC", exchange_ts=1767225600100, price=100, size=1, side="BUY", trade_id="0xabc", **base),
         ])
         ev = list(RawMarketBus(db).iter_events("hyperliquid", "trades"))
+        self.assertTrue(all(e["data_quality"]["valid"] for e in ev[:3]))
+        self.assertEqual(ev[1]["data_quality"]["warnings"], [])
+        self.assertFalse(ev[3]["data_quality"]["valid"])
+        self.assertIn("DUPLICATE_TRADE_ID", ev[3]["data_quality"]["fatal_issues"])
+        self.assertEqual(ev[0]["payload"]["tx_hash"], "0xabc")
+
+    def test_bitunix_trade_id_reuse_is_warning_not_duplicate(self):
+        db = self._db(raw_trades=[
+            dict(id=1, source="bitunix", symbol="BTC", contract_symbol="BTCUSDT", exchange_ts=1767225600000,
+                 recv_ts=1767225600050, price=100, size=1, side="BUY", side_raw="BUY", trade_id="7"),
+            dict(id=2, source="bitunix", symbol="BTC", contract_symbol="BTCUSDT", exchange_ts=1767225600100,
+                 recv_ts=1767225600150, price=101, size=2, side="SELL", side_raw="SELL", trade_id="7"),
+        ])
+        ev = list(RawMarketBus(db).iter_events("bitunix", "trades"))
         self.assertTrue(ev[1]["data_quality"]["valid"])
-        self.assertNotIn("OUT_OF_ORDER", ev[1]["data_quality"]["warnings"])
-        self.assertFalse(ev[2]["data_quality"]["valid"])
-        self.assertIn("DUPLICATE_TRADE_ID", ev[2]["data_quality"]["fatal_issues"])
-        self.assertTrue(ev[3]["data_quality"]["valid"])
-        self.assertIn("TRADE_ID_REUSED", ev[3]["data_quality"]["warnings"])
+        self.assertIn("TRADE_ID_REUSED", ev[1]["data_quality"]["warnings"])
+
+    def test_null_exchange_ts_is_explicit_warning_and_uses_received_time(self):
+        db = self._db(raw_context=[dict(id=1, source="hyperliquid", symbol="BTC", contract_symbol="BTC-PERP",
+                                        exchange_ts=None, recv_ts=1798645147.0889447,
+                                        mark_price=48808.2, funding_rate=1.25e-05, open_interest=53506.7)])
+        ev = list(RawMarketBus(db).iter_events("hyperliquid", "context"))[0]
+        self.assertTrue(ev["data_quality"]["valid"])
+        self.assertIn("EXCHANGE_TS_UNAVAILABLE", ev["data_quality"]["warnings"])
+        self.assertIn("exchange_ts", ev["data_quality"]["missing_fields"])
+        self.assertIsNone(ev["timestamps"]["exchange"])
+        self.assertEqual(ev["timestamps"]["event_time_source"], "received")
+        self.assertIsNotNone(ev["timestamps"]["received"])
 
     def test_crossed_and_malformed_books(self):
         db = self._db(raw_books=[
