@@ -101,4 +101,4 @@ Summary of net results at h=60 (base / hedged, bps): ALG-01 −22.03 / −42.99;
 - **Negative results kept:** SYN-ALG-01, 02, 05, 07 net negative in every arm and horizon; SYN-ALG-06 no signals; SYN-ALG-07@1.1.0 rejected by range; hedge v2 adds cost without gross edge.
 
 ## 9. Commits
-Commits for this audit are listed in the final hand-over message, with hashes from `git log`.
+Branch history: `ccd85d2` (lab baseline), `657f0a3` (offline loader, two-arm evaluation, gate), `2678b2b` (pair results), `2397308` (first pair report), `3100356` (this audit: timing, gaps, latency, cost, reproduction package, full table, deterministic dataset write).
