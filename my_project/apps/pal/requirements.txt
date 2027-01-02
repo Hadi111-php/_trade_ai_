@@ -1,0 +1,3 @@
+# PAL offline research lab: no third-party runtime packages.
+# Needs Python >= 3.10 with the standard sqlite3 module (Termux: pkg install python).
+# Tests use the standard unittest module. Nothing is installed from PyPI.

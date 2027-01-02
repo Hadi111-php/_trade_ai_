@@ -1,0 +1,139 @@
+{
+  "schema": "pal_config_v1",
+  "project": {
+    "name": "PAL",
+    "mode": "RESEARCH_ONLY"
+  },
+  "paths": {
+    "raw_market_db": "~/scalp-live/hyperflow-desk-rebuild/data/raw_market.sqlite3",
+    "brains_db": "~/scalp-live/hyperflow-desk-rebuild/data/brains.sqlite3",
+    "replay_price_db": "~/scalp-live/hyperflow-desk-rebuild/data/replay_price.sqlite3",
+    "rebuild_status": "~/storage/downloads/rebuild-status.txt",
+    "database": "./data/pal.db",
+    "logs": "./logs",
+    "events": "./data/events",
+    "reports": "./reports",
+    "experiments": "./experiments",
+    "archive": "./archive",
+    "formula_registry": "./formulas/registry",
+    "data_manifests": "./manifests",
+    "experiments_research": "./experiments/formula",
+    "experiments_trades_research": "~/pal-data/experiments/formula",
+    "algorithm_registry": "./algorithms/registry",
+    "lab_experiments": "./experiments/lab",
+    "lab_synthetic_data": "./data/lab/synthetic",
+    "lab_reports": "./reports/lab",
+    "lab_offline_data": "./data/lab/offline"
+  },
+  "data_sources": {
+    "hyperliquid": {
+      "enabled": true
+    },
+    "bitunix": {
+      "enabled": true
+    },
+    "bybit": {
+      "enabled": false
+    }
+  },
+  "quality": {
+    "max_receive_delay_ms": 5000
+  },
+  "timestamps": {
+    "unit": "auto",
+    "output": "UTC"
+  },
+  "synthetic_data_allowed": false,
+  "brain_integration": {
+    "enabled": true,
+    "read_only": true,
+    "capture_snapshot_on_event": true
+  },
+  "execution": {
+    "enabled": false
+  },
+  "cost_model": {
+    "version": "cm_v1",
+    "slippage_bps_per_side": 5,
+    "default_fill": "TAKER",
+    "funding": "UNAVAILABLE",
+    "exchanges": {
+      "bitunix": {
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "tier": "VIP0 futures",
+        "source": "https://www.bitunix.com/service/handling-fee (futures VIP0 0.02%/0.06%; pages dated Sep-Nov 2026)"
+      },
+      "bybit": {
+        "maker_fee": 0.0002,
+        "taker_fee": 0.00055,
+        "tier": "VIP0 USDT perpetual",
+        "source": "https://www.bybit.com/en/help-center/article/Trading-Fee-Structure (VIP0 perp 0.02%/0.055%)"
+      }
+    }
+  },
+  "wallet": {
+    "initial_balance": 10000.0,
+    "position_fraction": 0.1
+  },
+  "research": {
+    "split_fraction": 0.7,
+    "min_trades": 30
+  },
+  "lab": {
+    "real_data_enabled": true,
+    "decision_step_ms": 1000,
+    "min_trades": 30,
+    "bootstrap_resamples": 1000,
+    "bootstrap_seed": 17,
+    "causal_cut_fractions": [
+      0.35,
+      0.7
+    ],
+    "venue_fee_map": {
+      "VENUE_A": "bitunix",
+      "VENUE_B": "bybit",
+      "VENUE_C": "bitunix",
+      "bitunix": "bitunix",
+      "bybit": "bybit"
+    },
+    "venue_fee_map_note": "VENUE_* keys are SYNTHETIC fixture names mapped to real fee schedules only for cost arithmetic. Not market venues.",
+    "roles_synthetic": {
+      "A": {
+        "venue": "VENUE_A",
+        "symbol": "SYN"
+      },
+      "B": {
+        "venue": "VENUE_B",
+        "symbol": "SYN"
+      },
+      "C": {
+        "venue": "VENUE_C",
+        "symbol": "SYN"
+      }
+    },
+    "real_data_meaning": "REAL datasets may be READ from offline historical files listed in offline_manifests (read-only, sha256-verified). offline_data_root must contain data/bitunix_bybit_1m/*.csv. It does NOT enable online feeds or live execution.",
+    "online_feeds_enabled": false,
+    "live_execution_enabled": false,
+    "offline_data_root": "~/futures-scalp-pal/offline_source",
+    "offline_manifests": [
+      "./manifests/bitunix_btc_1m_manifest.json",
+      "./manifests/bybit_1m_manifest.json"
+    ],
+    "offline_resolution_ms": 60000,
+    "roles_offline": {
+      "A": {
+        "venue": "bitunix",
+        "symbol": "BTC"
+      },
+      "B": {
+        "venue": "bybit",
+        "symbol": "BTC"
+      }
+    },
+    "hypotheses": {
+      "HYP-HEDGE-01": "Hedged (opposite equal-notional leg) evaluation of pair signals differs from base single-leg evaluation under identical signals, costs, and fills. Independent research hypothesis: both arms are recorded, neither is the default rule."
+    }
+  },
+  "_local_example_note": "Copy to config/local.json (install_termux.sh does this). Edit paths here; never put API keys in this file. online_feeds_enabled and live_execution_enabled must stay false."
+}
