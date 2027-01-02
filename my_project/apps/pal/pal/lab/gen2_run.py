@@ -276,6 +276,60 @@ def execute_plan(plan: dict[str, Any], *, reg: AlgorithmRegistry, dataset_path: 
     return summary
 
 
+
+def execute_dev(plan: dict[str, Any], *, reg: AlgorithmRegistry, dataset_path: Path,
+                lab_cfg: dict[str, Any], cost_model: dict[str, Any], out_dir: Path,
+                impl: dict[str, type]) -> dict[str, Any]:
+    """DEVELOPMENT-ONLY run on train and validation. Never reads the plan's test (holdout) period.
+
+    Results are labelled DEVELOPMENT_ONLY_NOT_HOLDOUT and carry no holdout claim. The plan must not
+    contain a 'test' period. Write-once per algorithm.
+    """
+    from .holdout_guard import assert_dev_only
+    if "test" in plan.get("periods", {}):
+        raise ValueError("development plan must not define a test period")
+    if plan.get("label") != "DEVELOPMENT_ONLY_NOT_HOLDOUT":
+        raise ValueError("development plan must carry label DEVELOPMENT_ONLY_NOT_HOLDOUT")
+    for name in plan["periods"]:
+        assert_dev_only("dev run", name)
+    ds = Dataset.from_file(dataset_path)
+    res = ds.meta.get("resolution_ms", plan["dataset"]["resolution_ms"])
+    grid = decision_grid(ds, int(res))
+    roles = _roles(plan)
+    min_h_s = max(1, int(res) // MS)
+    periods = {k: (_iso_ms(v[0]), _iso_ms(v[1])) for k, v in plan["periods"].items()}
+    purge_ms = int(plan["purge_s"]) * MS
+    embargo_ms = int(plan["embargo_s"]) * MS
+    sel_h = int(plan["selection"]["horizon_s"])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    results = []
+    for entry in plan["algorithms"]:
+        rec = reg.load(entry["algorithm_id"], entry["version"])
+        alg_cls = impl[rec["implementation"]]
+        params = check_params(rec, {**rec["parameters"], **_combos(entry["param_grid"])[0]})
+        per_period = {}
+        for name in ("train", "validation"):
+            s_, e_ = periods[name]
+            g = decision_times(grid, s_, e_, horizon_ms=max(builtin.HORIZONS) * MS, purge_ms=purge_ms,
+                               embargo_ms=embargo_ms, first_period=(name == "train"))
+            out = run(alg_cls(), rec, ds, params, g, roles)
+            ev = evaluate(ds, out["signals"], cost_model=cost_model, venue_fee_map=lab_cfg["venue_fee_map"],
+                          boot_n=int(lab_cfg["bootstrap_resamples"]), seed=int(lab_cfg["bootstrap_seed"]),
+                          min_horizon_s=min_h_s)
+            per_period[name] = {"status": out["status"], "signals": len(out["signals"]),
+                                "metrics_base_sel_h": _metrics_at(ev, "base", sel_h)}
+        doc = {"label": "DEVELOPMENT_ONLY_NOT_HOLDOUT", "plan_id": plan["plan_id"],
+               "algorithm": f"{rec['algorithm_id']}@{rec['version']}", "content_sha256": rec["content_sha256"],
+               "parameters": params, "periods": per_period,
+               "note": "Development evidence only. Not a holdout result. The November holdout was not read."}
+        path = out_dir / f"{rec['algorithm_id']}@{rec['version']}.dev.json"
+        if path.exists():
+            raise FileExistsError(f"{path} exists; write-once")
+        path.write_text(json.dumps(doc, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8")
+        results.append({"algorithm": doc["algorithm"], "file": path.name})
+    return {"plan_id": plan["plan_id"], "label": "DEVELOPMENT_ONLY_NOT_HOLDOUT", "results": results}
+
+
 def check_plan(plan: dict[str, Any], reg: AlgorithmRegistry, dataset_path: Path) -> dict[str, Any]:
     """Non-executing check. Reads the dataset file hash only, never its rows."""
     errs = validate_plan(plan, reg)

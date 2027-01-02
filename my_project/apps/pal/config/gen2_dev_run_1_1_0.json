@@ -1,0 +1,108 @@
+{
+  "algorithms": [
+    {
+      "algorithm_id": "ALG-G2-05",
+      "param_grid": {
+        "min_samples": [
+          60
+        ],
+        "sample_s": [
+          60
+        ],
+        "window_s": [
+          3600
+        ],
+        "z_threshold": [
+          2.0
+        ]
+      },
+      "version": "1.1.0"
+    },
+    {
+      "algorithm_id": "ALG-G2-07",
+      "param_grid": {
+        "cusum_h": [
+          5.0
+        ],
+        "halflife_s": [
+          600
+        ],
+        "min_segment": [
+          30
+        ],
+        "sample_s": [
+          60
+        ],
+        "window_s": [
+          3600
+        ],
+        "z_threshold": [
+          2.0
+        ]
+      },
+      "version": "1.1.0"
+    }
+  ],
+  "baselines": [],
+  "costs": "lab cost_model from config/pal.json unchanged; funding not modeled",
+  "dataset": {
+    "file_sha256": "30ec179c1ca6417c80239425f35e6936c292bd25781503da6483f13134dd0dfc",
+    "note": "REAL offline data; provenance of manifests UNVERIFIED (integrity checked only)",
+    "path": "offline_btc_bitunix_bybit_2026_08_11.json.gz",
+    "resolution_ms": 60000,
+    "roles": {
+      "A": {
+        "symbol": "BTC",
+        "venue": "bitunix"
+      },
+      "B": {
+        "symbol": "BTC",
+        "venue": "bybit"
+      }
+    }
+  },
+  "embargo_s": 900,
+  "execution": {
+    "historical_run": "NOT_EXECUTED_UNTIL_LAUNCHED",
+    "live": false,
+    "online": false
+  },
+  "frozen_before_results": true,
+  "frozen_on": "2026-12-30",
+  "holdout_policy": "no test key: the November holdout is not referenced by this plan",
+  "hyperliquid": "not a PAL source; not used",
+  "label": "DEVELOPMENT_ONLY_NOT_HOLDOUT",
+  "multiple_testing": {
+    "declared_trials": 2,
+    "note": "dev only"
+  },
+  "not_testable": [
+    {
+      "algorithm_id": "SYN-ALG-03",
+      "reason": "three-venue (role C missing); NOT_TESTABLE_YET until a valid third source is approved"
+    },
+    {
+      "algorithm_id": "SYN-ALG-04",
+      "reason": "three-venue (role C missing); NOT_TESTABLE_YET until a valid third source is approved"
+    }
+  ],
+  "periods": {
+    "train": [
+      "2026-08-01T00:00:00Z",
+      "2026-10-01T00:00:00Z"
+    ],
+    "validation": [
+      "2026-10-01T00:00:00Z",
+      "2026-11-01T00:00:00Z"
+    ]
+  },
+  "plan_id": "GEN2-DEV-2026-12-30-01",
+  "plan_version": "gen2_plan_v1",
+  "purge_s": 900,
+  "scope": "DEVELOPMENT ONLY. Corrected versions ALG-G2-05@1.1.0 and ALG-G2-07@1.1.0 evaluated on train and validation (2026-08-01..2026-11-01). The November holdout is consumed (docs/repro/holdout_ledger.json) and is NOT read. Results are development evidence only, never a holdout result. Offline historical Bitunix and Bybit BTC 1m, read-only.",
+  "selection": {
+    "horizon_s": 60,
+    "min_trades": 30,
+    "rule": "Each algorithm has ONE preregistered parameter set (no grid search, nothing to select). Train and validation are not used for selection in this plan. Only the untouched test period is evaluated, once, with a causal check."
+  }
+}

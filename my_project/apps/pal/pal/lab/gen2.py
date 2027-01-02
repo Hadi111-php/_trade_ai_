@@ -575,8 +575,31 @@ def gen2_ids() -> list[str]:
     return [k for k in SPECS if k.startswith("ALG-G2-")]
 
 
+# Corrected versions. 1.0.0 stays registered unchanged (negative/NOT_TESTED evidence is never removed).
+# 1.1.0 changes ONLY the window so that the algorithm's own decision gate can be reached at the
+# registered sample spacing. Thresholds, tests and signal rules are unchanged. Development data only.
+#   ALG-G2-05: n = window/sample + 1 must be >= min_samples (1.0.0: 31 < 60 -> never decides)
+#   ALG-G2-07: current model version must have >= min_segment points (1.0.0: 16 < 30 -> never usable)
+VERSION_OVERRIDES: dict[str, dict[str, dict[str, Any]]] = {
+    "1.1.0": {
+        "ALG-G2-05": {"window_s": 3600},  # n = 61 >= 60
+        "ALG-G2-07": {"window_s": 3600},  # 61 points available; min_segment 30 reachable
+    },
+}
+# Versions whose parameter set is known to make decisions impossible (recorded, never deleted).
+KNOWN_NO_DECISION: dict[str, dict[str, str]] = {
+    "1.0.0": {
+        "ALG-G2-05": "window 1800s gives 31 points < min_samples 60: decide() returns None always",
+        "ALG-G2-07": "window 900s gives 16 points < min_segment 30: usable is always False",
+    },
+}
+
+
 def build_record(algorithm_id: str, version: str = GEN2_VERSION) -> dict[str, Any]:
     spec = copy.deepcopy(SPECS[algorithm_id])  # never share mutable defaults
+    spec["params"].update(VERSION_OVERRIDES.get(version, {}).get(algorithm_id, {}))
+    if algorithm_id in ("ALG-G2-05", "ALG-G2-07") and version != GEN2_VERSION:
+        spec["notes"] = spec["notes"] + f" Version {version}: window corrected (see VERSION_OVERRIDES)."
     return {
         "algorithm_id": algorithm_id,
         "name": spec["name"],
@@ -594,6 +617,16 @@ def build_record(algorithm_id: str, version: str = GEN2_VERSION) -> dict[str, An
         "implementation": spec["cls"].implementation_id,
         "notes": spec["notes"],
     }
+
+
+def versioned_records() -> list[dict[str, Any]]:
+    """Every registrable record: the base version for all algorithms, plus only the algorithms whose
+    version is overridden. Unchanged algorithms are not re-registered under a new version number."""
+    out = list(all_records(GEN2_VERSION))
+    for version, overrides in VERSION_OVERRIDES.items():
+        for aid in overrides:
+            out.append(build_record(aid, version))
+    return out
 
 
 def all_records(version: str = GEN2_VERSION) -> list[dict[str, Any]]:

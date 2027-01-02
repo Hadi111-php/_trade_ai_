@@ -1,0 +1,68 @@
+{
+  "dataset_file_sha256": "30ec179c1ca6417c80239425f35e6936c292bd25781503da6483f13134dd0dfc",
+  "holdout_read": false,
+  "label": "DEVELOPMENT_ONLY_NOT_HOLDOUT",
+  "note": "Development evidence for corrected ALG-G2-05@1.1.0 and ALG-G2-07@1.1.0 only. Not a holdout result; the November holdout is consumed and was not read.",
+  "periods_used": [
+    "train",
+    "validation"
+  ],
+  "plan_file_sha256": "b8c78de661ee06ffab87767465bb6a00f1140b59400a59dc371cf330c2416f81",
+  "plan_id": "GEN2-DEV-2026-12-30-01",
+  "record_files": [
+    {
+      "file": "ALG-G2-05@1.1.0.dev.json",
+      "record_sha256": "b12450f2da2e0dad3ded0e830eee16dd1e30d1173b42e45df893a176da5a8892"
+    },
+    {
+      "file": "ALG-G2-07@1.1.0.dev.json",
+      "record_sha256": "c21622bb9506b8f7f5b20acb2038964656f42c9647f9f94a6f643739fe6d8b45"
+    }
+  ],
+  "rows": [
+    {
+      "algorithm": "ALG-G2-05@1.1.0",
+      "gross_mean_bps": -0.0022975816063322777,
+      "horizon_s": 60,
+      "n": 1649,
+      "net_mean_bps": -22.00229758160634,
+      "period": "train",
+      "signals": 10674,
+      "status": "OK",
+      "t_stat_overlap_overstated": -137.8266085808681
+    },
+    {
+      "algorithm": "ALG-G2-05@1.1.0",
+      "gross_mean_bps": 0.02894642685681257,
+      "horizon_s": 60,
+      "n": 916,
+      "net_mean_bps": -21.971053573143177,
+      "period": "validation",
+      "signals": 5862,
+      "status": "OK",
+      "t_stat_overlap_overstated": -141.53577152406837
+    },
+    {
+      "algorithm": "ALG-G2-07@1.1.0",
+      "gross_mean_bps": -0.15787868753245282,
+      "horizon_s": 60,
+      "n": 1310,
+      "net_mean_bps": -22.15787868753245,
+      "period": "train",
+      "signals": 8322,
+      "status": "OK",
+      "t_stat_overlap_overstated": -167.89093493283067
+    },
+    {
+      "algorithm": "ALG-G2-07@1.1.0",
+      "gross_mean_bps": 0.14755566337585443,
+      "horizon_s": 60,
+      "n": 686,
+      "net_mean_bps": -21.85244433662415,
+      "period": "validation",
+      "signals": 4326,
+      "status": "OK",
+      "t_stat_overlap_overstated": -128.21862440574932
+    }
+  ]
+}

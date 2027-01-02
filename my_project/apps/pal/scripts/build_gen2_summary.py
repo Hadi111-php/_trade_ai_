@@ -125,10 +125,40 @@ def write_md(path: Path, s: dict, plan: dict) -> None:
         lines.append(f"| {r['algorithm']} | {r['arm']} | {r['horizon_s']} | {r['status']} | {_f(r['n'],0)} | "
                      f"{_f(r['net_mean_bps'])} | {_f(r['gross_mean_bps'])} | {_f(r['cost_mean_bps'])} | {_f(r['t_stat'])} | "
                      f"{_f(r['p_holm'],4)} | {ci} | {_f(pct,1)} | {r['causal'] or '-'} |")
-    lines += ["", "Status NOT_TESTABLE_YET: horizon shorter than the 60 s bar resolution. Status NO_SIGNALS: zero signals on the test period at the preregistered settings. For ALG-G2-05 and ALG-G2-07 this is a parameter conflict (no decisions possible; NOT_TESTED), not a negative result. See docs/GEN2_REPORT.md section 4.",
+    lines += ["", "## Same-horizon comparison against the null baseline (BASELINE-NULL-01, same arm, same horizon)", "",
+              "Each candidate is compared with the random-side null at the SAME horizon and arm, on the same test interval and costs.",
+              "Difference = candidate net mean minus null net mean, in bps. A candidate that does not beat the null after costs is not a relationship finding.",
+              "", "| algorithm | arm | h (s) | candidate net (bps) | null net (bps) | difference (bps) | candidate n | null n |",
+              "|---|---|---|---|---|---|---|---|"]
+    null = {(r["arm"], r["horizon_s"]): r for r in s["rows"] if r["algorithm"].startswith("BASELINE-NULL-01")}
+    for r in s["rows"]:
+        if r["algorithm"].startswith("BASELINE-NULL-01") or r["status"] != "OK":
+            continue
+        nb = null.get((r["arm"], r["horizon_s"]))
+        if not nb or nb["status"] != "OK" or r["net_mean_bps"] is None:
+            continue
+        diff = r["net_mean_bps"] - nb["net_mean_bps"]
+        lines.append(f"| {r['algorithm']} | {r['arm']} | {r['horizon_s']} | {_f(r['net_mean_bps'])} | {_f(nb['net_mean_bps'])} | "
+                     f"{diff:+.2f} | {_f(r['n'],0)} | {_f(nb['n'],0)} |")
+    lines += ["", "Caveat on t-statistics: decisions are sampled at the bar resolution while each holding period spans the full horizon, so "
+              "consecutive decisions overlap and are NOT independent. Reported t-statistics and p_holm are therefore overstated. Conclusions "
+              "rely on the net sign, the CI and the same-horizon null comparison, not on t alone.",
+              "", "Status NOT_TESTABLE_YET: horizon shorter than the 60 s bar resolution. Status NO_SIGNALS: zero signals on the test period at the preregistered settings. For ALG-G2-05 and ALG-G2-07 this is a parameter conflict (no decisions possible; NOT_TESTED), not a negative result. See docs/GEN2_REPORT.md section 4.",
               "Record files (sha256) are in gen2_summary.json; full records with trades stay in experiments/lab/gen2 (git-ignored)."]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def render_from_summary(summary_path: Path = ROOT / "docs" / "repro" / "gen2" / "gen2_summary.json") -> Path:
+    """Rebuild gen2_results.md from the COMMITTED summary only (no experiments/ directory needed)."""
+    s = json.loads(summary_path.read_text(encoding="utf-8"))
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
+    out = summary_path.with_name("gen2_results.md")
+    write_md(out, s, plan)
+    return out
+
+
 if __name__ == "__main__":
+    if "--from-summary" in sys.argv:
+        print(f"rendered {render_from_summary()}")
+        raise SystemExit(0)
     raise SystemExit(main())

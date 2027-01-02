@@ -1,0 +1,81 @@
+{
+  "algorithm_id": "ALG-G2-07",
+  "content_sha256": "55b25bcbe37dcbfdfa70957a0feec5abb9d48c9e3441587009e0b3fbe3beb891",
+  "evaluation_horizons_s": [
+    10,
+    30,
+    60,
+    180,
+    300,
+    900
+  ],
+  "family": "adaptive",
+  "formula": "exponentially weighted OLS ln pA on ln pB with half-life; one-step residuals; CUSUM on standardized residuals resets the model and starts a new version when S+ or S- > cusum_h; trade z_t of current version if its points >= min_segment",
+  "implementation": "AdaptiveRelationship",
+  "input_variables": [
+    "pA",
+    "pB",
+    "window"
+  ],
+  "invalidation_conditions": [
+    "singular weighted fit",
+    "zero residual std",
+    "missing price"
+  ],
+  "name": "Adaptive relationship with CUSUM model versioning",
+  "notes": "Generation 2. Model history (versions, start/end times, coefficients, break scores) is available through AdaptiveRelationship.model_history(). Version 1.1.0: window corrected (see VERSION_OVERRIDES).",
+  "output_schema": {
+    "decision_ts_ms": "ms",
+    "hedge_symbol": "str",
+    "hedge_venue": "str",
+    "horizon_s": "int",
+    "reason": "str",
+    "score": "float",
+    "side": "enum:LONG|SHORT",
+    "symbol": "str",
+    "venue": "str"
+  },
+  "parameter_ranges": {
+    "cusum_h": [
+      2.0,
+      10.0
+    ],
+    "halflife_s": [
+      10,
+      7200
+    ],
+    "min_segment": [
+      10,
+      600
+    ],
+    "sample_s": [
+      1,
+      900
+    ],
+    "window_s": [
+      60,
+      7200
+    ],
+    "z_threshold": [
+      0.5,
+      5.0
+    ]
+  },
+  "parameters": {
+    "cusum_h": 5.0,
+    "halflife_s": 600,
+    "min_segment": 30,
+    "sample_s": 60,
+    "window_s": 3600,
+    "z_threshold": 2.0
+  },
+  "required_sources": [
+    "bitunix",
+    "bybit"
+  ],
+  "signal_conditions": [
+    "current model version has min_segment points",
+    "|z| >= z_threshold"
+  ],
+  "version": "1.1.0"
+}

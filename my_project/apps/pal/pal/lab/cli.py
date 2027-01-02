@@ -328,7 +328,7 @@ def _cmd_gen2(cfg, args) -> int:
     data = Path(_paths(cfg)["lab_offline_data"]) / Path(plan["dataset"]["path"]).name
     if args.action == "register":
         out = []
-        for rec in gen2.all_records():
+        for rec in gen2.versioned_records():
             try:
                 path = reg.register(rec)
                 out.append({"algorithm": rec["algorithm_id"], "registered": str(path)})
@@ -340,6 +340,16 @@ def _cmd_gen2(cfg, args) -> int:
         rep = gen2_run.check_plan(plan, reg, data)
         _print(rep)
         return 0 if not rep["plan_errors"] else 1
+    if args.action == "dev":
+        if not args.execute:
+            print(json.dumps({"dev": "REFUSED", "reason": "pass --execute to read offline historical data (train, validation only)"}))
+            return 2
+        lab = lab_settings(cfg)
+        res = gen2_run.execute_dev(plan, reg=reg, dataset_path=data, lab_cfg=lab, cost_model=_cost(cfg),
+                                   out_dir=Path(_paths(cfg)["lab_experiments"]) / "gen2_dev" / plan["plan_id"],
+                                   impl=_catalog())
+        _print(res)
+        return 0
     if args.action == "run":
         if not args.execute:
             print(json.dumps({"run": "REFUSED", "reason": "pass --execute to read offline historical data"}))
@@ -396,7 +406,7 @@ def main(cfg: dict[str, Any], argv: list[str]) -> int:
     rpl.add_argument("--duration-s", type=int, default=3600)
     rpl.add_argument("--params", default=None)
     g2 = sub.add_parser("gen2", help="Generation 2: register, check, or run the preregistered plan")
-    g2.add_argument("action", choices=["register", "check", "run"])
+    g2.add_argument("action", choices=["register", "check", "run", "dev"])
     g2.add_argument("--plan", default=GEN2_PLAN)
     g2.add_argument("--execute", action="store_true", help="required for run: reads offline historical data")
     d = sub.add_parser("demo")
