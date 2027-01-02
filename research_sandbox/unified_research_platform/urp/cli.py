@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import pathlib
 import sys
 
 from .config import HF_SNAPSHOT, OFFLINE_DATA_ROOT, PAL_ROOT, RUNTIME_ROOT
@@ -88,6 +89,47 @@ def cmd_index(_args) -> int:
     return 0
 
 
+def _json(obj) -> int:
+    print(json.dumps(obj, ensure_ascii=False, indent=2, default=str))
+    return 0
+
+
+def cmd_sources(_args) -> int:
+    from .lab.sources import inventory as src_inv
+    return _json(src_inv())
+
+
+def cmd_pal_run(_args) -> int:
+    from .lab.runner import run_pal
+    return _json(run_pal())
+
+
+def cmd_formula_register(args) -> int:
+    from .lab.pal_suite import register_formula
+    doc = json.loads(pathlib.Path(args.file).read_text(encoding="utf-8"))
+    return _json(register_formula(doc))
+
+
+def cmd_formula_eval(args) -> int:
+    from .lab.pal_suite import evaluate_formula, register_formula, record
+    doc = json.loads(pathlib.Path(args.file).read_text(encoding="utf-8"))
+    info = register_formula(doc)
+    ev = evaluate_formula(doc, args.venue)
+    eid = record("pal_formula_evaluation", f"{doc['formula_id']}@{doc['version']} on {args.venue} BTC",
+                 {"formula_sha256": info["sha256"], "venue": args.venue}, {"source": f"bybit_btc_1m" if args.venue == "bybit" else "bitunix_btc_1m"}, ev, "OK")
+    return _json({"experiment_id": eid, "result": ev})
+
+
+def cmd_hf_report(_args) -> int:
+    from .lab.runner import run_hf
+    return _json(run_hf())
+
+
+def cmd_cross_run(_args) -> int:
+    from .lab.runner import run_cross
+    return _json(run_cross())
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="urp", description="Unified Research Platform (offline, read-only)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -101,6 +143,17 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(fn=cmd_serve)
     sub.add_parser("status", help="registry counts and paths").set_defaults(fn=cmd_status)
     sub.add_parser("index", help="write runtime/experiment_index.json with registry hashes").set_defaults(fn=cmd_index)
+    sub.add_parser("sources", help="source inventory: integrity, provenance, coverage").set_defaults(fn=cmd_sources)
+    sub.add_parser("pal-run", help="full PAL suite (discovery, pump/dump, anomaly, ratio, example formulas)").set_defaults(fn=cmd_pal_run)
+    fr = sub.add_parser("formula-register", help="validate and register a formula JSON (PAL engine)")
+    fr.add_argument("file")
+    fr.set_defaults(fn=cmd_formula_register)
+    fe = sub.add_parser("formula-eval", help="register and evaluate a formula JSON on Bybit or Bitunix BTC 1m")
+    fe.add_argument("file")
+    fe.add_argument("--venue", choices=["bybit", "bitunix"], default="bybit")
+    fe.set_defaults(fn=cmd_formula_eval)
+    sub.add_parser("hf-report", help="HyperFlow brain replay report (read-only) into the hyperflow registry").set_defaults(fn=cmd_hf_report)
+    sub.add_parser("cross-run", help="three-market exploratory research into the cross registry").set_defaults(fn=cmd_cross_run)
     return p
 
 

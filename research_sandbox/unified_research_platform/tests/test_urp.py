@@ -213,8 +213,8 @@ class TestDashboard(unittest.TestCase):
 
     def test_hyperflow_page_states_observer_only(self):
         _, body = self._get("/hyperflow")
-        self.assertIn("No brain learning runs here", body)
-        for b in ("V1", "V2", "ENS", "B3", "B4", "Brain_C"):
+        self.assertIn("never trains, merges, or writes a brain", body)
+        for b in ("Brain1_FlowBrain", "Brain2_V2", "Brain3_B3", "Brain4_Meta"):
             self.assertIn(f"<td>{b}</td>", body)
 
 
