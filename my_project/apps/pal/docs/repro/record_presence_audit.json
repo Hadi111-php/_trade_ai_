@@ -1,0 +1,165 @@
+{
+  "audit": "record_presence_v1",
+  "checked_on": "2026-12-30",
+  "counts": {
+    "MISSING": 21,
+    "PRESENT_HASH_MATCH": 2
+  },
+  "items": [
+    {
+      "expected_path": "experiments/lab/EXP-1355694f9a284c01.json",
+      "id": "EXP-1355694f9a284c01",
+      "pointer": "docs/repro/offline_pair_manifest.json",
+      "status": "MISSING"
+    },
+    {
+      "expected_path": "experiments/lab/EXP-22fed2a43b844d01.json",
+      "id": "EXP-22fed2a43b844d01",
+      "pointer": "docs/repro/offline_pair_manifest.json",
+      "status": "MISSING"
+    },
+    {
+      "expected_path": "experiments/lab/EXP-89e89e7f8800449a.json",
+      "id": "EXP-89e89e7f8800449a",
+      "pointer": "docs/repro/offline_pair_manifest.json",
+      "status": "MISSING"
+    },
+    {
+      "expected_path": "experiments/lab/EXP-9c1bfbbd5ac64998.json",
+      "id": "EXP-9c1bfbbd5ac64998",
+      "pointer": "docs/repro/offline_pair_manifest.json",
+      "status": "MISSING"
+    },
+    {
+      "expected_path": "experiments/lab/EXP-b0fb75620baa4855.json",
+      "id": "EXP-b0fb75620baa4855",
+      "pointer": "docs/repro/offline_pair_manifest.json",
+      "status": "MISSING"
+    },
+    {
+      "expected_path": "experiments/lab/EXP-bd9f5fca9a284fa7.json",
+      "id": "EXP-bd9f5fca9a284fa7",
+      "pointer": "docs/repro/offline_pair_manifest.json",
+      "status": "MISSING"
+    },
+    {
+      "expected_path": "experiments/lab/EXP-f086eb76cb894c7e.json",
+      "id": "EXP-f086eb76cb894c7e",
+      "pointer": "docs/repro/offline_pair_manifest.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "bac5cb1ebd60be2472b14973685a68527eb211b3eee0e05f6506ba9e63d83ae5",
+      "expected_path": "experiments/lab/gen2/GEN2-PLAN-2026-12-30-01/ALG-G2-01@1.0.0.json",
+      "id": "ALG-G2-01@1.0.0.json",
+      "pointer": "docs/repro/gen2/gen2_summary.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "ef4c843ed42ed983f96b70554c20d93ddd146192c46234ecbcac14552e294706",
+      "expected_path": "experiments/lab/gen2/GEN2-PLAN-2026-12-30-01/ALG-G2-02@1.0.0.json",
+      "id": "ALG-G2-02@1.0.0.json",
+      "pointer": "docs/repro/gen2/gen2_summary.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "b7b3d53dc363bc99e1bdc13c0779efdaa671e1eb936e8fd2fcb059c2773462fc",
+      "expected_path": "experiments/lab/gen2/GEN2-PLAN-2026-12-30-01/ALG-G2-03@1.0.0.json",
+      "id": "ALG-G2-03@1.0.0.json",
+      "pointer": "docs/repro/gen2/gen2_summary.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "460d7a779b999a540ab6500049ad900078a8740f9e118081e7bc3a313c8a8ca9",
+      "expected_path": "experiments/lab/gen2/GEN2-PLAN-2026-12-30-01/ALG-G2-04@1.0.0.json",
+      "id": "ALG-G2-04@1.0.0.json",
+      "pointer": "docs/repro/gen2/gen2_summary.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "ad860f6a569e9eda15ab2acc6394dad4354df8d24055e190da532b4aed0f6bce",
+      "expected_path": "experiments/lab/gen2/GEN2-PLAN-2026-12-30-01/ALG-G2-05@1.0.0.json",
+      "id": "ALG-G2-05@1.0.0.json",
+      "pointer": "docs/repro/gen2/gen2_summary.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "34da6ec588aa9029fbdf2d06d49c2c13b7e4c34a437b396f24dc8b11af6aae51",
+      "expected_path": "experiments/lab/gen2/GEN2-PLAN-2026-12-30-01/ALG-G2-06@1.0.0.json",
+      "id": "ALG-G2-06@1.0.0.json",
+      "pointer": "docs/repro/gen2/gen2_summary.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "ce7d048f3e88d9688152371faea7dd7a72a11aaf718c785e1a453e370e1b2400",
+      "expected_path": "experiments/lab/gen2/GEN2-PLAN-2026-12-30-01/ALG-G2-07@1.0.0.json",
+      "id": "ALG-G2-07@1.0.0.json",
+      "pointer": "docs/repro/gen2/gen2_summary.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "65c39edd69587ffdfa568aa6020d55429d83abc8d581afa0d3b766acc0887792",
+      "expected_path": "experiments/lab/gen2/GEN2-PLAN-2026-12-30-01/ALG-G2-08@1.0.0.json",
+      "id": "ALG-G2-08@1.0.0.json",
+      "pointer": "docs/repro/gen2/gen2_summary.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "603a023a206a8761d5650bfd05836a6ffb929d62f8e56db404a3d71ac7f2e3ee",
+      "expected_path": "experiments/lab/gen2/GEN2-PLAN-2026-12-30-01/BASELINE-NULL-01@1.0.0.json",
+      "id": "BASELINE-NULL-01@1.0.0.json",
+      "pointer": "docs/repro/gen2/gen2_summary.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "1227189a62f274a974cb939751f8b8ff9f3c3b2aad3a7ddf815944ba66d42e2d",
+      "expected_path": "experiments/lab/gen2/GEN2-PLAN-2026-12-30-01/SYN-ALG-01@1.1.0.json",
+      "id": "SYN-ALG-01@1.1.0.json",
+      "pointer": "docs/repro/gen2/gen2_summary.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "471963cad200ee36c48a737f1cbb4897775587e6bcb8ba13836199be9dc2d13e",
+      "expected_path": "experiments/lab/gen2/GEN2-PLAN-2026-12-30-01/SYN-ALG-02@1.1.0.json",
+      "id": "SYN-ALG-02@1.1.0.json",
+      "pointer": "docs/repro/gen2/gen2_summary.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "381434237f8d9d6f9095a84381a08637d53aee4802c3a0f6bfefa218e388d526",
+      "expected_path": "experiments/lab/gen2/GEN2-PLAN-2026-12-30-01/SYN-ALG-05@1.1.0.json",
+      "id": "SYN-ALG-05@1.1.0.json",
+      "pointer": "docs/repro/gen2/gen2_summary.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "9fa4a474d910c3d1d8126d6a04aa42dba9a76203a70913498882e29406b7dbf2",
+      "expected_path": "experiments/lab/gen2/GEN2-PLAN-2026-12-30-01/SYN-ALG-06@1.1.0.json",
+      "id": "SYN-ALG-06@1.1.0.json",
+      "pointer": "docs/repro/gen2/gen2_summary.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "10a5ce19b07370354643888cce522433a23bd54bc2d8b8e11bde184ec55fa442",
+      "expected_path": "experiments/lab/gen2/GEN2-PLAN-2026-12-30-01/SYN-ALG-07@1.2.0.json",
+      "id": "SYN-ALG-07@1.2.0.json",
+      "pointer": "docs/repro/gen2/gen2_summary.json",
+      "status": "MISSING"
+    },
+    {
+      "committed_sha256": "b12450f2da2e0dad3ded0e830eee16dd1e30d1173b42e45df893a176da5a8892",
+      "expected_path": "experiments/lab/gen2_dev/GEN2-DEV-2026-12-30-01/ALG-G2-05@1.1.0.dev.json",
+      "id": "ALG-G2-05@1.1.0.dev.json",
+      "pointer": "docs/repro/gen2_dev/gen2_dev_summary.json",
+      "status": "PRESENT_HASH_MATCH"
+    },
+    {
+      "committed_sha256": "c21622bb9506b8f7f5b20acb2038964656f42c9647f9f94a6f643739fe6d8b45",
+      "expected_path": "experiments/lab/gen2_dev/GEN2-DEV-2026-12-30-01/ALG-G2-07@1.1.0.dev.json",
+      "id": "ALG-G2-07@1.1.0.dev.json",
+      "pointer": "docs/repro/gen2_dev/gen2_dev_summary.json",
+      "status": "PRESENT_HASH_MATCH"
+    }
+  ],
+  "note": "Experiment records are git-ignored. A MISSING status means the record cannot be re-checked from this workspace. Committed pointers are kept as-is; nothing is deleted or re-run to recover them."
+}
