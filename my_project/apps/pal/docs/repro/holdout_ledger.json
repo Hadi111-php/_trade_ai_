@@ -8,7 +8,8 @@
       "note": "Recorded so that the holdout guard refuses any second read. Outcomes are in docs/repro/gen2/gen2_summary.json.",
       "plan_file_sha256": "ac3853794375abe9b0431855db7377f1a2e75fe6d7438546808d79ea35b8164a",
       "plan_id": "GEN2-PLAN-2026-12-30-01",
-      "run_id": "GEN2-RUN-2026-12-30-01 (first holdout consumption; retro-recorded from committed summary 7d3146e)",
+      "run_id": "UNRECORDED",
+      "run_id_note": "Run ID not present in the committed summary; the entry is retro-recorded from docs/repro/gen2/gen2_summary.json (commit 7d3146e).",
       "test_period": [
         "2026-11-01T00:00:00Z",
         "2026-12-01T00:00:00Z"

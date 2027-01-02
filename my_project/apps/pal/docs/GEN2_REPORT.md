@@ -55,10 +55,10 @@ Both now trade and both lose after costs on development data. Their holdout stat
 The November holdout has been consumed once. Running 1.1.0 on it would be a second look at the same data, which would invalidate the holdout. `pal/lab/holdout_guard.py` and `docs/repro/holdout_ledger.json` now enforce this:
 
 - Consumption is keyed on the holdout **period**, not on dataset hash or plan id. The same period with a different file or plan is refused.
-- The ledger entry for the first consumption is retro-recorded from the committed summary, with the plan file hash.
-- Development work calls `assert_dev_only`, which refuses the test period.
+- The ledger entry for the first consumption is retro-recorded from the committed summary, with the plan file hash. Its run ID is `UNRECORDED`; no run ID is stored in the summary.
+- Development work calls `assert_dev_only`, which refuses the test period by name. It does not stop the dataset loader from reading November rows into memory.
 
-So ALG-G2-05@1.1.0 and ALG-G2-07@1.1.0 have **no holdout result**. Any holdout result for them requires a new preregistered plan and a new, unused holdout period.
+No November decisions or results were produced for the dev run, so ALG-G2-05@1.1.0 and ALG-G2-07@1.1.0 have **no holdout result**. Any holdout result for them requires a new preregistered plan and a new, unused holdout period.
 
 ## 5. Same-horizon null and t-statistics
 

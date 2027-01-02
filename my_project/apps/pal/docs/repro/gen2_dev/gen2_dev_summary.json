@@ -1,8 +1,9 @@
 {
   "dataset_file_sha256": "30ec179c1ca6417c80239425f35e6936c292bd25781503da6483f13134dd0dfc",
-  "holdout_read": false,
+  "holdout_data_loaded_in_memory": "unverified: the loader reads the full dataset file; the dev path makes decisions only on train and validation",
+  "holdout_decisions_or_results": "none produced",
   "label": "DEVELOPMENT_ONLY_NOT_HOLDOUT",
-  "note": "Development evidence for corrected ALG-G2-05@1.1.0 and ALG-G2-07@1.1.0 only. Not a holdout result; the November holdout is consumed and was not read.",
+  "note": "Development evidence for corrected ALG-G2-05@1.1.0 and ALG-G2-07@1.1.0 only. Not a holdout result. No November decisions or results were produced. The loader reads the whole dataset file, so November rows were loaded into memory; the guard checks period names only.",
   "periods_used": [
     "train",
     "validation"
