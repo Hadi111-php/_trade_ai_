@@ -77,6 +77,17 @@ So ALG-G2-05@1.1.0 and ALG-G2-07@1.1.0 have **no holdout result**. Any holdout r
 8. **spoof_trap and stop_hunt** stay out of the main experiment. Status INSUFFICIENT_EVIDENCE, historical label SUSPECTED_LEAKAGE.
 9. **Online and live are forbidden.** `online_feeds_enabled` and `live_execution_enabled` remain false. `lab_settings()` refuses them when true.
 
+## 6a. Durable copy of the ignored data
+
+The ignored development records and the offline dataset were archived outside the sandbox:
+
+- File: `pal_gen2_dev_and_dataset_2026-12-30.tgz` (2,493,702 bytes)
+- Contents: `experiments/lab/gen2_dev/GEN2-DEV-2026-12-30-01/` (2 records) and `data/lab/offline/offline_btc_bitunix_bybit_2026_08_11.json.gz`
+- sha256: `672b86343a9010240f498f98a277a189bd2e0a0cc677dea0aa6a5b786d8eaf8a`
+- Location: Google Drive, file id `1bCROgmuRxj0lfBv43zPWaF5fu1XeiX-j`
+
+The full holdout records (`experiments/lab/gen2/`) are NOT in this archive. They were not present at repair time and cannot be rebuilt without a new holdout read.
+
 ## 7. Conclusion
 
 No Generation 2 algorithm shows a net-positive, repeatable relationship after costs on the closed holdout. Two algorithms (ALG-G2-05, ALG-G2-07) were defective as recorded: they could not decide. Their corrected versions trade and lose after costs on development data. Negative results are kept, and no algorithm or version has been deleted.
